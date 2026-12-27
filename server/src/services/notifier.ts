@@ -48,7 +48,7 @@ export class Notifier {
       case 'discord':
         return {
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: `${EMOJI[n.level]} **${n.title}**\n${n.message}`, username: 'Satisfactory Admin' }),
+          body: JSON.stringify({ content: `${EMOJI[n.level]} **${n.title}**\n${n.message}`, username: 'HubKeeper' }),
         };
       case 'ntfy':
         return {
@@ -61,7 +61,7 @@ export class Notifier {
           body: n.message,
         };
       default:
-        return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'satisfactory-admin', ...n }) };
+        return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'hubkeeper', ...n }) };
     }
   }
 

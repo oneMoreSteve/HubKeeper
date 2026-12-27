@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
-# Met à jour Satisfactory Admin sur le NAS, sans jamais toucher au conteneur du jeu.
+# Met à jour HubKeeper sur le NAS, sans jamais toucher au conteneur du jeu.
 #   deploy/unraid/deploy.sh root@192.168.1.10
-# Variables : SSH_OPTS (ex. "-o ControlPath=~/.ssh/cm-sfadmin"), DEST (défaut /mnt/user/appdata/satisfactory-admin)
+# Variables : SSH_OPTS (ex. "-o ControlPath=~/.ssh/cm-sfadmin"), DEST (défaut /mnt/user/appdata/hubkeeper)
 # Le fichier .env et le dossier data/ du NAS ne sont jamais écrasés.
 set -eu
 HOST="${1:?Usage: $0 user@nas}"
-DEST="${DEST:-/mnt/user/appdata/satisfactory-admin}"
+DEST="${DEST:-/mnt/user/appdata/hubkeeper}"
 SSH="ssh ${SSH_OPTS:-}"
 cd "$(dirname "$0")/../.."
 
@@ -22,7 +22,7 @@ $SSH "$HOST" "set -e
   test -f .env || { echo 'Fichier $DEST/app/.env manquant (voir deploy/unraid/.env.example)'; exit 1; }
   chown -R 99:100 '$DEST/app' '$DEST/data'
   docker compose -f deploy/unraid/docker-compose.admin.yml build
-  docker compose -f deploy/unraid/docker-compose.admin.yml up -d --no-deps satisfactory-admin docker-proxy
+  docker compose -f deploy/unraid/docker-compose.admin.yml up -d --no-deps hubkeeper docker-proxy
   sleep 5
   docker ps --filter name=satisfactory --format '{{.Names}}\t{{.Status}}'"
 echo "OK → http://${HOST#*@}:3080"

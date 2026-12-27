@@ -199,7 +199,7 @@ export class FrmService {
     return { data, at: new Date(this.now()).toISOString() };
   }
 
-  private async read<T>(endpoint: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>): Promise<T[]> {
+  private async read<T>(endpoint: string, schema: z.ZodType<T, unknown>): Promise<T[]> {
     const raw = await this.opts.client.frm(endpoint);
     // Noms du jeu en français (le serveur dédié ne connaît que l'anglais).
     if (!UNTRANSLATED_ENDPOINTS.has(endpoint)) translateFrm(raw);
@@ -336,7 +336,7 @@ export class FrmService {
    * (objectifs, stocks, logistique…). Rien n'est demandé au jeu tant que personne ne regarde,
    * et plusieurs visiteurs simultanés partagent la même requête.
    */
-  async fetchCached<T>(endpoint: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>, ttlMs: number): Promise<Stamped<T[]>> {
+  async fetchCached<T>(endpoint: string, schema: z.ZodType<T, unknown>, ttlMs: number): Promise<Stamped<T[]>> {
     if (!this.opts.enabled) throw new Error('Intégration Ficsit Remote Monitoring désactivée');
     const now = this.now();
     const hit = this.cache.get(endpoint);

@@ -2,21 +2,21 @@
 # Ne contient PAS le serveur de jeu : le déployer ou le mettre à jour ne touche jamais au conteneur
 # satisfactory-server (qui reste dans sa propre stack).
 #
-# Sur le NAS :  /mnt/user/appdata/satisfactory-admin/app   ← code (ce dépôt)
-#               /mnt/user/appdata/satisfactory-admin/app/.env
-#               /mnt/user/appdata/satisfactory-admin/data  ← comptes, état (persistant)
-# Lancement :   cd /mnt/user/appdata/satisfactory-admin/app && docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
-name: satisfactory-admin
+# Sur le NAS :  /mnt/user/appdata/hubkeeper/app   ← code (ce dépôt)
+#               /mnt/user/appdata/hubkeeper/app/.env
+#               /mnt/user/appdata/hubkeeper/data  ← comptes, état (persistant)
+# Lancement :   cd /mnt/user/appdata/hubkeeper/app && docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
+name: hubkeeper
 
 services:
-  satisfactory-admin:
+  hubkeeper:
     build:
       context: ../..
       args:
         PUID: 99
         PGID: 100
-    image: satisfactory-admin:local
-    container_name: satisfactory-admin
+    image: hubkeeper:local
+    container_name: hubkeeper
     restart: unless-stopped
     env_file: ../../.env
     environment:
@@ -32,7 +32,7 @@ services:
     volumes:
       - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame:/data/factorygame:ro
       - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
-      - /mnt/user/appdata/satisfactory-admin/data:/data/state
+      - /mnt/user/appdata/hubkeeper/data:/data/state
     networks:
       - sfadmin
       # Réseau de la stack du jeu : permet de joindre le serveur web interne du mod FRM
@@ -56,8 +56,8 @@ services:
   docker-proxy:
     build:
       context: ../../docker-guard
-    image: satisfactory-admin-docker-guard:local
-    container_name: satisfactory-admin-docker-proxy
+    image: hubkeeper-docker-guard:local
+    container_name: hubkeeper-docker-proxy
     restart: unless-stopped
     environment:
       GUARD_CONTAINER: satisfactory-server

@@ -1,9 +1,9 @@
 {
-  "name": "satisfactory-admin",
+  "name": "hubkeeper",
   "version": "0.1.0",
   "private": true,
-  "description": "Interface web d'administration pour un serveur d\u00e9di\u00e9 Satisfactory (API HTTPS officielle).",
-  "license": "MIT",
+  "description": "Interface web d'administration pour un serveur dédié Satisfactory (API HTTPS officielle).",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -31,6 +31,6 @@
     "globals": "^15.14.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.19.0",
-    "vitest": "^3.0.0"
+    "vitest": "^5.1.2"
   }
 }

@@ -1,5 +1,5 @@
 import { FormData, fetch as undiciFetch, type Dispatcher, type RequestInit as UndiciRequestInit, type Response as UndiciResponse } from 'undici';
-import type { ZodType, ZodTypeDef } from 'zod';
+import type { ZodType } from 'zod';
 import { SatisfactoryApiError, SatisfactoryResponseError, SatisfactoryUnreachableError } from './errors.js';
 import { normalizeKeys } from './normalize.js';
 import {
@@ -31,7 +31,7 @@ export interface SatisfactoryClientOptions {
 }
 
 export interface CallOptions<T> {
-  schema?: ZodType<T, ZodTypeDef, unknown>;
+  schema?: ZodType<T, unknown>;
   timeoutMs?: number;
   /** Remplace le token de l'instance (null = aucun en-tête Authorization). */
   token?: string | null;
@@ -126,7 +126,7 @@ export class SatisfactoryClient {
     return this.handleJsonResponse(res, opts.schema);
   }
 
-  private async handleJsonResponse<T>(res: UndiciResponse, schema?: ZodType<T, ZodTypeDef, unknown>): Promise<T | undefined> {
+  private async handleJsonResponse<T>(res: UndiciResponse, schema?: ZodType<T, unknown>): Promise<T | undefined> {
     if (res.status === 204) return undefined;
     const body = await this.parseJsonBody(res);
     this.throwIfError(res.status, body);

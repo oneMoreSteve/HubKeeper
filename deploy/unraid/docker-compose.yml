@@ -1,7 +1,7 @@
-# Stack Unraid complète : serveur de jeu (inchangé) + Satisfactory Admin + garde Docker en liste blanche.
+# Stack Unraid complète : serveur de jeu (inchangé) + HubKeeper + garde Docker en liste blanche.
 # À coller dans Docker → Compose → votre stack « satisfactory », avec le fichier .env à côté
 # (voir deploy/unraid/.env.example). Le code de l'interface doit être présent dans
-# /mnt/user/appdata/satisfactory-admin (voir README, section « Tester sur Unraid »).
+# /mnt/user/appdata/hubkeeper (voir README, section « Tester sur Unraid »).
 
 services:
   # ------------------------------------------------------------------ serveur de jeu (votre service, tel quel)
@@ -28,10 +28,10 @@ services:
           memory: 8G
 
   # ------------------------------------------------------------------ interface d'administration
-  satisfactory-admin:
-    container_name: satisfactory-admin
+  hubkeeper:
+    container_name: hubkeeper
     build:
-      context: /mnt/user/appdata/satisfactory-admin
+      context: /mnt/user/appdata/hubkeeper
       args:
         PUID: 99
         PGID: 100
@@ -52,7 +52,7 @@ services:
       - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame/Mods:/data/mods:ro
       - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
       # État persistant du backend (pause automatique différée)
-      - /mnt/user/appdata/satisfactory-admin/data:/data/state
+      - /mnt/user/appdata/hubkeeper/data:/data/state
     networks:
       - default
       - sfadmin-internal
@@ -68,10 +68,10 @@ services:
   # Seul conteneur à voir le socket ; n'autorise que l'état, les journaux et le redémarrage de
   # satisfactory-server (docker-guard/guard.mjs). Tout le reste → 403.
   docker-proxy:
-    container_name: satisfactory-admin-docker-proxy
+    container_name: hubkeeper-docker-proxy
     build:
-      context: /mnt/user/appdata/satisfactory-admin/app/docker-guard
-    image: satisfactory-admin-docker-guard:local
+      context: /mnt/user/appdata/hubkeeper/app/docker-guard
+    image: hubkeeper-docker-guard:local
     restart: unless-stopped
     environment:
       GUARD_CONTAINER: satisfactory-server
@@ -90,7 +90,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - sfadmin-internal
-    # Aucun port publié, joignable uniquement par satisfactory-admin.
+    # Aucun port publié, joignable uniquement par hubkeeper.
 
 networks:
   sfadmin-internal:

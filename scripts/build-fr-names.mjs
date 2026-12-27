@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const EN = 'https://satisfactory.wiki.gg/api.php';
 const FR = 'https://satisfactory.wiki.gg/fr/api.php';
-const UA = { 'User-Agent': 'satisfactory-admin-i18n/1.0 (outil auto-hébergé)' };
+const UA = { 'User-Agent': 'hubkeeper-i18n/1.0 (outil auto-hébergé)' };
 
 async function api(base, params) {
   const url = `${base}?${new URLSearchParams({ format: 'json', ...params })}`;

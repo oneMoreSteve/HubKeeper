@@ -323,7 +323,7 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
 
 /** Lit limaces, artefacts et modules de largage (en cache 20 s) et les intègre au catalogue. */
 export async function refreshCollectibles(frm: FrmService, store: CollectiblesStore): Promise<void> {
-  const read = <T>(ep: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>) => frm.fetchCached(ep, schema, 20_000).then((r) => r.data).catch(() => null);
+  const read = <T>(ep: string, schema: z.ZodType<T, unknown>) => frm.fetchCached(ep, schema, 20_000).then((r) => r.data).catch(() => null);
   const [slugs, artifacts, pods] = await Promise.all([read('getPowerSlug', collectibleSchema), read('getArtifacts', collectibleSchema), read('getDropPod', dropPodSchema)]);
   store.observe({ slugs, artifacts, pods, players: frm.latestPlayers()?.data ?? [] });
 }

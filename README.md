@@ -1,4 +1,4 @@
-# Satisfactory Admin
+# HubKeeper
 
 Interface web d'administration, auto-hébergée, pour un serveur dédié **Satisfactory 1.x** qui tourne en
 Docker (image `robtme/satisfactory-server`) sur Unraid. Pensée pour un usage LAN à 2-3 joueurs,
@@ -52,8 +52,8 @@ SF_HOST=192.168.1.10 npm run token
 Dans un terminal Unraid (ou via SSH) :
 
 ```bash
-mkdir -p /mnt/user/appdata/satisfactory-admin
-cd /mnt/user/appdata/satisfactory-admin
+mkdir -p /mnt/user/appdata/hubkeeper
+cd /mnt/user/appdata/hubkeeper
 git clone <URL de ce dépôt> .
 cp .env.example .env
 ```
@@ -75,7 +75,7 @@ Les autres variables sont documentées dans [.env.example](.env.example).
 
 ### 3.3 Démarrer avec Docker Compose
 
-Dans l'interface Unraid : **Docker → Compose → Add New Stack**, nom `satisfactory-admin`, puis collez
+Dans l'interface Unraid : **Docker → Compose → Add New Stack**, nom `hubkeeper`, puis collez
 le contenu de [docker-compose.yml](docker-compose.yml) (ou pointez la stack sur le dossier cloné) et
 cliquez **Compose Up**. En ligne de commande :
 
@@ -87,7 +87,7 @@ L'interface est alors disponible sur `http://<ip-du-nas>:3080`.
 
 La stack contient deux conteneurs :
 
-- `satisfactory-admin` : le backend Fastify qui sert aussi le frontend. Tourne en utilisateur
+- `hubkeeper` : le backend Fastify qui sert aussi le frontend. Tourne en utilisateur
   `99:100` (nobody:users), monte les mods et les backups **en lecture seule** (utile en V2).
 - `docker-proxy` : **garde Docker en liste blanche** (`docker-guard/guard.mjs`, aucune dépendance),
   seul conteneur à monter `/var/run/docker.sock`. Elle n'autorise, pour le conteneur fixé par
@@ -97,7 +97,7 @@ La stack contient deux conteneurs :
   `DOCKER_GID`, 281 par défaut sur Unraid), système de fichiers en lecture seule, aucune capacité.
   L'interface n'accède jamais directement au socket.
 - Les deux conteneurs tournent avec `no-new-privileges`, `cap_drop: ALL`, une limite de processus,
-  et `satisfactory-admin` a un système de fichiers en lecture seule (son état est dans `/data/state`).
+  et `hubkeeper` a un système de fichiers en lecture seule (son état est dans `/data/state`).
 
 ### 3.4 Vérifier
 
@@ -113,15 +113,15 @@ conteneur `satisfactory-server`, même avec une partie en cours.
 Disposition sur le NAS :
 
 ```
-/mnt/user/appdata/satisfactory-admin/app       ← code (ce dépôt) + .env
-/mnt/user/appdata/satisfactory-admin/data      ← comptes et état, persistants
+/mnt/user/appdata/hubkeeper/app       ← code (ce dépôt) + .env
+/mnt/user/appdata/hubkeeper/data      ← comptes et état, persistants
 ```
 
 Première installation : copiez [deploy/unraid/.env.example](deploy/unraid/.env.example) en
 `app/.env` (avec `SF_HOST` = IP du NAS), puis :
 
 ```bash
-cd /mnt/user/appdata/satisfactory-admin/app
+cd /mnt/user/appdata/hubkeeper/app
 docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
 ```
 
@@ -138,7 +138,7 @@ n'est créé dans les fichiers du jeu.
 ## 3 ter. Variante : une seule stack avec le jeu
 
 Le dossier [deploy/unraid](deploy/unraid) contient une stack complète qui reprend votre service
-`satisfactory-server` **tel quel** et ajoute `satisfactory-admin` et `docker-proxy`. Comme les trois
+`satisfactory-server` **tel quel** et ajoute `hubkeeper` et `docker-proxy`. Comme les trois
 services partagent le réseau de la stack, l'interface joint le jeu par son nom (`SF_HOST=satisfactory-server`),
 sans passer par l'IP du NAS.
 
@@ -147,7 +147,7 @@ sans passer par l'IP du NAS.
    deploy/unraid/sync-to-unraid.sh root@IP_DU_NAS
    ```
    ou copiez le dossier du projet (sans `node_modules` ni `dist`) dans
-   `/mnt/user/appdata/satisfactory-admin` via le partage SMB.
+   `/mnt/user/appdata/hubkeeper` via le partage SMB.
 2. **Dans Unraid → Docker → Compose**, ouvrez votre stack Satisfactory et remplacez son contenu par
    [deploy/unraid/docker-compose.yml](deploy/unraid/docker-compose.yml). Dans l'onglet **Env**, collez
    [deploy/unraid/.env.example](deploy/unraid/.env.example) complété (`SF_API_TOKEN`, `ADMIN_PASSWORD`,
@@ -177,9 +177,9 @@ Avec la stack séparée : `deploy/unraid/deploy.sh root@IP_DU_NAS` depuis le pos
 Sinon, sur le NAS :
 
 ```bash
-cd /mnt/user/appdata/satisfactory-admin/app
+cd /mnt/user/appdata/hubkeeper/app
 git pull
-docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build --no-deps satisfactory-admin
+docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build --no-deps hubkeeper
 ```
 
 Les sessions web sont conservées si `SESSION_SECRET` est défini. Le token API n'a pas à être régénéré.
@@ -375,7 +375,7 @@ Le portail a deux profils :
 | Garde Docker : « permission denied » sur le socket | `DOCKER_GID` doit valoir le groupe du socket : `stat -c %g /var/run/docker.sock`. |
 | Page Docker « conteneur introuvable » | `DOCKER_CONTAINER_NAME` doit être le nom exact du conteneur du jeu (`docker ps`). |
 
-Logs du backend : `docker logs -f satisfactory-admin` (`LOG_LEVEL=debug` pour le détail).
+Logs du backend : `docker logs -f hubkeeper` (`LOG_LEVEL=debug` pour le détail).
 
 ## 8. Développement
 

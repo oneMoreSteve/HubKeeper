@@ -8,7 +8,7 @@ async function main() {
     app.log.warn('SESSION_SECRET absent : les sessions seront invalidées à chaque redémarrage');
   }
   await app.listen({ port: config.PORT, host: config.HOST });
-  app.log.info(`Satisfactory Admin → serveur de jeu https://${config.SF_HOST}:${config.SF_PORT}`);
+  app.log.info(`HubKeeper → serveur de jeu https://${config.SF_HOST}:${config.SF_PORT}`);
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'Arrêt');

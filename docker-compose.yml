@@ -1,12 +1,12 @@
 # Exemple pour Unraid (Docker Compose Manager) : interface d'admin + garde Docker en liste blanche.
 # Le serveur de jeu lui-même (robtme/satisfactory-server) reste dans sa propre stack.
-name: satisfactory-admin
+name: hubkeeper
 
 services:
-  satisfactory-admin:
+  hubkeeper:
     build: .
-    # image: ghcr.io/VOTRE_COMPTE/satisfactory-admin:latest   # si vous publiez l'image
-    container_name: satisfactory-admin
+    # image: ghcr.io/VOTRE_COMPTE/hubkeeper:latest   # si vous publiez l'image
+    container_name: hubkeeper
     restart: unless-stopped
     env_file: .env
     environment:
@@ -21,7 +21,7 @@ services:
       - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame:/data/factorygame:ro
       - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
       # État persistant du backend (pause automatique différée)
-      - /mnt/user/appdata/satisfactory-admin/data:/data/state
+      - /mnt/user/appdata/hubkeeper/data:/data/state
     networks:
       - sfadmin
     # Durcissement : système de fichiers en lecture seule (état dans /data/state), aucune capacité Linux.
@@ -47,8 +47,8 @@ services:
   docker-proxy:
     build:
       context: ./docker-guard
-    image: satisfactory-admin-docker-guard:local
-    container_name: satisfactory-admin-docker-proxy
+    image: hubkeeper-docker-guard:local
+    container_name: hubkeeper-docker-proxy
     restart: unless-stopped
     environment:
       GUARD_CONTAINER: satisfactory-server

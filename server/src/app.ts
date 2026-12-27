@@ -196,7 +196,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   if (boot === 'reset') app.log.warn({ username: config.ADMIN_USERNAME }, 'Mot de passe administrateur réinitialisé (ADMIN_RESET) : remettez ADMIN_RESET=false');
   await app.register(authPlugin, { config, users });
 
-  app.get('/api/health', async () => ({ ok: true, name: 'satisfactory-admin', version: '0.1.0' }));
+  app.get('/api/health', async () => ({ ok: true, name: 'hubkeeper', version: '0.1.0' }));
 
   await app.register(authRoutes, { prefix: '/api/auth', config });
   await app.register(statusRoutes, { prefix: '/api/server', config, client, tracker, idlePause, frm });
@@ -226,7 +226,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
       // Les assets portent un hash dans leur nom : cache long. index.html doit être revalidé
       // à chaque visite, sinon une mise à jour laisse une page blanche (anciens assets disparus).
       setHeaders: (res, filePath) => {
-        res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(filePath) ? 'public, max-age=31536000, immutable' : 'no-cache');
+        res.header('Cache-Control', /[\\/]assets[\\/]/.test(filePath) ? 'public, max-age=31536000, immutable' : 'no-cache');
       },
     });
     app.setNotFoundHandler(async (req, reply) => {
