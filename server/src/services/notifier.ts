@@ -58,7 +58,7 @@ export class Notifier {
       case 'discord':
         return {
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: `${EMOJI[n.level]} **${n.title}**\n${n.message}`, username: 'HubKeeper' }),
+          body: JSON.stringify({ content: `${EMOJI[n.level]} **${n.title}**\n${n.message}`, username: 'HubKeeper', allowed_mentions: { parse: [] } }),
         };
       case 'ntfy':
         return {

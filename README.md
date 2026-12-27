@@ -262,11 +262,13 @@ a new `ADMIN_PASSWORD`, restart, sign in, then set it back to `false`.
 - `SF_API_TOKEN` is read by the backend only, never sent to the browser, and masked in the logs.
 - The game server's self-signed certificate is accepted for `SF_HOST` only. `SF_CERT_FINGERPRINT_SHA256` pins it.
 - Signed `httpOnly`, `SameSite=Lax` session cookie; limited sign-in attempts; passwords hashed with scrypt.
+- Actions sent by another site, or by another service of the same machine, are refused. A strict content security policy applies to every page.
 - The Docker socket is mounted only in a tiny separate container ([docker-guard](docker-guard/guard.mjs)) that
   allows three things on one container: state, logs and restart. Everything else gets a 403.
 - Containers run without root, without Linux capabilities, on a read-only file system. Mods and backups are mounted read-only.
 - HubKeeper is meant for a LAN. Do not expose it to the Internet without an HTTPS reverse proxy
-  (then set `COOKIE_SECURE=true`).
+  (then set `COOKIE_SECURE=true` and `PUBLIC_URL`).
+- Found a flaw? See [SECURITY.md](SECURITY.md).
 
 </details>
 

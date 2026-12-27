@@ -6,3 +6,9 @@ node_modules
 docs
 *.md
 !README.md
+.claude
+.github
+.state
+data
+*.log
+**/.env

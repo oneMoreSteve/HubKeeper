@@ -3,6 +3,7 @@ export const FR_TEXTS: Record<string, string> = {
   "File too large": "Fichier trop volumineux",
   "Incorrect username or password": "Identifiant ou mot de passe incorrect",
   "Administrators only": "Action réservée aux administrateurs",
+  "Request refused: it comes from another site. Behind a reverse proxy, set PUBLIC_URL.": "Requête refusée : elle vient d’un autre site. Derrière un reverse proxy, renseignez PUBLIC_URL.",
   "Current password incorrect": "Mot de passe actuel incorrect",
   "You cannot delete your own account": "Vous ne pouvez pas supprimer votre propre compte",
   "Administrator": "Administrateur",

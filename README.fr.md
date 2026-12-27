@@ -359,8 +359,10 @@ Par le port API, les relevés FRM s'exécutent sur le thread de jeu. Les interva
   le certificat.
 - Session web : cookie `httpOnly`, `SameSite=Lax`, signé ; 5 tentatives de connexion par minute et par adresse (`LOGIN_MAX_PER_MINUTE`).
 - Comptes à rôles (administrateur / lecteur), droits vérifiés par le backend sur chaque route.
+- Les actions envoyées par un autre site, ou par un autre service de la même machine, sont refusées. Une politique de sécurité du contenu stricte s'applique à chaque page.
 - L'interface est prévue pour le LAN. Ne l'exposez pas sur Internet sans reverse proxy HTTPS
-  (mettez alors `COOKIE_SECURE=true`).
+  (mettez alors `COOKIE_SECURE=true` et `PUBLIC_URL`).
+- Une faille ? Voir [SECURITY.md](SECURITY.md) (en anglais).
 
 </details>
 

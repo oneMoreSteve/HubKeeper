@@ -79,7 +79,7 @@ export function createGuard({ container, socketPath = '/var/run/docker.sock', ma
     });
     up.on('error', (err) => {
       if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ message: `Daemon Docker injoignable : ${err.message}` }));
+      res.end(JSON.stringify({ message: `Docker daemon unreachable: ${err.message}` }));
     });
     // Le client coupe (fin d'un suivi de logs) : on coupe aussi vers le daemon.
     res.on('close', () => up.destroy());
@@ -96,7 +96,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(1);
   }
   createGuard({ container, socketPath: process.env.GUARD_SOCKET ?? '/var/run/docker.sock', maxRestartT }).listen(port, '0.0.0.0', () => {
-    console.log(`[guard] liste blanche pour « ${container} » sur le port ${port}`);
+    console.log(`[guard] allow list for “${container}” on port ${port}`);
   });
   process.on('SIGTERM', () => process.exit(0));
 }

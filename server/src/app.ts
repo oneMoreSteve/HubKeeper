@@ -8,6 +8,7 @@ import { SetupCode } from './auth/setup.js';
 import { UserStore } from './auth/users.js';
 import type { Config } from './config.js';
 import { errorBody, errorHandler } from './errors.js';
+import { protect } from './security.js';
 import authRoutes from './routes/auth.js';
 import backupsRoutes from './routes/backups.js';
 import consoleRoutes from './routes/console.js';
@@ -59,6 +60,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     // Les écrans ouverts gardent un flux en direct sans fin : sans ceci, l'arrêt attendrait qu'ils partent.
     forceCloseConnections: true,
   });
+  protect(app, config.PUBLIC_URL);
 
   const client =
     deps.client ??
@@ -206,6 +208,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   if (boot === 'created') app.log.info({ username: config.ADMIN_USERNAME }, 'Administrator account created');
   if (boot === 'reset') app.log.warn({ username: config.ADMIN_USERNAME }, 'Administrator password reset (ADMIN_RESET): set ADMIN_RESET=false again');
   await app.register(authPlugin, { config, users });
+  // A reset is how access is taken back: whoever was signed in to this account must sign in again.
+  if (boot === 'reset') app.sessions.destroyUser(users.findByUsername(config.ADMIN_USERNAME)!.id);
 
   app.get('/api/health', async () => ({ ok: true, name: 'hubkeeper', version: '0.1.0' }));
 

@@ -158,7 +158,7 @@ export default async function authRoutes(app: FastifyInstance, opts: { config: C
     return { prefs: await users.patchPrefs(req.user!.id, parsed.data) };
   });
 
-  app.post('/password', { preHandler: app.requireAuth }, async (req, reply) => {
+  app.post('/password', { ...limited, preHandler: app.requireAuth }, async (req, reply) => {
     const parsed = passwordBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send(bad());
     if (!(await users.checkPassword(req.user!.id, parsed.data.currentPassword))) {

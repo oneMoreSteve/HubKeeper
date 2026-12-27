@@ -19,7 +19,8 @@ export default async function consoleRoutes(app: FastifyInstance, opts: { client
     const command = parsed.data.command;
     const result = await opts.client.runCommand(command);
     if (SHUTDOWN_COMMANDS.has(command.toLowerCase())) opts.tracker.markLoading();
-    req.log.info({ command, ok: result.returnValue }, 'Console command');
+    // The name only: some commands carry a password.
+    req.log.info({ command: command.split(/\s/)[0], ok: result.returnValue }, 'Console command');
     return { command, output: result.commandResult, ok: result.returnValue, ranAt: new Date().toISOString() };
   });
 }
