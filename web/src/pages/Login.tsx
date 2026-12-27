@@ -4,6 +4,7 @@ import { api, postJson } from '../api/client';
 import type { MeResponse } from '../api/types';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Button, Field, inputClass } from '../components/ui';
+import { pl, tx } from '../i18n';
 
 export function LoginPage({ onLoggedIn }: { onLoggedIn: (me: MeResponse) => void }) {
   const [username, setUsername] = useState(() => localStorage.getItem('sfadmin.lastUsername') ?? '');
@@ -39,11 +40,11 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: (me: MeResponse) => void
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Satisfactory <span className="text-accent">Portail</span>
+            Hub<span className="text-accent">Keeper</span>
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">Connectez-vous pour suivre ou administrer la partie</p>
+          <p className="mt-1 text-sm text-zinc-400">{tx('Sign in to follow or manage the game')}</p>
         </div>
-        <Field label="Identifiant">
+        <Field label={tx('Username')}>
           <input
             className={inputClass}
             autoFocus={!username}
@@ -56,7 +57,7 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: (me: MeResponse) => void
             required
           />
         </Field>
-        <Field label="Mot de passe">
+        <Field label={tx('Password')}>
           <input
             type="password"
             autoFocus={!!username}
@@ -69,14 +70,11 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: (me: MeResponse) => void
         </Field>
         {rememberDays > 0 && (
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-zinc-300">
-            <input type="checkbox" className="size-5 accent-accent" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            Rester connecté {rememberDays} jour{rememberDays > 1 ? 's' : ''} sur cet appareil
-          </label>
+            <input type="checkbox" className="size-5 accent-accent" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{tx('Stay signed in for {0} day{1} on this device', rememberDays, pl(rememberDays))}</label>
         )}
         <ErrorBanner error={error} />
         <Button type="submit" variant="primary" className="w-full" loading={busy}>
-          <LogIn className="size-4" /> Se connecter
-        </Button>
+          <LogIn className="size-4" />{' '}{tx('Sign in')}</Button>
       </form>
     </div>
   );

@@ -18,7 +18,7 @@ import type { FactoryNamesStore } from '../services/factoryNames.js';
 import { KIND_ICON, KIND_LABEL, collectibleSchema, dropPodSchema, podVerdict, type CollectiblesStore } from '../services/collectibles.js';
 
 const enabledBody = z.object({ enabled: z.boolean() });
-const switchBody = z.object({ status: z.boolean().optional(), priority: z.number().int().min(0).max(8).optional(), name: z.string().max(64).optional() }).refine((b) => b.status !== undefined || b.priority !== undefined || b.name !== undefined, 'Rien à modifier');
+const switchBody = z.object({ status: z.boolean().optional(), priority: z.number().int().min(0).max(8).optional(), name: z.string().max(64).optional() }).refine((b) => b.status !== undefined || b.priority !== undefined || b.name !== undefined, 'Nothing to change');
 const chatBody = z.object({ message: z.string().trim().min(1).max(200) });
 const idParam = z.string().min(1).max(200);
 
@@ -26,7 +26,7 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
   const { frm, history, collectibles, factoryNames } = opts;
   app.addHook('preHandler', app.requireAuth);
 
-  const disabled = () => errorBody('frm_disabled', 'Intégration Ficsit Remote Monitoring désactivée (FRM_ENABLED)', 503, 'backend');
+  const disabled = () => errorBody('frm_disabled', 'Ficsit Remote Monitoring integration disabled (FRM_ENABLED)', 503, 'backend');
 
   app.get('/overview', async () => frm.overview());
 
@@ -231,9 +231,9 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
     if (!collectibles) return reply.code(503).send(disabled());
     const id = idParam.safeParse(req.params.id);
     const body = z.object({ collected: z.boolean() }).safeParse(req.body);
-    if (!id.success || !body.success) return reply.code(400).send(errorBody('bad_request', 'Requête invalide', 400, 'backend'));
+    if (!id.success || !body.success) return reply.code(400).send(errorBody('bad_request', 'Invalid request', 400, 'backend'));
     const c = collectibles.setCollected(id.data, body.data.collected, req.user?.username ?? '?');
-    if (!c) return reply.code(404).send(errorBody('not_found', 'Objet inconnu', 404, 'backend'));
+    if (!c) return reply.code(404).send(errorBody('not_found', 'Unknown object', 404, 'backend'));
     return { ok: true, collected: c.collected ?? null };
   });
 
@@ -256,7 +256,7 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
     if (!factoryNames) return reply.code(503).send(disabled());
     const coord = z.number().finite().min(-1_000_000).max(1_000_000);
     const body = z.object({ x: coord, y: coord, name: z.string().trim().max(40) }).safeParse(req.body);
-    if (!body.success) return reply.code(400).send(errorBody('bad_request', 'Nom invalide', 400, 'backend'));
+    if (!body.success) return reply.code(400).send(errorBody('bad_request', 'Invalid name', 400, 'backend'));
     factoryNames.set(body.data.x, body.data.y, body.data.name);
     return { ok: true };
   });
@@ -269,7 +269,7 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
   });
 
   app.get<{ Querystring: { range?: string } }>('/history', async (req, reply) => {
-    if (!history) return reply.code(503).send(errorBody('history_disabled', 'Historique indisponible', 503, 'backend'));
+    if (!history) return reply.code(503).send(errorBody('history_disabled', 'History unavailable', 503, 'backend'));
     const range = req.query.range === '7d' ? '7d' : '24h';
     return history.series(range);
   });
@@ -296,9 +296,9 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
     if (!frm.enabled) return reply.code(503).send(disabled());
     const id = idParam.safeParse(req.params.id);
     const body = enabledBody.safeParse(req.body);
-    if (!id.success || !body.success) return reply.code(400).send(errorBody('bad_request', 'Requête invalide', 400, 'backend'));
+    if (!id.success || !body.success) return reply.code(400).send(errorBody('bad_request', 'Invalid request', 400, 'backend'));
     const result = await frm.setMachineEnabled(id.data, body.data.enabled);
-    req.log.info({ id: id.data, enabled: body.data.enabled }, 'Machine (dés)activée via FRM');
+    req.log.info({ id: id.data, enabled: body.data.enabled }, 'Machine toggled through FRM');
     return { ok: true, result };
   });
 
@@ -306,16 +306,16 @@ export default async function factoryRoutes(app: FastifyInstance, opts: { frm: F
     if (!frm.enabled) return reply.code(503).send(disabled());
     const id = idParam.safeParse(req.params.id);
     const body = switchBody.safeParse(req.body);
-    if (!id.success || !body.success) return reply.code(400).send(errorBody('bad_request', 'Requête invalide', 400, 'backend'));
+    if (!id.success || !body.success) return reply.code(400).send(errorBody('bad_request', 'Invalid request', 400, 'backend'));
     const result = await frm.setSwitch(id.data, body.data);
-    req.log.info({ id: id.data, ...body.data }, 'Interrupteur modifié via FRM');
+    req.log.info({ id: id.data, ...body.data }, 'Switch changed through FRM');
     return { ok: true, result };
   });
 
   app.post('/chat', { preHandler: app.requireAdmin }, async (req, reply) => {
     if (!frm.enabled) return reply.code(503).send(disabled());
     const body = chatBody.safeParse(req.body);
-    if (!body.success) return reply.code(400).send(errorBody('bad_request', 'Message invalide', 400, 'backend'));
+    if (!body.success) return reply.code(400).send(errorBody('bad_request', 'Invalid message', 400, 'backend'));
     const result = await frm.sendChat(body.data.message);
     return { ok: true, result };
   });

@@ -29,9 +29,9 @@ function ask(question: string, hidden = false): Promise<string> {
 }
 
 async function main() {
-  const host = process.env.SF_HOST ?? (await ask('Adresse IP du serveur Satisfactory : '));
+  const host = process.env.SF_HOST ?? (await ask('Satisfactory server IP address: '));
   const port = Number(process.env.SF_PORT ?? 7777);
-  const password = await ask('Mot de passe administrateur du serveur : ', true);
+  const password = await ask('Server administrator password: ', true);
 
   const client = new SatisfactoryClient({ host, port, dispatcher: createGameDispatcher() });
   const adminToken = await client.passwordLogin(password, 'Administrator');
@@ -39,15 +39,15 @@ async function main() {
   const result = await admin.runCommand('server.GenerateAPIToken');
   const match = result.commandResult.match(/[A-Za-z0-9+/=_-]{20,}\.[0-9A-Fa-f]{16,}/);
   if (!match) {
-    console.error('Sortie inattendue de server.GenerateAPIToken :\n' + result.commandResult);
+    console.error('Unexpected output from server.GenerateAPIToken:\n' + result.commandResult);
     process.exit(2);
   }
-  console.log('\nToken applicatif (à placer dans SF_API_TOKEN, ne le partagez pas) :\n');
+  console.log('\nApplication token (put it in SF_API_TOKEN, do not share it):\n');
   console.log(match[0]);
 }
 
 main().catch((err) => {
-  if (err instanceof SatisfactoryApiError) console.error(`Erreur API ${err.errorCode} : ${err.message}`);
+  if (err instanceof SatisfactoryApiError) console.error(`API error ${err.errorCode}: ${err.message}`);
   else if (err instanceof SatisfactoryUnreachableError) console.error(err.message);
   else console.error(err);
   process.exit(1);

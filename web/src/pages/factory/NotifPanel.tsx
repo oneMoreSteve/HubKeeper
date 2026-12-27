@@ -1,6 +1,7 @@
 import { Bell, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { notifs, useNotifs, type Notif } from '../../lib/notifications';
+import { pl, tx } from '../../i18n';
 
 const DOT: Record<Notif['level'], string> = { critical: 'bg-red-500', warning: 'bg-orange-400', success: 'bg-emerald-400', info: 'bg-sky-400' };
 const time = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -9,7 +10,7 @@ const time = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-d
 export function BellButton({ open, onClick, className }: { open: boolean; onClick: () => void; className: string }) {
   const unread = useNotifs().filter((n) => !n.read);
   const alert = unread.some((n) => n.level === 'critical' || n.level === 'warning');
-  const label = unread.length ? `Notifications : ${unread.length} non lue${unread.length > 1 ? 's' : ''}` : 'Notifications';
+  const label = unread.length ? tx('Notifications: {0} unread', unread.length, pl(unread.length)) : 'Notifications';
   return (
     <button type="button" className={`relative ${className}`} onClick={onClick} aria-expanded={open} aria-label={label} title={label}>
       <Bell className="size-5" />
@@ -44,16 +45,14 @@ export function NotifPanel({ onClose, onShow }: { onClose: () => void; onShow: (
       <header className="flex items-center gap-1 border-b border-zinc-800 py-1 pl-4 pr-1">
         <h2 className="flex-1 font-bold">Notifications</h2>
         {list.length > 0 && (
-          <button type="button" onClick={() => notifs.clear()} className="min-h-10 rounded-lg px-3 text-sm text-zinc-400 hover:bg-zinc-800">
-            Tout effacer
-          </button>
+          <button type="button" onClick={() => notifs.clear()} className="min-h-10 rounded-lg px-3 text-sm text-zinc-400 hover:bg-zinc-800">{tx('Clear all')}</button>
         )}
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer les notifications" className="inline-flex size-10 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={tx('Close notifications')} className="inline-flex size-10 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
           <X className="size-5" />
         </button>
       </header>
       {list.length === 0 ? (
-        <p className="p-4 text-sm text-zinc-400">Rien à signaler.</p>
+        <p className="p-4 text-sm text-zinc-400">{tx('All clear.')}</p>
       ) : (
         <ul className="min-h-0 divide-y divide-zinc-800 overflow-y-auto overscroll-contain">
           {list.map((n) => (
@@ -67,15 +66,13 @@ export function NotifPanel({ onClose, onShow }: { onClose: () => void; onShow: (
                 {n.detail && <div className="leading-snug text-zinc-400">{n.detail}</div>}
                 <div className="mt-0.5 text-xs text-zinc-500">
                   {time(n.at)}
-                  {n.settled ? ' · réglé' : ''}
+                  {n.settled ? tx(' · resolved') : ''}
                 </div>
               </div>
               {n.spots && n.spots.length > 0 && !n.settled && (
-                <button type="button" onClick={() => onShow(n)} className="min-h-9 shrink-0 rounded-lg bg-orange-500 px-3 font-bold text-zinc-950">
-                  Voir
-                </button>
+                <button type="button" onClick={() => onShow(n)} className="min-h-9 shrink-0 rounded-lg bg-orange-500 px-3 font-bold text-zinc-950">{tx('Show')}</button>
               )}
-              <button type="button" onClick={() => notifs.remove(n.id)} aria-label={`Effacer : ${n.title}`} className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-800">
+              <button type="button" onClick={() => notifs.remove(n.id)} aria-label={tx('Clear: {0}', n.title)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-800">
                 <X className="size-4" />
               </button>
             </li>

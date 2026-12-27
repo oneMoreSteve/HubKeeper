@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { LOCALE, tx } from '../i18n';
 
 /** Palette catégorielle validée (mode sombre) : l'ordre est fixe, jamais recyclé. */
 export const SERIES_COLORS = ['#338ced', '#e76624', '#00a888'] as const;
@@ -32,9 +33,9 @@ interface Props {
 }
 
 const M = { top: 10, left: 40, bottom: 22 };
-const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' });
-const fullFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const timeFmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
+const dayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric' });
+const fullFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function niceMax(v: number): number {
   if (v <= 0) return 1;
@@ -47,7 +48,7 @@ export function LineChart({ times, series, unit = '', height = 170, yMax, step =
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [hover, setHover] = useState<number | null>(null);
-  const fmt = format ?? ((v: number) => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('fr-FR') : (Math.round(v * 10) / 10).toLocaleString('fr-FR')));
+  const fmt = format ?? ((v: number) => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString(LOCALE) : (Math.round(v * 10) / 10).toLocaleString(LOCALE)));
 
   useEffect(() => {
     const el = box.current;
@@ -148,7 +149,7 @@ export function LineChart({ times, series, unit = '', height = 170, yMax, step =
       <svg width={width} height={height} role="img" aria-label={ariaLabel} onPointerMove={onMove} onPointerLeave={() => setHover(null)} className="touch-pan-y">
         {bands.map(([a, b], i) => (
           <rect key={i} x={x(a)} y={M.top} width={Math.max(2, x(b) - x(a))} height={h} className="fill-zinc-700/30">
-            <title>Serveur injoignable</title>
+            <title>{tx('Server unreachable')}</title>
           </rect>
         ))}
         {yTicks.map((v, i) => (

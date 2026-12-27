@@ -1,16 +1,16 @@
 /** Faux Ficsit Remote Monitoring : une usine plausible dont l'état évolue dans le temps. */
 
 type Item = { Name: string; ClassName: string };
-const IRON_ORE: Item = { Name: 'Minerai de fer', ClassName: 'Desc_OreIron_C' };
-const IRON_INGOT: Item = { Name: 'Lingot de fer', ClassName: 'Desc_IronIngot_C' };
-const IRON_PLATE: Item = { Name: 'Plaque de fer', ClassName: 'Desc_IronPlate_C' };
-const IRON_ROD: Item = { Name: 'Tige de fer', ClassName: 'Desc_IronRod_C' };
-const SCREW: Item = { Name: 'Vis', ClassName: 'Desc_IronScrew_C' };
-const REINFORCED: Item = { Name: 'Plaque de fer renforcée', ClassName: 'Desc_IronPlateReinforced_C' };
-const COPPER_ORE: Item = { Name: 'Minerai de cuivre', ClassName: 'Desc_OreCopper_C' };
-const COPPER_INGOT: Item = { Name: 'Lingot de cuivre', ClassName: 'Desc_CopperIngot_C' };
-const WIRE: Item = { Name: 'Fil', ClassName: 'Desc_Wire_C' };
-const COAL: Item = { Name: 'Charbon', ClassName: 'Desc_Coal_C' };
+const IRON_ORE: Item = { Name: 'Iron Ore', ClassName: 'Desc_OreIron_C' };
+const IRON_INGOT: Item = { Name: 'Iron Ingot', ClassName: 'Desc_IronIngot_C' };
+const IRON_PLATE: Item = { Name: 'Iron Plate', ClassName: 'Desc_IronPlate_C' };
+const IRON_ROD: Item = { Name: 'Iron Rod', ClassName: 'Desc_IronRod_C' };
+const SCREW: Item = { Name: 'Screws', ClassName: 'Desc_IronScrew_C' };
+const REINFORCED: Item = { Name: 'Reinforced Iron Plate', ClassName: 'Desc_IronPlateReinforced_C' };
+const COPPER_ORE: Item = { Name: 'Copper Ore', ClassName: 'Desc_OreCopper_C' };
+const COPPER_INGOT: Item = { Name: 'Copper Ingot', ClassName: 'Desc_CopperIngot_C' };
+const WIRE: Item = { Name: 'Wire', ClassName: 'Desc_Wire_C' };
+const COAL: Item = { Name: 'Coal', ClassName: 'Desc_Coal_C' };
 
 interface MachineDef {
   id: string;
@@ -33,22 +33,22 @@ const add = (cls: string, name: string, recipe: string, input: [Item, number][],
     n++;
   }
 };
-add('Build_SmelterMk1_C', 'Fonderie', 'Lingot de fer', [[IRON_ORE, 30]], [IRON_INGOT, 30], 0, 'ok', 8);
-add('Build_SmelterMk1_C', 'Fonderie', 'Lingot de cuivre', [[COPPER_ORE, 30]], [COPPER_INGOT, 30], 0, 'ok', 3);
-add('Build_SmelterMk1_C', 'Fonderie', 'Lingot de cuivre', [[COPPER_ORE, 30]], [COPPER_INGOT, 30], 0, 'no_input', 1);
-add('Build_ConstructorMk1_C', 'Constructeur', 'Plaque de fer', [[IRON_INGOT, 30]], [IRON_PLATE, 20], 0, 'ok', 6);
-add('Build_ConstructorMk1_C', 'Constructeur', 'Tige de fer', [[IRON_INGOT, 15]], [IRON_ROD, 15], 0, 'ok', 4);
-add('Build_ConstructorMk1_C', 'Constructeur', 'Vis', [[IRON_ROD, 10]], [SCREW, 40], 0, 'output_full', 2);
-add('Build_ConstructorMk1_C', 'Constructeur', 'Vis', [[IRON_ROD, 10]], [SCREW, 40], 0, 'ok', 2);
-add('Build_ConstructorMk1_C', 'Constructeur', 'Fil', [[COPPER_INGOT, 15]], [WIRE, 30], 1, 'slow', 3);
-add('Build_AssemblerMk1_C', 'Assembleur', 'Plaque de fer renforcée', [[IRON_PLATE, 30], [SCREW, 60]], [REINFORCED, 5], 0, 'ok', 3);
-add('Build_AssemblerMk1_C', 'Assembleur', 'Plaque de fer renforcée', [[IRON_PLATE, 30], [SCREW, 60]], [REINFORCED, 5], 0, 'paused', 1);
-add('Build_ConstructorMk1_C', 'Constructeur', '', [], [IRON_PLATE, 0], 1, 'unconfigured', 1);
+add('Build_SmelterMk1_C', 'Smelter', 'Iron Ingot', [[IRON_ORE, 30]], [IRON_INGOT, 30], 0, 'ok', 8);
+add('Build_SmelterMk1_C', 'Smelter', 'Copper Ingot', [[COPPER_ORE, 30]], [COPPER_INGOT, 30], 0, 'ok', 3);
+add('Build_SmelterMk1_C', 'Smelter', 'Copper Ingot', [[COPPER_ORE, 30]], [COPPER_INGOT, 30], 0, 'no_input', 1);
+add('Build_ConstructorMk1_C', 'Constructor', 'Iron Plate', [[IRON_INGOT, 30]], [IRON_PLATE, 20], 0, 'ok', 6);
+add('Build_ConstructorMk1_C', 'Constructor', 'Iron Rod', [[IRON_INGOT, 15]], [IRON_ROD, 15], 0, 'ok', 4);
+add('Build_ConstructorMk1_C', 'Constructor', 'Screws', [[IRON_ROD, 10]], [SCREW, 40], 0, 'output_full', 2);
+add('Build_ConstructorMk1_C', 'Constructor', 'Screws', [[IRON_ROD, 10]], [SCREW, 40], 0, 'ok', 2);
+add('Build_ConstructorMk1_C', 'Constructor', 'Wire', [[COPPER_INGOT, 15]], [WIRE, 30], 1, 'slow', 3);
+add('Build_AssemblerMk1_C', 'Assembler', 'Reinforced Iron Plate', [[IRON_PLATE, 30], [SCREW, 60]], [REINFORCED, 5], 0, 'ok', 3);
+add('Build_AssemblerMk1_C', 'Assembler', 'Reinforced Iron Plate', [[IRON_PLATE, 30], [SCREW, 60]], [REINFORCED, 5], 0, 'paused', 1);
+add('Build_ConstructorMk1_C', 'Constructor', '', [], [IRON_PLATE, 0], 1, 'unconfigured', 1);
 
 const paused = new Set(defs.filter((d) => d.mode === 'paused').map((d) => d.id));
 const switches = [
-  { ID: 'Build_PowerSwitch_C_2147001', Name: 'Ligne cuivre', ClassName: 'Build_PowerSwitch_C', IsOn: true, Priority: undefined as number | undefined },
-  { ID: 'Build_PriorityPowerSwitch_C_2147002', Name: 'Secours batteries', ClassName: 'Build_PriorityPowerSwitch_C', IsOn: true, Priority: 2 as number | undefined },
+  { ID: 'Build_PowerSwitch_C_2147001', Name: 'Copper line', ClassName: 'Build_PowerSwitch_C', IsOn: true, Priority: undefined as number | undefined },
+  { ID: 'Build_PriorityPowerSwitch_C_2147002', Name: 'Backup batteries', ClassName: 'Build_PriorityPowerSwitch_C', IsOn: true, Priority: 2 as number | undefined },
 ];
 let fuseTrippedUntil = 0;
 let coalFuel = 100;
@@ -78,7 +78,7 @@ export function frmHandle(endpoint: string, data: Record<string, unknown> | unde
 
   switch (endpoint) {
     case 'getSessionInfo':
-      return { status: 200, body: [{ SessionName: 'Usine LAN', PassedDays: 12, Hours: 14, Minutes: 30, IsDay: true, TotalPlayDuration: 48_000 + t, DayLength: 50, NightLength: 10 }] };
+      return { status: 200, body: [{ SessionName: 'LAN factory', PassedDays: 12, Hours: 14, Minutes: 30, IsDay: true, TotalPlayDuration: 48_000 + t, DayLength: 50, NightLength: 10 }] };
     case 'getPower':
       return {
         status: 200,
@@ -96,8 +96,8 @@ export function frmHandle(endpoint: string, data: Record<string, unknown> | unde
       };
     case 'getGenerators': {
       const gens: unknown[] = [];
-      for (let i = 0; i < 6; i++) gens.push({ ID: `Build_GeneratorCoal_C_${2147100 + i}`, Name: 'Générateur à charbon', ClassName: 'Build_GeneratorCoal_C', CircuitID: 0, CircuitGroupID: 0, BaseProd: 75, RegulatedDemandProd: coalFuel > 0 ? 47.75 : 0, IsFullBlast: false, CanStart: coalFuel > 0, IsPaused: false, ProductionCapacity: 75, PowerProductionPotential: 75, FuelAmount: Math.round(coalFuel * (i === 5 ? 0 : 1)), FuelResource: { Name: 'Charbon', ClassName: COAL.ClassName }, Supplement: { Name: 'Eau', Amount: 50, Capacity: 50, PercentFull: 100 }, NuclearWarning: 'None', location: { x: -100000 + i * 1000, y: -90000, z: 100, rotation: 90 } });
-      for (let i = 0; i < 4; i++) gens.push({ ID: `Build_GeneratorBiomass_C_${2147200 + i}`, Name: 'Brûleur à biomasse', ClassName: 'Build_GeneratorBiomass_Automated_C', CircuitID: 1, CircuitGroupID: 1, BaseProd: 30, RegulatedDemandProd: fuseTripped ? 0 : 15, IsFullBlast: false, CanStart: true, IsPaused: false, ProductionCapacity: 30, PowerProductionPotential: 30, FuelAmount: 80 - i * 20, FuelResource: { Name: 'Biomasse solide', ClassName: 'Desc_Biofuel_C' }, NuclearWarning: 'None', location: { x: -80000 + i * 1000, y: -90000, z: 100, rotation: 0 } });
+      for (let i = 0; i < 6; i++) gens.push({ ID: `Build_GeneratorCoal_C_${2147100 + i}`, Name: 'Coal Generator', ClassName: 'Build_GeneratorCoal_C', CircuitID: 0, CircuitGroupID: 0, BaseProd: 75, RegulatedDemandProd: coalFuel > 0 ? 47.75 : 0, IsFullBlast: false, CanStart: coalFuel > 0, IsPaused: false, ProductionCapacity: 75, PowerProductionPotential: 75, FuelAmount: Math.round(coalFuel * (i === 5 ? 0 : 1)), FuelResource: { Name: 'Coal', ClassName: COAL.ClassName }, Supplement: { Name: 'Water', Amount: 50, Capacity: 50, PercentFull: 100 }, NuclearWarning: 'None', location: { x: -100000 + i * 1000, y: -90000, z: 100, rotation: 90 } });
+      for (let i = 0; i < 4; i++) gens.push({ ID: `Build_GeneratorBiomass_C_${2147200 + i}`, Name: 'Biomass Burner', ClassName: 'Build_GeneratorBiomass_Automated_C', CircuitID: 1, CircuitGroupID: 1, BaseProd: 30, RegulatedDemandProd: fuseTripped ? 0 : 15, IsFullBlast: false, CanStart: true, IsPaused: false, ProductionCapacity: 30, PowerProductionPotential: 30, FuelAmount: 80 - i * 20, FuelResource: { Name: 'Solid Biofuel', ClassName: 'Desc_Biofuel_C' }, NuclearWarning: 'None', location: { x: -80000 + i * 1000, y: -90000, z: 100, rotation: 0 } });
       return { status: 200, body: gens };
     }
     case 'getFactory':
@@ -151,13 +151,13 @@ export function frmHandle(endpoint: string, data: Record<string, unknown> | unde
       return { status: 200, body: switches };
     case 'setEnabled': {
       const id = String(data?.ID ?? '');
-      if (!defs.some((d) => d.id === id)) return { status: 404, body: { errorCode: 'not_found', errorMessage: 'Buildable introuvable' } };
+      if (!defs.some((d) => d.id === id)) return { status: 404, body: { errorCode: 'not_found', errorMessage: 'Buildable not found' } };
       if (data?.status) paused.delete(id); else paused.add(id);
       return { status: 200, body: [{ ID: id, Status: Boolean(data?.status) }] };
     }
     case 'setSwitches': {
       const sw = switches.find((s) => s.ID === data?.ID);
-      if (!sw) return { status: 404, body: { errorCode: 'not_found', errorMessage: 'Interrupteur introuvable' } };
+      if (!sw) return { status: 404, body: { errorCode: 'not_found', errorMessage: 'Switch not found' } };
       if (typeof data?.status === 'boolean') sw.IsOn = data.status;
       if (typeof data?.priority === 'number') sw.Priority = data.priority;
       if (typeof data?.name === 'string') sw.Name = data.name;
@@ -178,14 +178,14 @@ let seed = 42;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const PURITIES = ['Impure', 'Normal', 'Pure'];
 const NODE_TYPES: [string, string][] = [
-  ['Minerai de fer', 'Desc_OreIron_C'],
-  ['Minerai de cuivre', 'Desc_OreCopper_C'],
-  ['Calcaire', 'Desc_Stone_C'],
-  ['Charbon', 'Desc_Coal_C'],
-  ['Pétrole brut', 'Desc_LiquidOil_C'],
-  ['Quartz brut', 'Desc_RawQuartz_C'],
+  ['Iron Ore', 'Desc_OreIron_C'],
+  ['Copper Ore', 'Desc_OreCopper_C'],
+  ['Limestone', 'Desc_Stone_C'],
+  ['Coal', 'Desc_Coal_C'],
+  ['Crude Oil', 'Desc_LiquidOil_C'],
+  ['Raw Quartz', 'Desc_RawQuartz_C'],
   ['Caterium', 'Desc_OreGold_C'],
-  ['Soufre', 'Desc_Sulfur_C'],
+  ['Sulfur', 'Desc_Sulfur_C'],
 ];
 const extractorDefs = [
   { id: 'Build_MinerMk1_C_2148000001', res: 0, x: -121500, y: -62500, mode: 'ok' },
@@ -207,51 +207,51 @@ const resourceNodes = (() => {
   return nodes;
 })();
 const storage = [
-  { ID: 'Build_StorageContainerMk1_C_1', Name: 'Conteneur fer', x: -110000, y: -45000, slots: 24, items: [[IRON_PLATE, 1800], [IRON_ROD, 900]] },
-  { ID: 'Build_StorageContainerMk1_C_2', Name: 'Conteneur vis', x: -108500, y: -45000, slots: 24, items: [[SCREW, 11200]] },
-  { ID: 'Build_StorageContainerMk2_C_3', Name: 'Conteneur renforcé', x: -107000, y: -45000, slots: 48, items: [[REINFORCED, 312], [IRON_PLATE, 400]] },
-  { ID: 'Build_StorageContainerMk1_C_4', Name: 'Conteneur cuivre', x: -103000, y: -47000, slots: 24, items: [[COPPER_INGOT, 2600], [WIRE, 4500]] },
-  { ID: 'Build_StorageContainerMk1_C_5', Name: 'Conteneur charbon', x: -97000, y: -86000, slots: 24, items: [[COAL, 2350]] },
-  { ID: 'Build_StorageContainerMk1_C_6', Name: 'Tri divers', x: -112000, y: -44000, slots: 24, items: [] as [Item, number][] },
+  { ID: 'Build_StorageContainerMk1_C_1', Name: 'Iron container', x: -110000, y: -45000, slots: 24, items: [[IRON_PLATE, 1800], [IRON_ROD, 900]] },
+  { ID: 'Build_StorageContainerMk1_C_2', Name: 'Screw container', x: -108500, y: -45000, slots: 24, items: [[SCREW, 11200]] },
+  { ID: 'Build_StorageContainerMk2_C_3', Name: 'Reinforced container', x: -107000, y: -45000, slots: 48, items: [[REINFORCED, 312], [IRON_PLATE, 400]] },
+  { ID: 'Build_StorageContainerMk1_C_4', Name: 'Copper container', x: -103000, y: -47000, slots: 24, items: [[COPPER_INGOT, 2600], [WIRE, 4500]] },
+  { ID: 'Build_StorageContainerMk1_C_5', Name: 'Coal container', x: -97000, y: -86000, slots: 24, items: [[COAL, 2350]] },
+  { ID: 'Build_StorageContainerMk1_C_6', Name: 'Sorting', x: -112000, y: -44000, slots: 24, items: [] as [Item, number][] },
 ] as { ID: string; Name: string; x: number; y: number; slots: number; items: [Item, number][] }[];
 const STACK: Record<string, number> = { Desc_IronPlate_C: 200, Desc_IronRod_C: 200, Desc_IronScrew_C: 500, Desc_IronPlateReinforced_C: 100, Desc_CopperIngot_C: 100, Desc_Wire_C: 500, Desc_Coal_C: 100 };
 const depot: [Item, number, number][] = [[IRON_PLATE, 3000, 3000], [REINFORCED, 140, 500], [SCREW, 4100, 5000], [WIRE, 900, 5000], [COPPER_INGOT, 1200, 3000]];
-const MODULAR: Item = { Name: 'Cadre modulaire', ClassName: 'Desc_ModularFrame_C' };
+const MODULAR: Item = { Name: 'Modular Frame', ClassName: 'Desc_ModularFrame_C' };
 const ROTOR: Item = { Name: 'Rotor', ClassName: 'Desc_Rotor_C' };
-const SMART: Item = { Name: 'Placage intelligent', ClassName: 'Desc_SpaceElevatorPart_1_C' };
+const SMART: Item = { Name: 'Smart Plating', ClassName: 'Desc_SpaceElevatorPart_1_C' };
 const cost = (it: Item, total: number, remaining: number) => ({ Name: it.Name, ClassName: it.ClassName, Amount: total - remaining, MaxAmount: 100, TotalCost: total, RemainingCost: remaining });
 const schematics = [
-  ...['Plateforme HUB', 'Énergie de base', 'Logistique de base', 'Manipulation des matériaux'].map((n, i) => ({ ID: `Schematic_1-${i + 1}_C`, Name: n, TechTier: 1, Type: 'Milestone', Purchased: true, Locked: false, Cost: [] })),
-  ...['Pièces avancées', 'Stockage', 'Gestion de la base'].map((n, i) => ({ ID: `Schematic_2-${i + 1}_C`, Name: n, TechTier: 2, Type: 'Milestone', Purchased: true, Locked: false, Cost: [] })),
-  { ID: 'Schematic_3-1_C', Name: 'Énergie au charbon', TechTier: 3, Type: 'Milestone', Purchased: true, Locked: false, Cost: [] },
-  { ID: 'Schematic_3-2_C', Name: 'Infrastructure de véhicules', TechTier: 3, Type: 'Milestone', Purchased: false, Locked: false, Cost: [cost(MODULAR, 25, 25), cost(ROTOR, 100, 60), cost(REINFORCED, 100, 0)] },
-  { ID: 'Schematic_3-3_C', Name: 'Production de base d’acier', TechTier: 3, Type: 'Milestone', Purchased: false, Locked: false, Cost: [cost(MODULAR, 50, 50), cost(ROTOR, 150, 150), { ...cost(WIRE, 1000, 1000) }] },
-  { ID: 'Schematic_4-1_C', Name: 'Logistique avancée', TechTier: 4, Type: 'Milestone', Purchased: false, Locked: true, Cost: [] },
-  ...['Vis coulées', 'Fil de cuivre', 'Plaque de fer collée'].map((n, i) => ({ ID: `Schematic_Alt_${i}_C`, Name: `Alternative : ${n}`, TechTier: 0, Type: 'Alternate', Purchased: i === 0, Locked: false, Cost: [] })),
-  ...['Caterium', 'Quartz', 'Soufre', 'Mycélium'].map((n, i) => ({ ID: `Schematic_MAM_${i}_C`, Name: `M.A.M. : ${n}`, TechTier: 0, Type: 'M.A.M.', Purchased: i < 2, Locked: false, Cost: [] })),
+  ...['HUB Upgrade', 'Base Building', 'Logistics', 'Field Research'].map((n, i) => ({ ID: `Schematic_1-${i + 1}_C`, Name: n, TechTier: 1, Type: 'Milestone', Purchased: true, Locked: false, Cost: [] })),
+  ...['Part Assembly', 'Obstacle Clearing', 'Resource Sink Bonus Program'].map((n, i) => ({ ID: `Schematic_2-${i + 1}_C`, Name: n, TechTier: 2, Type: 'Milestone', Purchased: true, Locked: false, Cost: [] })),
+  { ID: 'Schematic_3-1_C', Name: 'Coal Power', TechTier: 3, Type: 'Milestone', Purchased: true, Locked: false, Cost: [] },
+  { ID: 'Schematic_3-2_C', Name: 'Vehicular Transport', TechTier: 3, Type: 'Milestone', Purchased: false, Locked: false, Cost: [cost(MODULAR, 25, 25), cost(ROTOR, 100, 60), cost(REINFORCED, 100, 0)] },
+  { ID: 'Schematic_3-3_C', Name: 'Basic Steel Production', TechTier: 3, Type: 'Milestone', Purchased: false, Locked: false, Cost: [cost(MODULAR, 50, 50), cost(ROTOR, 150, 150), { ...cost(WIRE, 1000, 1000) }] },
+  { ID: 'Schematic_4-1_C', Name: 'Logistics Mk.2', TechTier: 4, Type: 'Milestone', Purchased: false, Locked: true, Cost: [] },
+  ...['Cast Screws', 'Iron Wire', 'Adhered Iron Plate'].map((n, i) => ({ ID: `Schematic_Alt_${i}_C`, Name: `Alternate: ${n}`, TechTier: 0, Type: 'Alternate', Purchased: i === 0, Locked: false, Cost: [] })),
+  ...['Caterium', 'Quartz', 'Sulfur', 'Mycelia'].map((n, i) => ({ ID: `Schematic_MAM_${i}_C`, Name: `M.A.M.: ${n}`, TechTier: 0, Type: 'M.A.M.', Purchased: i < 2, Locked: false, Cost: [] })),
 ];
 const trains = [
-  { ID: 'BP_Train_C_1', Name: 'Navette fer', stations: ['Mine de fer', 'Usine centrale'] },
-  { ID: 'BP_Train_C_2', Name: 'Train cuivre', stations: ['Mine de cuivre', 'Usine centrale'] },
+  { ID: 'BP_Train_C_1', Name: 'Iron shuttle', stations: ['Iron mine', 'Main factory'] },
+  { ID: 'BP_Train_C_2', Name: 'Copper train', stations: ['Copper mine', 'Main factory'] },
 ];
-const stationPos: Record<string, [number, number]> = { 'Mine de fer': [-200000, -40000], 'Usine centrale': [-110000, -40000], 'Mine de cuivre': [-60000, 40000] };
+const stationPos: Record<string, [number, number]> = { 'Iron mine': [-200000, -40000], 'Main factory': [-110000, -40000], 'Copper mine': [-60000, 40000] };
 const chatLog: { TimeStamp: number; Sender: string; Type: string; Message: string }[] = [
-  { TimeStamp: Math.floor(start / 1000) - 3600, Sender: 'NONAME', Type: 'Ada', Message: 'Palier « Énergie au charbon » terminé.' },
-  { TimeStamp: Math.floor(start / 1000) - 1800, Sender: 'Alex', Type: 'Player', Message: 'Je m’occupe du train de cuivre' },
-  { TimeStamp: Math.floor(start / 1000) - 600, Sender: 'Léa', Type: 'Player', Message: 'Il manque des rotors pour le palier 3-2' },
+  { TimeStamp: Math.floor(start / 1000) - 3600, Sender: 'NONAME', Type: 'Ada', Message: 'Milestone “Coal Power” completed.' },
+  { TimeStamp: Math.floor(start / 1000) - 1800, Sender: 'Alex', Type: 'Player', Message: 'I am on the copper train' },
+  { TimeStamp: Math.floor(start / 1000) - 600, Sender: 'Léa', Type: 'Player', Message: 'We need rotors for milestone 3-2' },
 ];
-const lines = ['On repart sur les vis ?', 'Fusible ok', 'Je pose des conteneurs', 'Le charbon baisse'];
+const lines = ['Back to screws?', 'Fuse is ok', 'Placing containers', 'Coal is getting low'];
 
 export function frmHandleV4(endpoint: string, t: number): { status: number; body: unknown } | null {
   switch (endpoint) {
     case 'getHUBTerminal': {
       const active = schematics.find((s) => s.ID === 'Schematic_3-2_C')!;
-      return { status: 200, body: [{ ID: 'Build_HubTerminal_C_1', Name: 'Terminal du HUB', ClassName: 'Build_HubTerminal_C', location: { x: -114000, y: -48000, z: 0 }, HasActiveMilestone: true, ActiveMilestone: { ...active, ClassName: active.ID }, ShipDock: true, ShipReturn: '00:00:00', SchName: active.Name }] };
+      return { status: 200, body: [{ ID: 'Build_HubTerminal_C_1', Name: 'HUB Terminal', ClassName: 'Build_HubTerminal_C', location: { x: -114000, y: -48000, z: 0 }, HasActiveMilestone: true, ActiveMilestone: { ...active, ClassName: active.ID }, ShipDock: true, ShipReturn: '00:00:00', SchName: active.Name }] };
     }
     case 'getSchematics':
       return { status: 200, body: schematics.map((s) => ({ ...s, ClassName: s.ID, DepLocked: false, Recipes: [] })) };
     case 'getSpaceElevator':
-      return { status: 200, body: [{ ID: 'Build_SpaceElevator_C_1', Name: 'Ascenseur spatial', ClassName: 'Build_SpaceElevator_C', location: { x: -116000, y: -50000, z: 0 }, CurrentPhase: [cost(SMART, 1000, 640)], FullyUpgraded: false, UpgradeReady: false }] };
+      return { status: 200, body: [{ ID: 'Build_SpaceElevator_C_1', Name: 'Space Elevator', ClassName: 'Build_SpaceElevator_C', location: { x: -116000, y: -50000, z: 0 }, CurrentPhase: [cost(SMART, 1000, 640)], FullyUpgraded: false, UpgradeReady: false }] };
     case 'getCloudInv':
       return { status: 200, body: depot.map(([it, a, l]) => ({ Name: it.Name, ClassName: it.ClassName, Amount: a, MaxAmount: STACK[it.ClassName] ?? 100, Limit: l })) };
     case 'getStorageInv':
@@ -289,26 +289,26 @@ export function frmHandleV4(endpoint: string, t: number): { status: number; body
     case 'getTrainStation':
       return { status: 200, body: Object.entries(stationPos).map(([n, [x, y]], i) => ({ ID: `Build_TrainStation_C_${i}`, Name: n, ClassName: 'Build_TrainStation_C', location: { x, y, z: 0 }, TransferRate: i === 1 ? 2.4 : 0, InflowRate: 0, OutflowRate: 0, CargoInventory: [{}, {}] })) };
     case 'getDrone':
-      return { status: 200, body: [{ ID: 'BP_DroneTransport_C_1', Name: 'Drone', ClassName: 'BP_DroneTransport_C', HomeStation: 'Base charbon', PairedStation: 'Usine centrale', CurrentDestination: 'Usine centrale', FlyingSpeed: 162, CurrentFlyingMode: 'Travelling', location: { x: -100000, y: -70000, z: 3000 } }] };
+      return { status: 200, body: [{ ID: 'BP_DroneTransport_C_1', Name: 'Drone', ClassName: 'BP_DroneTransport_C', HomeStation: 'Coal base', PairedStation: 'Main factory', CurrentDestination: 'Main factory', FlyingSpeed: 162, CurrentFlyingMode: 'Travelling', location: { x: -100000, y: -70000, z: 3000 } }] };
     case 'getDroneStation':
       return {
         status: 200,
         body: [
-          { ID: 'Build_DroneStation_C_1', Name: 'Base charbon', ClassName: 'Build_DroneStation_C', location: { x: -97500, y: -87000, z: 0 }, PairedStation: 'Usine centrale', DroneStatus: 'En Route', AvgRndTrip: '00:01:52', AvgIncRate: 0, AvgOutRate: 180, FuelInventory: [{ Name: 'Batterie', ClassName: 'Desc_Battery_C', Amount: 34, MaxAmount: 100 }] },
-          { ID: 'Build_DroneStation_C_2', Name: 'Avant-poste quartz', ClassName: 'Build_DroneStation_C', location: { x: 60000, y: 150000, z: 0 }, PairedStation: 'None', DroneStatus: 'Not Enough Fuel', AvgRndTrip: '00:00:00', AvgIncRate: 0, AvgOutRate: 0, FuelInventory: [] },
+          { ID: 'Build_DroneStation_C_1', Name: 'Coal base', ClassName: 'Build_DroneStation_C', location: { x: -97500, y: -87000, z: 0 }, PairedStation: 'Main factory', DroneStatus: 'En Route', AvgRndTrip: '00:01:52', AvgIncRate: 0, AvgOutRate: 180, FuelInventory: [{ Name: 'Battery', ClassName: 'Desc_Battery_C', Amount: 34, MaxAmount: 100 }] },
+          { ID: 'Build_DroneStation_C_2', Name: 'Quartz outpost', ClassName: 'Build_DroneStation_C', location: { x: 60000, y: 150000, z: 0 }, PairedStation: 'None', DroneStatus: 'Not Enough Fuel', AvgRndTrip: '00:00:00', AvgIncRate: 0, AvgOutRate: 0, FuelInventory: [] },
         ],
       };
     case 'getVehicles':
       return {
         status: 200,
         body: [
-          { ID: 'BP_Truck_C_1', Name: 'Camion', ClassName: 'BP_Truck_C', location: { x: -140000 + (t * 40) % 30000, y: -30000, z: 0 }, LocationSource: 'Autopilot', PathName: 'Calcaire → Usine centrale', NextStop: 'Usine centrale', AutoPilotStatus: 'None', Driver: '', ForwardSpeed: 54, Autopilot: true, HasFuel: true, FuelInventory: [{ Name: 'Biomasse solide', ClassName: 'Desc_Biofuel_C', Amount: 48, MaxAmount: 200 }] },
-          { ID: 'BP_Tractor_C_2', Name: 'Tracteur', ClassName: 'BP_Tractor_C', location: { x: -90000, y: -20000, z: 0 }, LocationSource: 'Autopilot', PathName: 'Soufre → Usine centrale', NextStop: 'Soufre', AutoPilotStatus: 'No Fuel', Driver: '', ForwardSpeed: 0, Autopilot: true, HasFuel: false, FuelInventory: [] },
-          { ID: 'BP_Explorer_C_3', Name: 'Explorateur', ClassName: 'BP_Explorer_C', location: { x: -118000, y: -58500, z: 0 }, LocationSource: 'Actor', PathName: '', NextStop: '', AutoPilotStatus: 'None', Driver: 'Alex', ForwardSpeed: 0, Autopilot: false, HasFuel: true, FuelInventory: [] },
+          { ID: 'BP_Truck_C_1', Name: 'Truck', ClassName: 'BP_Truck_C', location: { x: -140000 + (t * 40) % 30000, y: -30000, z: 0 }, LocationSource: 'Autopilot', PathName: 'Limestone → Main factory', NextStop: 'Main factory', AutoPilotStatus: 'None', Driver: '', ForwardSpeed: 54, Autopilot: true, HasFuel: true, FuelInventory: [{ Name: 'Solid Biofuel', ClassName: 'Desc_Biofuel_C', Amount: 48, MaxAmount: 200 }] },
+          { ID: 'BP_Tractor_C_2', Name: 'Tractor', ClassName: 'BP_Tractor_C', location: { x: -90000, y: -20000, z: 0 }, LocationSource: 'Autopilot', PathName: 'Sulfur → Main factory', NextStop: 'Sulfur', AutoPilotStatus: 'No Fuel', Driver: '', ForwardSpeed: 0, Autopilot: true, HasFuel: false, FuelInventory: [] },
+          { ID: 'BP_Explorer_C_3', Name: 'Explorer', ClassName: 'BP_Explorer_C', location: { x: -118000, y: -58500, z: 0 }, LocationSource: 'Actor', PathName: '', NextStop: '', AutoPilotStatus: 'None', Driver: 'Alex', ForwardSpeed: 0, Autopilot: false, HasFuel: true, FuelInventory: [] },
         ],
       };
     case 'getTruckStation':
-      return { status: 200, body: [{ ID: 'Build_TruckStation_C_1', Name: 'Usine centrale', ClassName: 'Build_TruckStation_C', location: { x: -112000, y: -30000, z: 0 }, DockVehicleCount: 0, LoadMode: 'Unload', StationStatus: 'Idle', TransferRate: 0, MaxTransferRate: 2 }] };
+      return { status: 200, body: [{ ID: 'Build_TruckStation_C_1', Name: 'Main factory', ClassName: 'Build_TruckStation_C', location: { x: -112000, y: -30000, z: 0 }, DockVehicleCount: 0, LoadMode: 'Unload', StationStatus: 'Idle', TransferRate: 0, MaxTransferRate: 2 }] };
     case 'getExtractor':
       return {
         status: 200,
@@ -317,18 +317,18 @@ export function frmHandleV4(endpoint: string, t: number): { status: number; body
           const mk2 = e.id.includes('Mk2');
           const max = (mk2 ? 120 : 60) * (e.res === 0 && !mk2 ? 2 : 1);
           const producing = e.mode === 'ok';
-          return { ID: e.id, Name: mk2 ? 'Foreuse Mk.2' : 'Foreuse Mk.1', ClassName: e.id.replace(/_\d+$/, ''), location: { x: e.x, y: e.y, z: 0, rotation: 60 }, BoundingBox: boxAt(e.x, e.y, 600, 1400, 200), Recipe: name, RecipeClassName: cls, production: [{ Name: name, ClassName: cls, Amount: 1, CurrentProd: producing ? max : 0, MaxProd: max, ProdPercent: producing ? 100 : 0 }], ManuSpeed: 100, IsConfigured: true, IsProducing: producing, IsPaused: e.mode === 'paused', PowerInfo: { CircuitGroupID: 0, CircuitID: 0, PowerConsumed: producing ? 5 : 0 } };
+          return { ID: e.id, Name: mk2 ? 'Miner Mk.2' : 'Miner Mk.1', ClassName: e.id.replace(/_\d+$/, ''), location: { x: e.x, y: e.y, z: 0, rotation: 60 }, BoundingBox: boxAt(e.x, e.y, 600, 1400, 200), Recipe: name, RecipeClassName: cls, production: [{ Name: name, ClassName: cls, Amount: 1, CurrentProd: producing ? max : 0, MaxProd: max, ProdPercent: producing ? 100 : 0 }], ManuSpeed: 100, IsConfigured: true, IsProducing: producing, IsPaused: e.mode === 'paused', PowerInfo: { CircuitGroupID: 0, CircuitID: 0, PowerConsumed: producing ? 5 : 0 } };
         }),
       };
     case 'getBelts':
       return { status: 200, body: beltDefs() };
     case 'getSplitterMerger':
-      return { status: 200, body: [{ ID: 'Build_ConveyorAttachmentSplitter_C_1', Name: 'Séparateur de convoyeur', ClassName: 'Build_ConveyorAttachmentSplitter_C', location: { x: -118900, y: -62000, z: 0, rotation: 90 }, BoundingBox: boxAt(-118900, -62000, 400, 400) }] };
+      return { status: 200, body: [{ ID: 'Build_ConveyorAttachmentSplitter_C_1', Name: 'Conveyor Splitter', ClassName: 'Build_ConveyorAttachmentSplitter_C', location: { x: -118900, y: -62000, z: 0, rotation: 90 }, BoundingBox: boxAt(-118900, -62000, 400, 400) }] };
     case 'getCables':
       // Un réseau = une chaîne de câbles entre ses machines.
       return { status: 200, body: defs.flatMap((d, i) => {
         const next = defs.slice(i + 1).find((x) => x.circuit === d.circuit);
-        return next ? [{ ID: `Build_PowerLine_C_${i}`, Name: 'Câble', ClassName: 'Build_PowerLine_C', location0: { x: d.x, y: d.y, z: 300 }, location1: { x: next.x, y: next.y, z: 300 } }] : [];
+        return next ? [{ ID: `Build_PowerLine_C_${i}`, Name: 'Power Line', ClassName: 'Build_PowerLine_C', location0: { x: d.x, y: d.y, z: 300 }, location1: { x: next.x, y: next.y, z: 300 } }] : [];
       }) };
     case 'getLifts':
     case 'getPipes':

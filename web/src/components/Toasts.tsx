@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { tx } from '../i18n';
 
 export type ToastKind = 'success' | 'error' | 'info';
 interface Toast { id: number; kind: ToastKind; message: string }
@@ -53,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div key={t.id} className={`pointer-events-auto flex w-full max-w-md items-start gap-2 rounded-lg border px-3 py-2 text-sm shadow-lg backdrop-blur ${color[t.kind]}`}>
               <Icon className="mt-0.5 size-4 shrink-0" />
               <span className="flex-1 break-words">{t.message}</span>
-              <button onClick={() => dismiss(t.id)} className="rounded p-0.5 opacity-70 hover:opacity-100" aria-label="Fermer">
+              <button onClick={() => dismiss(t.id)} className="rounded p-0.5 opacity-70 hover:opacity-100" aria-label={tx('Close')}>
                 <X className="size-4" />
               </button>
             </div>
@@ -66,6 +67,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 export function useToast(): ToastApi {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error('useToast hors ToastProvider');
+  if (!ctx) throw new Error(tx('useToast outside ToastProvider'));
   return ctx;
 }

@@ -10,42 +10,42 @@ export interface LogisticsIssue {
 }
 
 const SELF_DRIVING: Record<string, string> = {
-  SDLE_NoPower: 'pas de courant',
-  SDLE_NoTimeTable: 'pas d’horaire',
-  SDLE_InvalidNextStop: 'arrêt suivant invalide',
-  SDLE_InvalidLocomotivePlacement: 'locomotive mal placée',
-  SDLE_NoPath: 'aucun chemin',
-  SDLE_StationUnreachable: 'gare inaccessible',
-  SDLE_StationUnreachableWithSignals: 'gare inaccessible (signaux)',
-  SDLE_LongWaitAtSignal: 'attente prolongée à un signal',
+  SDLE_NoPower: 'no power',
+  SDLE_NoTimeTable: 'no timetable',
+  SDLE_InvalidNextStop: 'invalid next stop',
+  SDLE_InvalidLocomotivePlacement: 'locomotive facing the wrong way',
+  SDLE_NoPath: 'no path',
+  SDLE_StationUnreachable: 'station unreachable',
+  SDLE_StationUnreachableWithSignals: 'station unreachable (signals)',
+  SDLE_LongWaitAtSignal: 'long wait at a signal',
 };
 export const DRONE_STATUS: Record<string, string> = {
-  'Cannot Unload': 'Déchargement impossible',
-  Docked: 'À quai',
-  Docking: 'Amarrage',
-  'En Route': 'En route',
-  Loading: 'Chargement',
-  'Not Enough Fuel': 'Carburant insuffisant',
-  'No Drone': 'Pas de drone',
-  'Taking Off': 'Décollage',
-  Unloading: 'Déchargement',
-  Unknown: 'Inconnu',
+  'Cannot Unload': 'Cannot unload',
+  Docked: 'Docked',
+  Docking: 'Docking',
+  'En Route': 'On the way',
+  Loading: 'Loading',
+  'Not Enough Fuel': 'Not enough fuel',
+  'No Drone': 'No drone',
+  'Taking Off': 'Taking off',
+  Unloading: 'Unloading',
+  Unknown: 'Unknown',
 };
 const AUTOPILOT: Record<string, string> = {
-  'Station Unreachable': 'station inaccessible',
-  'Not On-Path': 'hors du trajet',
-  'Too Few Stations': 'trop peu de stations',
-  'No Fuel': 'plus de carburant',
-  Deadlocked: 'bloqué',
+  'Station Unreachable': 'stop unreachable',
+  'Not On-Path': 'off its route',
+  'Too Few Stations': 'too few stops',
+  'No Fuel': 'out of fuel',
+  Deadlocked: 'stuck',
 };
 function vehicleKind(cls: string, name: string): string {
   const c = cls.toLowerCase();
-  if (c.includes('truck')) return 'Camion';
-  if (c.includes('tractor')) return 'Tracteur';
-  if (c.includes('explorer')) return 'Explorateur';
-  if (c.includes('factorycart') || c.includes('golfcart')) return 'Chariot';
+  if (c.includes('truck')) return 'Truck';
+  if (c.includes('tractor')) return 'Tractor';
+  if (c.includes('explorer')) return 'Explorer';
+  if (c.includes('factorycart') || c.includes('golfcart')) return 'Factory Cart';
   if (c.includes('cyber')) return 'Cyber Wagon';
-  return name || 'Véhicule';
+  return name || 'Vehicle';
 }
 const fuelOf = (inv: { Name: string; Amount: number }[]) => (inv[0] && inv[0].Amount > 0 ? { name: inv[0].Name, amount: inv[0].Amount } : null);
 
@@ -60,10 +60,10 @@ export function buildLogistics(input: {
   const issues: LogisticsIssue[] = [];
   const trains = input.trains.map((t) => {
     let issue: { level: IssueLevel; message: string } | null = null;
-    if (t.Derailed) issue = { level: 'critical', message: 'déraillé' };
-    else if (t.PendingDerail) issue = { level: 'critical', message: 'collision imminente' };
+    if (t.Derailed) issue = { level: 'critical', message: 'derailed' };
+    else if (t.PendingDerail) issue = { level: 'critical', message: 'imminent collision' };
     else if (t.SelfDriving && t.SelfDriving !== 'SDLE_NoError' && SELF_DRIVING[t.SelfDriving]) issue = { level: 'warning', message: SELF_DRIVING[t.SelfDriving]! };
-    else if (t.Path && t.Path !== 'PDE_NoError') issue = { level: 'warning', message: 'gare suivante inaccessible' };
+    else if (t.Path && t.Path !== 'PDE_NoError') issue = { level: 'warning', message: 'next station unreachable' };
     if (issue) issues.push({ ...issue, kind: 'train', name: t.Name, location: locOf(t) });
     return {
       id: t.ID,
@@ -99,7 +99,7 @@ export function buildLogistics(input: {
   const vehicles = input.vehicles.map((v) => {
     let issue: { level: IssueLevel; message: string } | null = null;
     if (v.Autopilot && v.AutoPilotStatus && v.AutoPilotStatus !== 'None') issue = { level: 'warning', message: AUTOPILOT[v.AutoPilotStatus] ?? v.AutoPilotStatus };
-    else if (v.Autopilot && !v.HasFuel) issue = { level: 'warning', message: 'plus de carburant' };
+    else if (v.Autopilot && !v.HasFuel) issue = { level: 'warning', message: 'out of fuel' };
     const kind = vehicleKind(v.ClassName, v.Name);
     if (issue) issues.push({ ...issue, kind: 'vehicle', name: `${kind}${v.PathName ? ` (${v.PathName})` : ''}`, location: locOf(v) });
     return { id: v.ID, kind, className: v.ClassName, path: v.PathName, nextStop: v.NextStop, speed: Math.round(v.ForwardSpeed), autopilot: v.Autopilot, driver: v.Driver, fuel: fuelOf(v.FuelInventory), issue, location: locOf(v) };

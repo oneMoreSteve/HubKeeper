@@ -7,6 +7,7 @@ import { useToast } from '../components/Toasts';
 import { type PrefPatch, type Prefs, legacyPrefs, mergePatch, resolvePrefs } from '../lib/prefs';
 import { type TextSizeKey, setTextSize } from '../lib/textSize';
 import { useMe } from './useMe';
+import { applyLang, tx } from '../i18n';
 
 interface PrefsApi {
   prefs: Prefs;
@@ -76,7 +77,7 @@ function Inner({ uid, children }: { uid: string; children: ReactNode }) {
       setPending((cur) => Object.fromEntries(Object.entries(cur).filter(([k, v]) => k in queue.current || patch[k] !== v)));
     } catch (err) {
       queue.current = { ...patch, ...queue.current };
-      toast.error(`Préférences non enregistrées : ${describeError(err)}`);
+      toast.error(tx('Preferences not saved: {0}', describeError(err)));
     }
   }, [qc, toast, uid]);
 
@@ -127,6 +128,9 @@ function Inner({ uid, children }: { uid: string; children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Langue : appliquée une fois enregistrée, car la page se recharge.
+  const lang = resolvePrefs(account, device.own ? device.values : null).lang;
+  useEffect(() => applyLang(lang), [lang]);
   useEffect(() => setTextSize(prefs.textSize as TextSizeKey), [prefs.textSize]);
   useEffect(() => {
     if (!openedAtRoot) return;
@@ -152,6 +156,6 @@ function Inner({ uid, children }: { uid: string; children: ReactNode }) {
 
 export function usePrefs(): PrefsApi {
   const v = useContext(Ctx);
-  if (!v) throw new Error('usePrefs hors de PrefsProvider');
+  if (!v) throw new Error(tx('usePrefs outside PrefsProvider'));
   return v;
 }

@@ -29,7 +29,7 @@ export function createGameDispatcher(opts: GameDispatcherOptions = {}): Dispatch
   const connect: buildConnector.connector = (options, callback) => {
     base(options, (err, socket) => {
       if (err || !socket) {
-        callback(err ?? new Error('Connexion impossible'), null);
+        callback(err ?? new Error('Could not connect'), null);
         return;
       }
       if (expected && 'getPeerCertificate' in socket) {
@@ -39,7 +39,7 @@ export function createGameDispatcher(opts: GameDispatcherOptions = {}): Dispatch
           socket.destroy();
           callback(
             new Error(
-              `Certificat du serveur Satisfactory inattendu (empreinte ${actual || 'inconnue'}, attendue ${expected})`,
+              `Unexpected Satisfactory server certificate (fingerprint ${actual || 'unknown'}, expected ${expected})`,
             ),
             null,
           );

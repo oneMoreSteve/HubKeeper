@@ -2,7 +2,7 @@
   "name": "hubkeeper",
   "version": "0.1.0",
   "private": true,
-  "description": "Interface web d'administration pour un serveur dédié Satisfactory (API HTTPS officielle).",
+  "description": "Self-hosted companion and admin portal for a Satisfactory dedicated server.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {

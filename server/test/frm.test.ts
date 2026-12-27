@@ -129,7 +129,7 @@ describe('FrmService', () => {
       getFactory: [baseMachine],
       getProdStats: [{ Name: 'Plaque', CurrentProd: 10, CurrentConsumed: 4 }],
       getSwitches: [{ ID: 's1', Name: 'Ligne', ClassName: 'Build_PowerSwitch_C', IsOn: true }],
-      getSessionInfo: [{ SessionName: 'Usine', PassedDays: 3 }],
+      getSessionInfo: [{ SessionName: 'Factory', PassedDays: 3 }],
       getPlayer: [{ ID: 'p1', Name: 'Alex', Online: true, PlayerHP: 100 }],
       setEnabled: () => [{ ID: 'Build_ConstructorMk1_C_1', Status: false }],
     });
@@ -141,10 +141,10 @@ describe('FrmService', () => {
     expect(o.machines!.data.total).toBe(1);
     expect(o.production!.data[0]!.net).toBe(6);
     expect(o.players!.data[0]!.name).toBe('Alex');
-    expect(o.session!.data.SessionName).toBe('Usine');
+    expect(o.session!.data.SessionName).toBe('Factory');
     expect(o.alerts.map((a) => a.key)).toEqual(['fuse:0']);
     await new Promise((r) => setTimeout(r, 5));
-    expect(sent).toEqual(['Fusible grillé — réseau 0']);
+    expect(sent).toEqual(['Fuse blown — grid 0']);
     await svc.setMachineEnabled('Build_ConstructorMk1_C_1', false);
     const call = f.calls.find((c) => c.endpoint === 'setEnabled')!;
     expect(call.data).toEqual({ ID: 'Build_ConstructorMk1_C_1', status: false });
@@ -157,7 +157,7 @@ describe('FrmService', () => {
     await svc.pollAll();
     const o = svc.overview();
     expect(o.availability).toBe('unavailable');
-    expect(o.reason).toMatch(/pas installé/);
+    expect(o.reason).toMatch(/not installed/);
   });
 
   it('passe en direct quand un joueur est en ligne, puis revient au rythme lent', async () => {

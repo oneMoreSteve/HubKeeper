@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# ---------- Étape 1 : build (frontend Vite + backend TypeScript) ----------
+# ---------- Step 1: build (Vite frontend + TypeScript backend) ----------
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -11,7 +11,7 @@ COPY server ./server
 COPY web ./web
 RUN npm run build
 
-# ---------- Étape 2 : dépendances de production du backend seulement ----------
+# ---------- Step 2: production dependencies of the backend only ----------
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -20,7 +20,7 @@ COPY web/package.json web/
 RUN npm ci --omit=dev --no-audit --no-fund -w server --include-workspace-root=false \
     && npm cache clean --force
 
-# ---------- Étape 3 : image finale ----------
+# ---------- Step 3: final image ----------
 FROM node:22-alpine
 ARG PUID=99
 ARG PGID=100
@@ -32,10 +32,10 @@ ENV NODE_ENV=production \
     BACKUPS_DIR=/data/backups \
     STATE_DIR=/data/state
 WORKDIR /app
-# Utilisateur non-root aligné sur Unraid (nobody:users = 99:100 par défaut)
+# Non-root user matching Unraid (nobody:users = 99:100 by default)
 RUN set -eux; \
-    if ! getent group "$PGID" >/dev/null; then addgroup -g "$PGID" sfadmin; fi; \
-    if ! getent passwd "$PUID" >/dev/null; then adduser -D -H -u "$PUID" -G "$(getent group "$PGID" | cut -d: -f1)" sfadmin; fi
+    if ! getent group "$PGID" >/dev/null; then addgroup -g "$PGID" hubkeeper; fi; \
+    if ! getent passwd "$PUID" >/dev/null; then adduser -D -H -u "$PUID" -G "$(getent group "$PGID" | cut -d: -f1)" hubkeeper; fi
 COPY --from=deps  /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/server/package.json ./server/package.json

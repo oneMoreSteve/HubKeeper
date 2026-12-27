@@ -11,7 +11,7 @@ describe('buildMapPoints', () => {
   it('signale les machines sans ingrédient et les générateurs à sec (halo sur la carte)', () => {
     const pts = buildMapPoints({
       machines: [machine({ id: 'b', isProducing: false, problems: ['no_input'] }), machine({ id: 'p', isPaused: true, problems: ['paused'] })],
-      generators: [{ id: 'g', name: 'Charbon', className: 'Build_GeneratorCoal_C', type: 'coal', circuitId: 0, producing: 0, capacity: 75, fuelAmount: 0, fuelName: '', canStart: false, isPaused: false, fullBlast: false, supplementPercent: null, nuclearWarning: '', location: { x: 1, y: 2, z: 0 } }],
+      generators: [{ id: 'g', name: 'Coal', className: 'Build_GeneratorCoal_C', type: 'coal', circuitId: 0, producing: 0, capacity: 75, fuelAmount: 0, fuelName: '', canStart: false, isPaused: false, fullBlast: false, supplementPercent: null, nuclearWarning: '', location: { x: 1, y: 2, z: 0 } }],
       players: [], resources: null, stocks: null, logistics: null, hub: [], elevator: [], nodes: [],
     });
     expect(pts.find((p) => p.id === 'b')!.pr).toEqual(['no_input']);
@@ -23,7 +23,7 @@ describe('buildMapPoints', () => {
   it('place les éléments localisés avec leur état, ignore les nœuds exploités et les non localisés', () => {
     const pts = buildMapPoints({
       machines: [machine({ id: 'a' }), machine({ id: 'b', isProducing: false, problems: ['no_input'] }), machine({ id: 'c', efficiency: 40, problems: ['slow'] }), machine({ id: 'd', location: null })],
-      generators: [{ id: 'g', name: 'Charbon', className: 'Build_GeneratorCoal_C', type: 'coal', circuitId: 0, producing: 0, capacity: 75, fuelAmount: 0, fuelName: '', canStart: false, isPaused: false, fullBlast: false, supplementPercent: null, nuclearWarning: '', location: { x: 1, y: 2, z: 0 } }],
+      generators: [{ id: 'g', name: 'Coal', className: 'Build_GeneratorCoal_C', type: 'coal', circuitId: 0, producing: 0, capacity: 75, fuelAmount: 0, fuelName: '', canStart: false, isPaused: false, fullBlast: false, supplementPercent: null, nuclearWarning: '', location: { x: 1, y: 2, z: 0 } }],
       players: [
         { id: 'p1', name: 'Léa', online: true, hp: 80, location: { x: 5, y: 5, z: 0 } },
         { id: 'p2', name: 'Max', online: false, hp: 100, location: { x: 6, y: 6, z: 0 } },
@@ -46,7 +46,7 @@ describe('buildMapPoints', () => {
     expect(byId.g).toMatchObject({ k: 'generator', s: 'bad' });
     expect(byId.p1).toMatchObject({ k: 'player', n: 'Léa' });
     expect(byId.p2).toBeUndefined();
-    expect(byId.n1).toMatchObject({ k: 'node', d: 'gisement pur libre' });
+    expect(byId.n1).toMatchObject({ k: 'node', d: 'free pure node' });
     expect(byId.n2).toBeUndefined();
   });
 });

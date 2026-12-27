@@ -1,3 +1,4 @@
+import { DIED, JOINED, LEFT } from '../i18n/journalTitles.js';
 import type { JournalEvent } from '../services/journal.js';
 import type { PlayerView } from './types.js';
 
@@ -43,13 +44,13 @@ export function buildPlayerCards(players: PlayerView[], events: JournalEvent[], 
     let open: number | null = null;
     let deaths7d = 0;
     for (const e of evs) {
-      if (/ s’est connecté·e$/.test(e.title)) {
+      if (JOINED.test(e.title)) {
         if (open !== null) sessions.push({ start: open, end: null, minutes: null }); // fin non relevée
         open = e.at;
-      } else if (/ s’est déconnecté·e$/.test(e.title)) {
+      } else if (LEFT.test(e.title)) {
         sessions.push({ start: open, end: e.at, minutes: open !== null ? Math.round((e.at - open) / 60_000) : null });
         open = null;
-      } else if (/ est mort·e$/.test(e.title) && now - e.at < 7 * DAY) deaths7d++;
+      } else if (DIED.test(e.title) && now - e.at < 7 * DAY) deaths7d++;
     }
     const online = Boolean(p?.online);
     if (online) sessions.push({ start: open, end: null, minutes: open !== null ? Math.round((now - open) / 60_000) : null });

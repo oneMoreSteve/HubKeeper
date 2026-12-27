@@ -1,4 +1,5 @@
 import type { MapPoint } from '../api/types';
+import { COLON, tx } from '../i18n';
 
 /** Types de défaut montrés sur la carte, du plus au moins grave. */
 export type Fault = 'no_power' | 'no_fuel' | 'no_input' | 'derailed' | 'slow' | 'output_full';
@@ -6,7 +7,7 @@ const ORDER: Fault[] = ['derailed', 'no_power', 'no_fuel', 'no_input', 'slow', '
 /** Arrêts complets : clignotent sur la carte et vont dans la cloche. Les autres restent sur la carte. */
 export const STOPS: ReadonlySet<Fault> = new Set<Fault>(['derailed', 'no_power', 'no_fuel', 'no_input']);
 export const FAULT_COLOR: Record<Fault, string> = { no_power: '#ef4444', no_fuel: '#ef4444', no_input: '#ef4444', derailed: '#ef4444', slow: '#fb923c', output_full: '#3b82f6' };
-export const FAULT_LABEL: Record<Fault, string> = { no_power: 'sans courant', no_fuel: 'sans carburant', no_input: 'arrêt, sans ingrédient', derailed: 'déraillé', slow: 'sous-alimentée', output_full: 'sortie pleine' };
+export const FAULT_LABEL: Record<Fault, string> = { no_power: tx('no power'), no_fuel: tx('no fuel'), no_input: tx('stopped, no ingredients'), derailed: tx('derailed'), slow: tx('underfed'), output_full: tx('output full') };
 
 const rank = (f: Fault) => ORDER.indexOf(f);
 export function faultOf(p: Pick<MapPoint, 'pr'>): Fault | null {
@@ -64,14 +65,14 @@ export function faultGroups(all: MapPoint[], kinds: ReadonlySet<string> = STOPS)
     if (kind === 'power') {
       const dry = list.filter((p) => faultOf(p) === 'no_fuel');
       const off = list.filter((p) => faultOf(p) === 'no_power');
-      const cause = list.some((p) => p.fz) ? 'Fusible grillé. ' : dry.length ? `${countNames(dry)} sans carburant. ` : '';
-      return { key, level: 'critical', title: arg === '-1' ? 'Machines non reliées au courant' : `Réseau ${arg} sans courant`, detail: `${cause}${off.length > 1 ? `${off.length} machines arrêtées` : '1 machine arrêtée'} : ${countNames(off)}`, spots };
+      const cause = list.some((p) => p.fz) ? tx('Fuse blown. ') : dry.length ? tx('{0} out of fuel. ', countNames(dry)) : '';
+      return { key, level: 'critical', title: arg === '-1' ? tx('Machines not connected to power') : tx('Grid {0} without power', arg), detail: `${cause}${off.length > 1 ? tx('{0} machines stopped', off.length) : tx('1 machine stopped')}${COLON}${countNames(off)}`, spots };
     }
-    if (kind === 'fuel') return { key, level: 'warning', title: `${list.length > 1 ? `${list.length} générateurs` : 'Générateur'} sans carburant`, detail: countNames(list), spots };
-    if (kind === 'slow') return { key, level: 'warning', title: `${list.length > 1 ? `${list.length} machines sous-alimentées` : 'Machine sous-alimentée'}`, detail: countNames(list), spots };
-    if (kind === 'output_full') return { key, level: 'warning', title: `${list.length > 1 ? `${list.length} sorties pleines` : 'Sortie pleine'}`, detail: countNames(list), spots };
-    if (kind === 'input') return { key, level: 'warning', title: arg === '?' ? 'Arrêt : ingrédient manquant' : `Arrêt : plus de ${arg}`, detail: countNames(list), spots };
-    return { key, level: 'critical', title: `${list[0]!.n} : train déraillé ou collision imminente`, detail: '', spots };
+    if (kind === 'fuel') return { key, level: 'warning', title: tx('{0} out of fuel', list.length > 1 ? tx('{0} generators', list.length) : tx('Generator')), detail: countNames(list), spots };
+    if (kind === 'slow') return { key, level: 'warning', title: `${list.length > 1 ? tx('{0} underfed machines', list.length) : tx('Underfed machine')}`, detail: countNames(list), spots };
+    if (kind === 'output_full') return { key, level: 'warning', title: `${list.length > 1 ? tx('{0} full outputs', list.length) : tx('Output full')}`, detail: countNames(list), spots };
+    if (kind === 'input') return { key, level: 'warning', title: arg === '?' ? tx('Stopped: missing ingredient') : tx('Stopped: out of {0}', arg), detail: countNames(list), spots };
+    return { key, level: 'critical', title: tx('{0}: train derailed or collision imminent', list[0]!.n), detail: '', spots };
   });
 }
 

@@ -5,6 +5,7 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { Card, EmptyState, Spinner } from '../../components/ui';
 import { formatTime } from '../../lib/format';
 import { PROBLEM_TEXT, TILE_CLASS, TILE_LABEL, machineKind, tileStatus, type TileStatus } from './machineStatus';
+import { tx } from '../../i18n';
 
 type GroupBy = 'recipe' | 'kind' | 'status';
 const ORDER: TileStatus[] = ['stopped', 'no_power', 'slow', 'paused', 'unconfigured', 'ok'];
@@ -22,7 +23,7 @@ export function WallView() {
   }, [list]);
 
   const groups = useMemo(() => {
-    const key = (m: MachineView) => (groupBy === 'recipe' ? m.recipe || 'Sans recette' : groupBy === 'kind' ? machineKind(m) : TILE_LABEL[tileStatus(m)]);
+    const key = (m: MachineView) => (groupBy === 'recipe' ? m.recipe || tx('No recipe') : groupBy === 'kind' ? machineKind(m) : TILE_LABEL[tileStatus(m)]);
     const map = new Map<string, MachineView[]>();
     for (const m of list) map.set(key(m), [...(map.get(key(m)) ?? []), m]);
     const score = (ms: MachineView[]) => ms.filter((m) => tileStatus(m) !== 'ok').length / ms.length;
@@ -33,20 +34,20 @@ export function WallView() {
 
   if (q.isLoading) return <Spinner />;
   if (q.error) return <ErrorBanner error={q.error} />;
-  if (list.length === 0) return <EmptyState>Pas encore de relevé des machines (jusqu’à 1 min après le démarrage).</EmptyState>;
+  if (list.length === 0) return <EmptyState>{tx('No machine data yet (up to 1 min after startup).')}</EmptyState>;
 
   const ok = counts.ok ?? 0;
   return (
     <div className="space-y-4">
       <Card
-        title={`${ok} / ${list.length} machines en production`}
+        title={tx('{0} / {1} machines producing', ok, list.length)}
         actions={
-          <div className="flex gap-1 text-xs" role="group" aria-label="Regrouper par">
+          <div className="flex gap-1 text-xs" role="group" aria-label={tx('Group by')}>
             {(
               [
-                ['recipe', 'Recette'],
+                ['recipe', tx('Recipe')],
                 ['kind', 'Type'],
-                ['status', 'État'],
+                ['status', tx('Status')],
               ] as const
             ).map(([k, l]) => (
               <button key={k} onClick={() => setGroupBy(k)} className={`rounded-full border px-2.5 py-1 ${groupBy === k ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-400'}`}>
@@ -64,7 +65,7 @@ export function WallView() {
               </span>
             ) : null,
           )}
-          <span className="ml-auto text-zinc-600">relevé {formatTime(q.data?.at ?? null)}</span>
+          <span className="ml-auto text-zinc-600">{tx('updated {0}', formatTime(q.data?.at ?? null))}</span>
         </div>
         <div className="space-y-4">
           {groups.map(([name, ms]) => (
@@ -78,7 +79,7 @@ export function WallView() {
               <div className="flex flex-wrap gap-1">
                 {ms.map((m) => {
                   const st = tileStatus(m);
-                  const label = `${machineKind(m)} · ${m.recipe || 'sans recette'} · ${TILE_LABEL[st]}${m.problems.length ? ` (${m.problems.map((p) => PROBLEM_TEXT[p]).join(', ')})` : ''} · ${m.efficiency} %`;
+                  const label = `${machineKind(m)} · ${m.recipe || tx('no recipe')} · ${TILE_LABEL[st]}${m.problems.length ? ` (${m.problems.map((p) => PROBLEM_TEXT[p]).join(', ')})` : ''} · ${m.efficiency} %`;
                   return (
                     <button
                       key={m.id}
@@ -96,28 +97,28 @@ export function WallView() {
       </Card>
 
       {selected && (
-        <Card title={`${machineKind(selected)} — ${selected.recipe || 'sans recette'}`}>
+        <Card title={`${machineKind(selected)} — ${selected.recipe || tx('no recipe')}`}>
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div>
-              <dt className="text-xs text-zinc-500">État</dt>
+              <dt className="text-xs text-zinc-500">{tx('Status')}</dt>
               <dd>{TILE_LABEL[tileStatus(selected)]}</dd>
             </div>
             <div>
-              <dt className="text-xs text-zinc-500">Efficacité</dt>
+              <dt className="text-xs text-zinc-500">{tx('Efficiency')}</dt>
               <dd className="tabular-nums">{selected.efficiency} %</dd>
             </div>
             <div>
-              <dt className="text-xs text-zinc-500">Vitesse</dt>
+              <dt className="text-xs text-zinc-500">{tx('Speed')}</dt>
               <dd className="tabular-nums">{selected.speed} %</dd>
             </div>
             <div>
-              <dt className="text-xs text-zinc-500">Réseau</dt>
-              <dd>{selected.circuitGroupId >= 0 ? selected.circuitGroupId : 'non relié'}</dd>
+              <dt className="text-xs text-zinc-500">{tx('Grid')}</dt>
+              <dd>{selected.circuitGroupId >= 0 ? selected.circuitGroupId : tx('not connected')}</dd>
             </div>
           </dl>
           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
             <div>
-              <div className="mb-1 text-zinc-500">Entrées</div>
+              <div className="mb-1 text-zinc-500">{tx('Inputs')}</div>
               {selected.inputs.length === 0 && <div className="text-zinc-600">—</div>}
               {selected.inputs.map((i) => (
                 <div key={i.name} className="flex justify-between gap-2">
@@ -129,7 +130,7 @@ export function WallView() {
               ))}
             </div>
             <div>
-              <div className="mb-1 text-zinc-500">Sorties</div>
+              <div className="mb-1 text-zinc-500">{tx('Outputs')}</div>
               {selected.outputs.map((o) => (
                 <div key={o.name} className="flex justify-between gap-2">
                   <span>{o.name}</span>

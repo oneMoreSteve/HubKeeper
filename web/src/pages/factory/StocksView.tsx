@@ -5,8 +5,9 @@ import type { StocksResponse } from '../../api/types';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Card, EmptyState, Spinner, Stat, inputClass } from '../../components/ui';
 import { formatTime } from '../../lib/format';
+import { LOCALE, tx } from '../../i18n';
 
-const n = (v: number) => Math.round(v).toLocaleString('fr-FR');
+const n = (v: number) => Math.round(v).toLocaleString(LOCALE);
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 function Fill({ pct, warnAt = 90 }: { pct: number; warnAt?: number }) {
@@ -34,20 +35,20 @@ export function StocksView() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-3">
-        <Stat label="Conteneurs" value={d.summary.containers} />
-        <Stat label="Presque pleins" value={d.summary.nearlyFull} hint="≥ 90 % des emplacements" />
-        <Stat label="Vides" value={d.summary.empty} />
+        <Stat label={tx('Containers')} value={d.summary.containers} />
+        <Stat label={tx('Almost full')} value={d.summary.nearlyFull} hint={tx('≥ 90 % of slots')} />
+        <Stat label={tx('Empty')} value={d.summary.empty} />
       </div>
 
       <Card
-        title="Où est rangé… ?"
-        actions={<span className="text-xs text-zinc-500">relevé {formatTime(d.at)}</span>}
+        title={tx('Where is… stored?')}
+        actions={<span className="text-xs text-zinc-500">{tx('updated {0}', formatTime(d.at))}</span>}
       >
         <label className="relative mb-3 block">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
-          <input className={`${inputClass} pl-9`} placeholder="plaque renforcée" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Rechercher un article" />
+          <input className={`${inputClass} pl-9`} placeholder={tx('reinforced plate')} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={tx('Search for an item')} />
         </label>
-        {items.length === 0 && <EmptyState>{search ? `Aucun « ${search} » en stock.` : 'Aucun article stocké.'}</EmptyState>}
+        {items.length === 0 && <EmptyState>{search ? tx('No “{0}” in stock.', search) : tx('No item stored.')}</EmptyState>}
         <ul className="divide-y divide-zinc-800">
           {items.slice(0, search ? 50 : 15).map((i) => (
             <li key={i.className || i.name} className="py-2 text-sm">
@@ -56,7 +57,7 @@ export function StocksView() {
                 <span className="tabular-nums">{n(i.total)}</span>
               </div>
               <div className="mt-0.5 text-xs text-zinc-500">
-                {i.depot > 0 && <span>dépôt {n(i.depot)}</span>}
+                {i.depot > 0 && <span>{tx('depot {0}', n(i.depot))}</span>}
                 {i.depot > 0 && i.where.length > 0 && ' · '}
                 {i.where.slice(0, 4).map((w, k) => (
                   <span key={w.id}>
@@ -64,17 +65,17 @@ export function StocksView() {
                     {w.name} {n(w.amount)}
                   </span>
                 ))}
-                {i.where.length > 4 && ` · +${i.where.length - 4} conteneur(s)`}
+                {i.where.length > 4 && tx(' · +{0} container(s)', i.where.length - 4)}
               </div>
             </li>
           ))}
         </ul>
-        {!search && items.length > 15 && <p className="mt-2 text-xs text-zinc-500">Les 15 articles les plus stockés. Tapez un nom pour chercher parmi les {items.length}.</p>}
+        {!search && items.length > 15 && <p className="mt-2 text-xs text-zinc-500">{tx('The 15 most stocked items. Type a name to search among all {0}.', items.length)}</p>}
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Dépôt dimensionnel">
-          {d.depot.length === 0 && <EmptyState>Dépôt vide ou pas encore débloqué.</EmptyState>}
+        <Card title={tx('Dimensional Depot')}>
+          {d.depot.length === 0 && <EmptyState>{tx('Depot empty or not unlocked yet.')}</EmptyState>}
           <ul className="space-y-2">
             {d.depot.map((x) => (
               <li key={x.className || x.name} className="text-sm">
@@ -90,7 +91,7 @@ export function StocksView() {
             ))}
           </ul>
         </Card>
-        <Card title={full.length ? `Conteneurs presque pleins (${full.length})` : 'Conteneurs'}>
+        <Card title={full.length ? tx('Containers almost full ({0})', full.length) : tx('Containers')}>
           <ul className="space-y-2">
             {(full.length ? full : d.containers).slice(0, 12).map((c) => (
               <li key={c.id} className="text-sm">

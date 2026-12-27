@@ -5,12 +5,13 @@ import type { ChainRecipe, ChainsResponse } from '../../api/types';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Card, EmptyState, Spinner, inputClass } from '../../components/ui';
 import { formatTime } from '../../lib/format';
+import { LOCALE, tx } from '../../i18n';
 
 const W = 176;
 const H = 52;
 const GX = 70;
 const GY = 14;
-const n = (v: number) => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+const n = (v: number) => (Math.round(v * 10) / 10).toLocaleString(LOCALE);
 
 /** Disposition en colonnes par niveau ; ordre dans la colonne par barycentre des fournisseurs (moins de croisements). */
 function layout(data: ChainsResponse) {
@@ -60,7 +61,7 @@ export function ChainsView() {
 
   if (q.isLoading) return <Spinner />;
   if (q.error) return <ErrorBanner error={q.error} />;
-  if (!data || !lay || data.recipes.length === 0) return <EmptyState>Pas encore de machines relevées (jusqu’à 1 min après le démarrage).</EmptyState>;
+  if (!data || !lay || data.recipes.length === 0) return <EmptyState>{tx('No machines recorded yet (up to 1 min after startup).')}</EmptyState>;
 
   const finals = data.items.filter((i) => i.status === 'final');
   const maxDemand = Math.max(1, ...data.edges.map((e) => e.demand));
@@ -69,11 +70,10 @@ export function ChainsView() {
 
   return (
     <div className="space-y-4">
-      <Card title="Goulots d’étranglement" actions={<span className="text-xs text-zinc-500">relevé {formatTime(data.at)}</span>}>
+      <Card title={tx('Bottlenecks')} actions={<span className="text-xs text-zinc-500">{tx('updated {0}', formatTime(data.at))}</span>}>
         {data.bottlenecks.length === 0 ? (
           <p className="flex items-center gap-2 text-sm text-emerald-300">
-            <CheckCircle2 className="size-4" /> Chaque article intermédiaire est produit au moins autant qu’il est demandé.
-          </p>
+            <CheckCircle2 className="size-4" />{' '}{tx('Every intermediate item is produced at least as fast as it is needed.')}</p>
         ) : (
           <ul className="space-y-1.5">
             {data.bottlenecks.map((b) => (
@@ -82,9 +82,8 @@ export function ChainsView() {
                 <span>
                   <button className="font-semibold underline-offset-2 hover:underline" onClick={() => setFocus(b.item)}>
                     {b.item}
-                  </button>{' '}
-                  : produit {n(b.produced)} /min, demandé {n(b.demand)} /min, il manque <strong>{n(b.deficit)} /min</strong>
-                  <span className="text-zinc-400"> · pour {b.consumers.join(', ')}</span>
+                  </button>{' '}{tx(': produced {0} /min, needed {1} /min, short by', n(b.produced), n(b.demand))}{' '}<strong>{n(b.deficit)} /min</strong>
+                  <span className="text-zinc-400">{' '}{tx('· for {0}', b.consumers.join(', '))}</span>
                 </span>
               </li>
             ))}
@@ -93,18 +92,18 @@ export function ChainsView() {
       </Card>
 
       <Card
-        title="Chaînes de production"
+        title={tx('Production chains')}
         actions={
-          <select className={`${inputClass} w-auto max-w-44 py-1 text-xs`} value={focus} onChange={(e) => setFocus(e.target.value)} aria-label="Isoler la chaîne d’un produit">
-            <option value="">Toute l’usine</option>
-            <optgroup label="Produits finis">
+          <select className={`${inputClass} w-auto max-w-44 py-1 text-xs`} value={focus} onChange={(e) => setFocus(e.target.value)} aria-label={tx('Isolate a product’s chain')}>
+            <option value="">{tx('Whole factory#2')}</option>
+            <optgroup label={tx('End products')}>
               {finals.map((i) => (
                 <option key={i.name} value={i.name}>
                   {i.name}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Tous les articles">
+            <optgroup label={tx('All items')}>
               {data.items
                 .filter((i) => i.status !== 'final' && i.producers.length)
                 .map((i) => (
@@ -118,13 +117,13 @@ export function ChainsView() {
       >
         <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
           <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-sky-500" /> extraction</span>
-          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-zinc-600" /> recette en marche</span>
-          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-amber-400" /> sous-régime</span>
-          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-red-500" /> machines à l’arrêt</span>
-          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-0.5 w-4 bg-red-500" /> article en manque</span>
+          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-zinc-600" />{' '}{tx('recipe running')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-amber-400" />{' '}{tx('running slow')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm border border-red-500" />{' '}{tx('machines stopped')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="inline-block h-0.5 w-4 bg-red-500" />{' '}{tx('item in shortage')}</span>
         </div>
         <div className="overflow-x-auto rounded-lg bg-zinc-950 p-3">
-          <svg width={lay.width + 2} height={lay.height + 2} role="img" aria-label="Graphe des chaînes de production">
+          <svg width={lay.width + 2} height={lay.height + 2} role="img" aria-label={tx('Production chain graph')}>
             {data.edges.map((e) => {
               const a = lay.pos.get(e.from);
               const b = lay.pos.get(e.to);
@@ -146,7 +145,7 @@ export function ChainsView() {
                   strokeWidth={1.5 + (3.5 * e.demand) / maxDemand}
                   opacity={op}
                 >
-                  <title>{`${e.item} : ${n(e.current)} / ${n(e.demand)} par min${e.short ? ' (en manque)' : ''}`}</title>
+                  <title>{tx('{0}: {1} / {2} per min{3}', e.item, n(e.current), n(e.demand), e.short ? tx(' (shortage)') : '')}</title>
                 </path>
               );
             })}
@@ -171,9 +170,7 @@ export function ChainsView() {
             })}
           </svg>
         </div>
-        <p className="mt-2 text-xs text-zinc-500">
-          De gauche à droite : de l’extraction aux produits finis. L’épaisseur d’un lien suit la demande ; survolez une recette pour voir ses entrées et sorties.
-        </p>
+        <p className="mt-2 text-xs text-zinc-500">{tx('Left to right: from extraction to end products. Link thickness follows demand; hover a recipe to see its inputs and outputs.')}</p>
       </Card>
     </div>
   );

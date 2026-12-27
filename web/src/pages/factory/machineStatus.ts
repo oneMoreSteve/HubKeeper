@@ -1,14 +1,15 @@
 import type { MachineProblem, MachineView } from '../../api/types';
+import { tx } from '../../i18n';
 
 export type TileStatus = 'ok' | 'slow' | 'stopped' | 'no_power' | 'paused' | 'unconfigured';
 
 export const TILE_LABEL: Record<TileStatus, string> = {
-  ok: 'En production',
-  slow: 'Au ralenti',
-  stopped: 'À l’arrêt',
-  no_power: 'Sans courant',
-  paused: 'En pause',
-  unconfigured: 'Sans recette',
+  ok: tx('Producing'),
+  slow: tx('Slowed down'),
+  stopped: tx('Stopped'),
+  no_power: tx('No power'),
+  paused: tx('Paused'),
+  unconfigured: tx('No recipe'),
 };
 
 /** Couleurs d'état (rôles réservés au statut, jamais réutilisés pour des séries). */
@@ -22,12 +23,12 @@ export const TILE_CLASS: Record<TileStatus, string> = {
 };
 
 export const PROBLEM_TEXT: Record<MachineProblem, string> = {
-  no_input: 'ingrédient manquant',
-  output_full: 'sortie pleine',
-  no_power: 'sans courant',
-  paused: 'en pause',
-  unconfigured: 'sans recette',
-  slow: 'sous-alimentée',
+  no_input: tx('missing ingredient'),
+  output_full: tx('output full'),
+  no_power: tx('no power'),
+  paused: tx('paused'),
+  unconfigured: tx('no recipe'),
+  slow: tx('underfed'),
 };
 
 export function tileStatus(m: MachineView): TileStatus {

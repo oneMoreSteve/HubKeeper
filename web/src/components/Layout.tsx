@@ -7,18 +7,19 @@ import { FactoryAlertsBanner } from './FactoryAlertsBanner';
 import { StatusBadge } from './StatusBadge';
 import { LiveProvider } from '../hooks/useLive';
 import { usePrefs } from '../hooks/usePrefs';
+import { tx } from '../i18n';
 
 const NAV = [
-  { to: '/', label: 'Tableau de bord', short: 'Accueil', icon: LayoutDashboard, end: true },
-  { to: '/factory', label: 'Compagnon', icon: Factory },
-  { to: '/saves', label: 'Sauvegardes', icon: Database },
-  { to: '/settings', label: 'Réglages', icon: Settings2, adminOnly: true },
+  { to: '/', label: tx('Dashboard'), short: tx('Home'), icon: LayoutDashboard, end: true },
+  { to: '/factory', label: tx('Companion'), icon: Factory },
+  { to: '/saves', label: tx('Saves'), icon: Database },
+  { to: '/settings', label: tx('Settings'), icon: Settings2, adminOnly: true },
   { to: '/mods', label: 'Mods', icon: Puzzle },
   { to: '/backups', label: 'Backups', icon: Archive },
   { to: '/docker', label: 'Docker', icon: Container, adminOnly: true },
-  { to: '/console', label: 'Avancé', icon: TerminalSquare, adminOnly: true },
-  { to: '/preferences', label: 'Préférences', icon: SlidersHorizontal },
-  { to: '/account', label: 'Compte', icon: CircleUserRound },
+  { to: '/console', label: tx('Advanced'), icon: TerminalSquare, adminOnly: true },
+  { to: '/preferences', label: tx('Preferences'), icon: SlidersHorizontal },
+  { to: '/account', label: tx('Account'), icon: CircleUserRound },
 ];
 const MOBILE_PRIMARY = 4;
 
@@ -40,7 +41,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
   const nav = NAV.filter((n) => !n.adminOnly || isAdmin);
   const brand = (
     <>
-      Satisfactory <span className="text-accent">{portalName(me?.role)}</span>
+      HubKeeper <span className="text-accent">{portalName(me?.role)}</span>
     </>
   );
 
@@ -71,8 +72,8 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             type="button"
             onClick={toggleNav}
             aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
-            title={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+            aria-label={collapsed ? tx('Expand menu') : tx('Collapse menu')}
+            title={collapsed ? tx('Expand menu') : tx('Collapse menu')}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-zinc-800 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
           >
             {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
@@ -86,7 +87,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
           ))}
         </nav>
         {me && (
-          <Link to="/account" title={collapsed ? `Compte de ${me.displayName}` : undefined} aria-label={collapsed ? `Compte de ${me.displayName}` : undefined} className={`mb-1 flex min-h-11 items-center gap-3 rounded-lg py-2 hover:bg-zinc-800/60 ${collapsed ? 'justify-center' : 'px-3'}`}>
+          <Link to="/account" title={collapsed ? tx('{0}’s account', me.displayName) : undefined} aria-label={collapsed ? tx('{0}’s account', me.displayName) : undefined} className={`mb-1 flex min-h-11 items-center gap-3 rounded-lg py-2 hover:bg-zinc-800/60 ${collapsed ? 'justify-center' : 'px-3'}`}>
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-sm font-semibold text-accent">
               {me.displayName.slice(0, 1).toUpperCase()}
             </span>
@@ -98,8 +99,8 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             )}
           </Link>
         )}
-        <button onClick={onLogout} aria-label={collapsed ? 'Déconnexion' : undefined} title={collapsed ? 'Déconnexion' : undefined} className={`flex min-h-11 items-center gap-3 rounded-lg py-2 text-sm text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 ${collapsed ? 'justify-center' : 'px-3'}`}>
-          <LogOut className={collapsed ? 'size-5' : 'size-4'} aria-hidden /> {!collapsed && 'Déconnexion'}
+        <button onClick={onLogout} aria-label={collapsed ? tx('Sign out') : undefined} title={collapsed ? tx('Sign out') : undefined} className={`flex min-h-11 items-center gap-3 rounded-lg py-2 text-sm text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 ${collapsed ? 'justify-center' : 'px-3'}`}>
+          <LogOut className={collapsed ? 'size-5' : 'size-4'} aria-hidden /> {!collapsed && tx('Sign out')}
         </button>
       </aside>
 
@@ -108,11 +109,11 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
         <div className="flex items-center gap-2">
           <StatusBadge status={status.data?.status} />
           {me && (
-            <Link to="/account" aria-label={`Compte de ${me.displayName}`} className="flex size-8 items-center justify-center rounded-full bg-zinc-800 text-sm font-semibold text-accent">
+            <Link to="/account" aria-label={tx('{0}’s account', me.displayName)} className="flex size-8 items-center justify-center rounded-full bg-zinc-800 text-sm font-semibold text-accent">
               {me.displayName.slice(0, 1).toUpperCase()}
             </Link>
           )}
-          <button onClick={onLogout} aria-label="Déconnexion" className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800">
+          <button onClick={onLogout} aria-label={tx('Sign out')} className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800">
             <LogOut className="size-4" />
           </button>
         </div>
@@ -124,11 +125,8 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             <div role="alert" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-sm text-amber-100">
               <ShieldAlert className="size-5 shrink-0 text-amber-300" aria-hidden />
               <span className="min-w-0 flex-1">
-                <strong>Mot de passe faible.</strong> Il est trop simple pour protéger {me.role === 'admin' ? 'l’administration du serveur' : 'votre compte'}.
-              </span>
-              <Link to="/account" className="inline-flex min-h-10 items-center rounded-lg bg-amber-500/20 px-3 font-medium text-amber-100 hover:bg-amber-500/30">
-                Le changer
-              </Link>
+                <strong>{tx('Weak password.')}</strong>{' '}{tx('It is too simple to protect {0}.', me.role === 'admin' ? tx('the server administration') : tx('your account'))}</span>
+              <Link to="/account" className="inline-flex min-h-10 items-center rounded-lg bg-amber-500/20 px-3 font-medium text-amber-100 hover:bg-amber-500/30">{tx('Change it')}</Link>
               <button
                 type="button"
                 onClick={() => {
@@ -140,9 +138,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
                   }
                 }}
                 className="inline-flex min-h-10 items-center rounded-lg px-3 font-medium text-amber-200/80 hover:bg-amber-500/10"
-              >
-                Plus tard
-              </button>
+              >{tx('Later')}</button>
             </div>
           )}
           {/* Sur le Compagnon, les alertes sont déjà dans « À faire » : pas de bandeau en double. */}
@@ -155,8 +151,8 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
         <div className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setMoreOpen(false)}>
           <div className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-zinc-800 bg-zinc-950 p-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between px-2">
-              <span className="text-sm font-semibold text-zinc-400">Plus</span>
-              <button onClick={() => setMoreOpen(false)} aria-label="Fermer" className="rounded-lg p-1 text-zinc-400">
+              <span className="text-sm font-semibold text-zinc-400">{tx('More')}</span>
+              <button onClick={() => setMoreOpen(false)} aria-label={tx('Close')} className="rounded-lg p-1 text-zinc-400">
                 <X className="size-4" />
               </button>
             </div>
@@ -189,8 +185,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             className={`flex flex-1 flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium ${moreOpen || moreActive ? 'text-accent' : 'text-zinc-500'}`}
             aria-expanded={moreOpen}
           >
-            <MoreHorizontal className="size-5" /> Plus
-          </button>
+            <MoreHorizontal className="size-5" />{' '}{tx('More')}</button>
         )}
       </nav>
     </div>

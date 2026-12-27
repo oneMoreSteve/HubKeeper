@@ -33,7 +33,7 @@ describe('effet des préférences', () => {
   it('défauts choisis pour la cloche', () => {
     const pts = [pt({ id: '1', pr: ['slow'] }), pt({ id: '2', pr: ['no_input'], q: ['Fer'] })];
     const g = faultGroups(pts, new Set(['slow']));
-    expect(g.map((x) => x.title)).toEqual(['Machine sous-alimentée']);
+    expect(g.map((x) => x.title)).toEqual(['Underfed machine']);
     expect(faultOfKey(g[0]!.key)).toBe('slow');
     expect(faultOfKey('input:Fer')).toBe('no_input');
   });

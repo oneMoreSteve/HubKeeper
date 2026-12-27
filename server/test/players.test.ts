@@ -9,12 +9,12 @@ describe('fiches joueurs', () => {
   it('reconstitue sessions, temps de jeu, morts et santé', () => {
     const now = new Date('2026-12-14T15:00:00').getTime();
     const events = [
-      ev(now - 30 * H, 'Léa s’est connecté·e', 'Léa'),
-      ev(now - 28 * H, 'Léa s’est déconnecté·e', 'Léa'),
-      ev(now - 2 * H, 'Léa s’est connecté·e', 'Léa'),
-      ev(now - 1 * H, 'Léa est mort·e', 'Léa'),
-      ev(now - 5 * H, 'Max s’est connecté·e', 'Max'),
-      ev(now - 4 * H, 'Max s’est déconnecté·e', 'Max'),
+      ev(now - 30 * H, 'Léa joined', 'Léa'),
+      ev(now - 28 * H, 'Léa left', 'Léa'),
+      ev(now - 2 * H, 'Léa joined', 'Léa'),
+      ev(now - 1 * H, 'Léa died', 'Léa'),
+      ev(now - 5 * H, 'Max joined', 'Max'),
+      ev(now - 4 * H, 'Max left', 'Max'),
     ];
     const cards = buildPlayerCards(
       [

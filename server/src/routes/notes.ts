@@ -23,38 +23,38 @@ export default async function notesRoutes(app: FastifyInstance, opts: { notes: N
 
   app.post('/', async (req, reply) => {
     const body = createBody.safeParse(req.body);
-    if (!body.success) return reply.code(400).send(errorBody('bad_request', 'Note invalide', 400, 'backend'));
+    if (!body.success) return reply.code(400).send(errorBody('bad_request', 'Invalid note', 400, 'backend'));
     const u = req.user!;
     const note = notes.add({ kind: body.data.kind as never, text: body.data.text, x: Math.round(body.data.x), y: Math.round(body.data.y), z: body.data.z == null ? null : Math.round(body.data.z), author: u.username, authorName: u.displayName || u.username });
-    req.log.info({ id: note.id, kind: note.kind }, 'Repère ajouté sur la carte');
+    req.log.info({ id: note.id, kind: note.kind }, 'Marker added on the map');
     return { ok: true, note };
   });
 
   app.delete<{ Params: { id: string } }>('/:id', async (req, reply) => {
     const id = idParam.safeParse(req.params.id);
-    if (!id.success) return reply.code(400).send(errorBody('bad_request', 'Requête invalide', 400, 'backend'));
+    if (!id.success) return reply.code(400).send(errorBody('bad_request', 'Invalid request', 400, 'backend'));
     const note = notes.get(id.data);
-    if (!note) return reply.code(404).send(errorBody('not_found', 'Repère introuvable', 404, 'backend'));
+    if (!note) return reply.code(404).send(errorBody('not_found', 'Marker not found', 404, 'backend'));
     const u = req.user!;
-    if (note.author !== u.username && u.role !== 'admin') return reply.code(403).send(errorBody('forbidden', 'Seul son auteur ou un admin peut supprimer ce repère', 403, 'backend'));
+    if (note.author !== u.username && u.role !== 'admin') return reply.code(403).send(errorBody('forbidden', 'Only its author or an admin can delete this marker', 403, 'backend'));
     notes.remove(id.data);
     return { ok: true };
   });
 
   /** Fait apparaître le repère en jeu (ping mondial FRM, créé au nom du premier joueur connecté). */
   app.post<{ Params: { id: string } }>('/:id/ping', async (req, reply) => {
-    if (!frm.enabled) return reply.code(503).send(errorBody('frm_disabled', 'Intégration Ficsit Remote Monitoring désactivée (FRM_ENABLED)', 503, 'backend'));
+    if (!frm.enabled) return reply.code(503).send(errorBody('frm_disabled', 'Ficsit Remote Monitoring integration disabled (FRM_ENABLED)', 503, 'backend'));
     const id = idParam.safeParse(req.params.id);
-    if (!id.success) return reply.code(400).send(errorBody('bad_request', 'Requête invalide', 400, 'backend'));
+    if (!id.success) return reply.code(400).send(errorBody('bad_request', 'Invalid request', 400, 'backend'));
     const note = notes.get(id.data);
-    if (!note) return reply.code(404).send(errorBody('not_found', 'Repère introuvable', 404, 'backend'));
+    if (!note) return reply.code(404).send(errorBody('not_found', 'Marker not found', 404, 'backend'));
     const online = (frm.latestPlayers()?.data ?? []).filter((p) => p.online && p.location);
-    if (!online.length) return reply.code(409).send(errorBody('no_player', 'Aucun joueur en ligne : le ping en jeu a besoin d’un joueur connecté', 409, 'backend'));
+    if (!online.length) return reply.code(409).send(errorBody('no_player', 'No player online: the in-game ping needs a connected player', 409, 'backend'));
     // Altitude : celle de la note si connue, sinon celle du joueur le plus proche (un ping a besoin d'un z).
     const nearest = online.reduce((a, b) => (Math.hypot(a.location!.x - note.x, a.location!.y - note.y) <= Math.hypot(b.location!.x - note.x, b.location!.y - note.y) ? a : b));
     const z = note.z ?? nearest.location!.z;
     const result = await frm.createPing(note.x, note.y, z);
-    req.log.info({ id: note.id }, 'Ping en jeu créé via FRM');
+    req.log.info({ id: note.id }, 'In-game ping created through FRM');
     return { ok: true, result };
   });
 }

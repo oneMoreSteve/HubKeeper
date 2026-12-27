@@ -23,39 +23,39 @@ const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
  */
 export function decide(method, rawUrl, headers, opts) {
   const { container, maxRestartT = 120 } = opts;
-  if (!NAME.test(container)) return { ok: false, reason: 'conteneur mal configuré' };
-  if (typeof rawUrl !== 'string' || !rawUrl.startsWith('/')) return { ok: false, reason: 'chemin invalide' };
+  if (!NAME.test(container)) return { ok: false, reason: 'container misconfigured' };
+  if (typeof rawUrl !== 'string' || !rawUrl.startsWith('/')) return { ok: false, reason: 'invalid path' };
   // Pas d'encodage, de remontée ni de double barre : on compare des segments bruts.
-  if (/%|\.\.|\/\/|\\/.test(rawUrl)) return { ok: false, reason: 'chemin suspect' };
+  if (/%|\.\.|\/\/|\\/.test(rawUrl)) return { ok: false, reason: 'suspicious path' };
   const hasBody = (headers['content-length'] && headers['content-length'] !== '0') || headers['transfer-encoding'];
-  if (hasBody) return { ok: false, reason: 'corps de requête interdit' };
+  if (hasBody) return { ok: false, reason: 'request body not allowed' };
   const url = new URL(rawUrl, 'http://guard');
   const segs = url.pathname.split('/').slice(1);
   if (segs[0] && /^v1\.\d{1,3}$/.test(segs[0])) segs.shift();
-  if (segs.length !== 3 || segs[0] !== 'containers' || segs[1] !== container) return { ok: false, reason: 'route non autorisée' };
+  if (segs.length !== 3 || segs[0] !== 'containers' || segs[1] !== container) return { ok: false, reason: 'route not allowed' };
   const action = segs[2];
   const keys = [...url.searchParams.keys()];
-  if (new Set(keys).size !== keys.length) return { ok: false, reason: 'paramètre répété' };
+  if (new Set(keys).size !== keys.length) return { ok: false, reason: 'repeated parameter' };
 
   if (method === 'GET' && action === 'json') {
-    if (keys.length) return { ok: false, reason: 'paramètres interdits' };
+    if (keys.length) return { ok: false, reason: 'parameters not allowed' };
     return { ok: true, method, path: `/containers/${container}/json` };
   }
   if (method === 'GET' && action === 'logs') {
     const q = new URLSearchParams();
     for (const [k, v] of url.searchParams) {
-      if (!LOG_KEYS.has(k) || !SAFE_VALUE.test(v)) return { ok: false, reason: `paramètre de logs refusé : ${k}` };
+      if (!LOG_KEYS.has(k) || !SAFE_VALUE.test(v)) return { ok: false, reason: `log parameter refused: ${k}` };
       q.set(k, v);
     }
     return { ok: true, method, path: `/containers/${container}/logs${q.size ? `?${q}` : ''}` };
   }
   if (method === 'POST' && action === 'restart') {
-    if (keys.some((k) => k !== 't')) return { ok: false, reason: 'paramètres interdits' };
+    if (keys.some((k) => k !== 't')) return { ok: false, reason: 'parameters not allowed' };
     const t = url.searchParams.get('t');
-    if (t !== null && !(/^\d{1,3}$/.test(t) && Number(t) <= maxRestartT)) return { ok: false, reason: 'délai de redémarrage hors bornes' };
+    if (t !== null && !(/^\d{1,3}$/.test(t) && Number(t) <= maxRestartT)) return { ok: false, reason: 'restart delay out of range' };
     return { ok: true, method, path: `/containers/${container}/restart${t !== null ? `?t=${t}` : ''}` };
   }
-  return { ok: false, reason: 'route non autorisée' };
+  return { ok: false, reason: 'route not allowed' };
 }
 
 export function createGuard({ container, socketPath = '/var/run/docker.sock', maxRestartT = 120, log = console }) {
@@ -67,7 +67,7 @@ export function createGuard({ container, socketPath = '/var/run/docker.sock', ma
     const d = decide(req.method ?? '', req.url ?? '', req.headers, { container, maxRestartT });
     if (!d.ok) {
       log.warn(`[guard] 403 ${req.method} ${String(req.url).slice(0, 200)} — ${d.reason}`);
-      res.writeHead(403, { 'Content-Type': 'application/json' }).end(JSON.stringify({ message: `Interdit par la liste blanche : ${d.reason}` }));
+      res.writeHead(403, { 'Content-Type': 'application/json' }).end(JSON.stringify({ message: `Refused by the allow list: ${d.reason}` }));
       req.resume();
       return;
     }
@@ -92,7 +92,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = Number(process.env.GUARD_PORT ?? 2375);
   const maxRestartT = Number(process.env.GUARD_MAX_RESTART_T ?? 120);
   if (!NAME.test(container)) {
-    console.error('GUARD_CONTAINER manquant ou invalide');
+    console.error('GUARD_CONTAINER missing or invalid');
     process.exit(1);
   }
   createGuard({ container, socketPath: process.env.GUARD_SOCKET ?? '/var/run/docker.sock', maxRestartT }).listen(port, '0.0.0.0', () => {

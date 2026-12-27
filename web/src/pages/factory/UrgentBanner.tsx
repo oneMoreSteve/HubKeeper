@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useFactoryView } from '../../api/queries';
 import type { TodoItem, TodoResponse } from '../../api/types';
 import { ActionIcon, mapLink } from './actions';
+import { tx } from '../../i18n';
 
 /** Ce qui exige d'agir tout de suite : fusible imminent ou grillé, train déraillé ou en collision imminente. */
 export function isUrgent(it: TodoItem): boolean {
@@ -33,11 +34,9 @@ export function UrgentBanner() {
               <div className="truncate text-sm text-red-100/85">{it.hint}</div>
             </div>
             {href && (
-              <Link to={href} className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-red-500 px-4 font-semibold text-white hover:bg-red-400">
-                Voir
-              </Link>
+              <Link to={href} className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-red-500 px-4 font-semibold text-white hover:bg-red-400">{tx('Show')}</Link>
             )}
-            <button type="button" onClick={() => setHidden(new Set(hidden).add(it.id))} aria-label="Masquer cette alerte" className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-red-200 hover:bg-red-500/20">
+            <button type="button" onClick={() => setHidden(new Set(hidden).add(it.id))} aria-label={tx('Hide this alert')} className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-red-200 hover:bg-red-500/20">
               <X className="size-5" />
             </button>
           </div>

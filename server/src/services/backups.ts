@@ -52,10 +52,10 @@ async function dirStats(dir: string): Promise<{ size: number; files: number; mti
 export async function listBackups(dir: string): Promise<BackupsListing> {
   let names: string[];
   try {
-    if (!(await stat(dir)).isDirectory()) return { available: false, dir, reason: 'Le chemin des backups n’est pas un dossier', backups: [] };
+    if (!(await stat(dir)).isDirectory()) return { available: false, dir, reason: 'The backups path is not a folder', backups: [] };
     names = await readdir(dir);
   } catch {
-    return { available: false, dir, reason: 'Dossier des backups introuvable ou non monté', backups: [] };
+    return { available: false, dir, reason: 'Backups folder not found or not mounted', backups: [] };
   }
   const backups: BackupEntry[] = [];
   for (const name of names) {

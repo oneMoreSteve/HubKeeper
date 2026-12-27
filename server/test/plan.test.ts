@@ -33,7 +33,7 @@ describe('plan au sol', () => {
     const p = buildPlan({ ...none, buildings: [m('A', 'Tige'), m('B', 'Vis')], belts: [belt(1, 'A', 'b2'), belt(2, 'b1', 'B'), belt(3, 'inconnu_1', 'None')] });
     expect(p.belts.slice(0, 2).map((b) => [b.from, b.to])).toEqual([['Constructeur (Tige)', 'Constructeur (Vis)'], ['Constructeur (Tige)', 'Constructeur (Vis)']]);
     expect(p.belts[0]).toMatchObject({ mk: 2, rate: 120, pts: [1, 0, 1, 900], open0: false, open1: false });
-    expect(p.belts[2]).toMatchObject({ from: 'autre bâtiment', to: null, open0: false, open1: true });
+    expect(p.belts[2]).toMatchObject({ from: 'other building', to: null, open0: false, open1: true });
   });
 
   it('une boucle de convoyeurs ne bloque pas la recherche', () => {

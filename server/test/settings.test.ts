@@ -34,7 +34,7 @@ describe('normalizeOptionValue', () => {
   });
   it('refuse les valeurs hors bornes ou inconnues', () => {
     expect(() => normalizeOptionValue('FG.AutosaveInterval', 10)).toThrow(/minimum/);
-    expect(() => normalizeOptionValue('FG.AutosaveInterval', 'abc')).toThrow(/invalide/);
-    expect(() => normalizeOptionValue('FG.NetworkQuality', '9')).toThrow(/inconnue/);
+    expect(() => normalizeOptionValue('FG.AutosaveInterval', 'abc')).toThrow(/invalid/i);
+    expect(() => normalizeOptionValue('FG.NetworkQuality', '9')).toThrow(/Unknown/);
   });
 });

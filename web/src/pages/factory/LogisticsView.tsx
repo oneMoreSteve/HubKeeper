@@ -4,6 +4,7 @@ import type { LogisticsResponse } from '../../api/types';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Card, EmptyState, Spinner } from '../../components/ui';
 import { formatTime } from '../../lib/format';
+import { tr, tx } from '../../i18n';
 
 function IssueTag({ issue }: { issue: { level: 'warning' | 'critical'; message: string } | null }) {
   if (!issue) return null;
@@ -19,12 +20,11 @@ export function LogisticsView() {
 
   return (
     <div className="space-y-4">
-      <Card title="État du réseau" actions={<span className="text-xs text-zinc-500">relevé {formatTime(d.at)}</span>}>
-        {nothing && <EmptyState>Ni train, ni drone, ni véhicule automatisé pour l’instant.</EmptyState>}
+      <Card title={tx('Network status')} actions={<span className="text-xs text-zinc-500">{tx('updated {0}', formatTime(d.at))}</span>}>
+        {nothing && <EmptyState>{tx('No trains, drones or automated vehicles yet.')}</EmptyState>}
         {!nothing && d.issues.length === 0 && (
           <p className="flex items-center gap-2 text-sm text-emerald-300">
-            <CheckCircle2 className="size-4" /> Rien de bloqué : trains, drones et véhicules circulent.
-          </p>
+            <CheckCircle2 className="size-4" />{' '}{tx('Nothing is stuck: trains, drones and vehicles are moving.')}</p>
         )}
         <ul className="space-y-1.5">
           {d.issues.map((i, k) => (
@@ -45,7 +45,7 @@ export function LogisticsView() {
                   <span className="flex items-center gap-2 font-medium">
                     {t.name} <IssueTag issue={t.issue} />
                   </span>
-                  <span className="tabular-nums text-zinc-400">{t.docked ? 'à quai' : `${t.speed} km/h`} · vers {t.nextStation || '—'}</span>
+                  <span className="tabular-nums text-zinc-400">{tx('{0} · to {1}', t.docked ? tx('docked') : `${t.speed} km/h`, t.nextStation || '—')}</span>
                 </div>
                 {t.timetable.length > 0 && (
                   <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
@@ -58,7 +58,7 @@ export function LogisticsView() {
                 )}
                 {t.payload !== null && (
                   <div className="mt-1.5 flex items-center gap-2 text-xs text-zinc-500">
-                    chargement
+                    {tx('loading')}
                     <span className="h-1.5 w-32 overflow-hidden rounded-full bg-zinc-800">
                       <span className="block h-full rounded-full bg-sky-500" style={{ width: `${t.payload}%` }} />
                     </span>
@@ -81,13 +81,13 @@ export function LogisticsView() {
                     <span className="flex items-center gap-2 font-medium">
                       {s.name} <IssueTag issue={s.issue} />
                     </span>
-                    <span className="text-zinc-400">{s.status}</span>
+                    <span className="text-zinc-400">{tr(s.status)}</span>
                   </div>
                   <div className="mt-0.5 text-xs text-zinc-500">
-                    {s.paired ? `vers ${s.paired}` : 'non appairée'}
-                    {s.roundTrip && ` · aller-retour ${s.roundTrip}`}
-                    {s.outRate > 0 && ` · ${s.outRate} /min envoyés`}
-                    {` · carburant : ${s.fuel ? `${s.fuel.amount} ${s.fuel.name}` : 'aucun'}`}
+                    {s.paired ? tx('to {0}', s.paired) : tx('not paired')}
+                    {s.roundTrip && tx(' · round trip {0}', s.roundTrip)}
+                    {s.outRate > 0 && tx(' · {0} /min sent', s.outRate)}
+                    {tx(' · fuel: {0}', s.fuel ? `${s.fuel.amount} ${s.fuel.name}` : tx('none'))}
                   </div>
                 </li>
               ))}
@@ -95,20 +95,20 @@ export function LogisticsView() {
           </Card>
         )}
         {d.vehicles.length > 0 && (
-          <Card title={<span className="inline-flex items-center gap-2"><Truck className="size-4" /> Véhicules</span>}>
+          <Card title={<span className="inline-flex items-center gap-2"><Truck className="size-4" />{' '}{tx('Vehicles')}</span>}>
             <ul className="divide-y divide-zinc-800">
               {d.vehicles.map((v) => (
                 <li key={v.id} className="py-2 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-2 font-medium">
-                      {v.kind} <IssueTag issue={v.issue} />
+                      {tr(v.kind)} <IssueTag issue={v.issue} />
                     </span>
-                    <span className="tabular-nums text-zinc-400">{v.driver ? `conduit par ${v.driver}` : v.autopilot ? `${v.speed} km/h` : 'garé'}</span>
+                    <span className="tabular-nums text-zinc-400">{v.driver ? tx('driven by {0}', v.driver) : v.autopilot ? `${v.speed} km/h` : tx('parked')}</span>
                   </div>
                   <div className="mt-0.5 text-xs text-zinc-500">
-                    {v.path || 'pas de trajet enregistré'}
-                    {v.nextStop && ` · prochain arrêt ${v.nextStop}`}
-                    {` · carburant : ${v.fuel ? `${v.fuel.amount} ${v.fuel.name}` : 'aucun'}`}
+                    {v.path || tx('no recorded route')}
+                    {v.nextStop && tx(' · next stop {0}', v.nextStop)}
+                    {tx(' · fuel: {0}', v.fuel ? `${v.fuel.amount} ${v.fuel.name}` : tx('none'))}
                   </div>
                 </li>
               ))}
@@ -118,18 +118,18 @@ export function LogisticsView() {
       </div>
 
       {(d.trainStations.length > 0 || d.truckStations.length > 0) && (
-        <Card title="Gares et stations">
+        <Card title={tx('Stations')}>
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {d.trainStations.map((s) => (
               <li key={s.id} className="flex justify-between gap-2 rounded-lg bg-zinc-950/40 px-3 py-2">
                 <span className="flex items-center gap-2"><TrainFront className="size-3.5 text-zinc-500" /> {s.name}</span>
-                <span className="text-xs text-zinc-400">{s.platforms} quai(s){s.transferRate > 0 ? ` · ${s.transferRate} /s` : ''}</span>
+                <span className="text-xs text-zinc-400">{tx('{0} platform(s)', s.platforms)}{s.transferRate > 0 ? ` · ${s.transferRate} /s` : ''}</span>
               </li>
             ))}
             {d.truckStations.map((s) => (
               <li key={s.id} className="flex justify-between gap-2 rounded-lg bg-zinc-950/40 px-3 py-2">
                 <span className="flex items-center gap-2"><Truck className="size-3.5 text-zinc-500" /> {s.name}</span>
-                <span className="text-xs text-zinc-400">{s.status || '—'}{s.docked ? ` · ${s.docked} à quai` : ''}</span>
+                <span className="text-xs text-zinc-400">{tr(s.status || '—')}{s.docked ? tx(' · {0} docked', s.docked) : ''}</span>
               </li>
             ))}
           </ul>

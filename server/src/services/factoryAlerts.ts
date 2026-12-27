@@ -28,21 +28,21 @@ export function evaluateAlerts(s: AlertSnapshot, now: string): Alert[] {
   const alerts: Alert[] = [];
   for (const c of s.circuits) {
     if (c.fuseTriggered) {
-      alerts.push({ key: `fuse:${c.groupId}`, level: 'critical', title: `Fusible grillé — réseau ${c.groupId}`, message: 'Le réseau électrique est coupé : toutes les machines qui y sont reliées sont à l’arrêt. Réarmez le fusible en jeu (ou via un interrupteur).', since: now, notify: true });
+      alerts.push({ key: `fuse:${c.groupId}`, level: 'critical', title: `Fuse blown — grid ${c.groupId}`, message: 'The power grid is down: every machine connected to it is stopped. Reset the fuse in game (or with a switch).', since: now, notify: true });
     } else if (c.maxConsumed > 0 && c.capacity > 0 && c.maxConsumed > c.capacity && (!c.battery || c.battery.percent <= 0)) {
-      alerts.push({ key: `deficit:${c.groupId}`, level: 'warning', title: `Demande supérieure à la capacité — réseau ${c.groupId}`, message: `${Math.round(c.maxConsumed)} MW demandés pour ${Math.round(c.capacity)} MW disponibles : risque de disjonction.`, since: now, notify: true });
+      alerts.push({ key: `deficit:${c.groupId}`, level: 'warning', title: `Demand above capacity — grid ${c.groupId}`, message: `${Math.round(c.maxConsumed)} MW needed for ${Math.round(c.capacity)} MW available: the fuse may blow.`, since: now, notify: true });
     }
     if (c.battery && c.battery.percent < 20 && c.battery.differential < 0) {
-      alerts.push({ key: `battery:${c.groupId}`, level: 'warning', title: `Batteries à ${Math.round(c.battery.percent)} % — réseau ${c.groupId}`, message: `Les batteries se déchargent (vides dans ${c.battery.timeEmpty}).`, since: now, notify: true });
+      alerts.push({ key: `battery:${c.groupId}`, level: 'warning', title: `Batteries at ${Math.round(c.battery.percent)} % — grid ${c.groupId}`, message: `The batteries are discharging (empty in ${c.battery.timeEmpty}).`, since: now, notify: true });
     }
   }
   for (const g of s.generators) {
     if (g.type === 'geothermal' || g.type === 'other') continue;
     if (g.fuelAmount <= 0 && !g.isPaused) {
-      alerts.push({ key: `fuel:${g.id}`, level: 'warning', title: `${g.name} sans carburant`, message: `Générateur ${g.type === 'nuclear' ? 'nucléaire' : g.type === 'coal' ? 'à charbon' : g.type === 'fuel' ? 'à fioul' : 'à biomasse'} à l’arrêt faute de carburant (réseau ${g.circuitId}).`, since: now, notify: true });
+      alerts.push({ key: `fuel:${g.id}`, level: 'warning', title: `${g.name} out of fuel`, message: `${g.type === 'nuclear' ? 'Nuclear-powered' : g.type === 'coal' ? 'Coal-powered' : g.type === 'fuel' ? 'Fuel-powered' : 'Biomass-powered'} generator stopped, out of fuel (grid ${g.circuitId}).`, since: now, notify: true });
     }
     if (g.nuclearWarning && g.nuclearWarning.toLowerCase() !== 'none' && g.nuclearWarning !== '') {
-      alerts.push({ key: `nuclear:${g.id}`, level: 'critical', title: `${g.name} : alarme nucléaire`, message: g.nuclearWarning, since: now, notify: true });
+      alerts.push({ key: `nuclear:${g.id}`, level: 'critical', title: `${g.name}: nuclear alarm`, message: g.nuclearWarning, since: now, notify: true });
     }
   }
   if (s.machines) {
@@ -53,8 +53,8 @@ export function evaluateAlerts(s: AlertSnapshot, now: string): Alert[] {
       alerts.push({
         key: 'machines:stopped',
         level: 'info',
-        title: `${stopped.length} machine${stopped.length > 1 ? 's' : ''} à l’arrêt`,
-        message: [noInput > 0 ? `${noInput} sans ingrédient` : null, outputFull > 0 ? `${outputFull} sortie pleine` : null].filter(Boolean).join(', ') || 'Cause indéterminée',
+        title: `${stopped.length} machine${stopped.length === 1 ? '' : 's'} stopped`,
+        message: [noInput > 0 ? `${noInput} without ingredients` : null, outputFull > 0 ? `${outputFull} with full output` : null].filter(Boolean).join(', ') || 'Unknown cause',
         since: now,
         notify: false,
       });

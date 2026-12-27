@@ -28,12 +28,12 @@ function selfSignedCert(): { key: Buffer; cert: Buffer } {
 interface Save { saveName: string; sessionName: string; saveDateTime: string; playDurationSeconds: number; bytes: Buffer }
 const now = () => new Date().toISOString().replace(/[-:]/g, (c) => (c === '-' ? '.' : '.')).replace('T', '-').slice(0, 19);
 const saves: Save[] = [
-  { saveName: 'Usine LAN_autosave_0', sessionName: 'Usine LAN', saveDateTime: '2026.12.12-19.50.00', playDurationSeconds: 48_000, bytes: Buffer.from('SAVE0') },
-  { saveName: 'Usine LAN_autosave_1', sessionName: 'Usine LAN', saveDateTime: '2026.12.12-19.45.00', playDurationSeconds: 47_700, bytes: Buffer.from('SAVE1') },
-  { saveName: 'Test nucleaire', sessionName: 'Bac à sable', saveDateTime: '2026.11.30-10.00.00', playDurationSeconds: 3_600, bytes: Buffer.from('SAVE2') },
+  { saveName: 'LAN factory_autosave_0', sessionName: 'LAN factory', saveDateTime: '2026.12.12-19.50.00', playDurationSeconds: 48_000, bytes: Buffer.from('SAVE0') },
+  { saveName: 'LAN factory_autosave_1', sessionName: 'LAN factory', saveDateTime: '2026.12.12-19.45.00', playDurationSeconds: 47_700, bytes: Buffer.from('SAVE1') },
+  { saveName: 'Nuclear test', sessionName: 'Sandbox', saveDateTime: '2026.11.30-10.00.00', playDurationSeconds: 3_600, bytes: Buffer.from('SAVE2') },
 ];
 let state = {
-  activeSessionName: 'Usine LAN',
+  activeSessionName: 'LAN factory',
   numConnectedPlayers: 2,
   playerLimit: 4,
   techTier: 6,
@@ -43,7 +43,7 @@ let state = {
   totalGameDuration: 48_000,
   isGamePaused: false,
   averageTickRate: 29.7,
-  autoLoadSessionName: 'Usine LAN',
+  autoLoadSessionName: 'LAN factory',
 };
 let options: Record<string, string> = {
   'FG.DSAutoPause': 'True',
@@ -144,7 +144,7 @@ https
         case 'QueryServerState':
           return json(res, 200, { data: { serverGameState: state } });
         case 'PasswordLogin':
-          if (data.Password !== ADMIN_PASSWORD) return err(res, 401, 'wrong_password', 'Mauvais mot de passe');
+          if (data.Password !== ADMIN_PASSWORD) return err(res, 401, 'wrong_password', 'Wrong password');
           return json(res, 200, { data: { authenticationToken: 'admin-session-token' } });
         case 'EnumerateSessions': {
           const names = [...new Set(saves.map((s) => s.sessionName))];
@@ -157,7 +157,7 @@ https
                   .map((s) => ({
                     saveVersion: 46, buildVersion: 415558, saveName: s.saveName, mapName: 'Persistent_Level', mapOptions: '',
                     sessionName: s.sessionName, playDurationSeconds: s.playDurationSeconds, saveDateTime: s.saveDateTime,
-                    isModdedSave: false, isEditedSave: false, isCreativeModeEnabled: s.sessionName === 'Bac à sable',
+                    isModdedSave: false, isEditedSave: false, isCreativeModeEnabled: s.sessionName === 'Sandbox',
                   })),
               })),
               currentSessionIndex: names.indexOf(state.activeSessionName),

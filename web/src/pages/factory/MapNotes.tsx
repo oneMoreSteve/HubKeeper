@@ -8,11 +8,12 @@ import { useConfirm } from '../../hooks/useConfirm';
 import { useMe } from '../../hooks/useMe';
 import { useMyPlayer } from '../../hooks/useMyPlayer';
 import { Bearing } from './actions';
+import { LOCALE, tx } from '../../i18n';
 
 /** Apparence des repères : la couleur est toujours accompagnée d'un pictogramme et d'un libellé. */
 export const NOTE_STYLE: Record<NoteKind, { label: string; glyph: string; color: string }> = {
-  deposit: { label: 'Gisement à exploiter', glyph: '⛏', color: '#34d399' },
-  build: { label: 'À construire', glyph: '🏗', color: '#fa9549' },
+  deposit: { label: tx('Node to exploit'), glyph: '⛏', color: '#34d399' },
+  build: { label: tx('To build'), glyph: '🏗', color: '#fa9549' },
   danger: { label: 'Danger', glyph: '⚠', color: '#f87171' },
   info: { label: 'Info', glyph: 'ℹ', color: '#38bdf8' },
 };
@@ -58,7 +59,7 @@ export function NoteForm({ at, onClose }: { at: { x: number; y: number; z: numbe
     const t = text.trim() || NOTE_STYLE[kind].label;
     try {
       await add.mutateAsync({ kind, text: t, ...at });
-      toast.success('Repère ajouté pour tous les joueurs');
+      toast.success(tx('Marker added for all players'));
       onClose();
     } catch (err) {
       toast.error(describeError(err));
@@ -69,7 +70,7 @@ export function NoteForm({ at, onClose }: { at: { x: number; y: number; z: numbe
       <form
         role="dialog"
         aria-modal="true"
-        aria-label="Nouveau repère"
+        aria-label={tx('New marker')}
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
@@ -78,12 +79,12 @@ export function NoteForm({ at, onClose }: { at: { x: number; y: number; z: numbe
         className={sheet}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Nouveau repère</h2>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="inline-flex size-10 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
+          <h2 className="text-lg font-bold">{tx('New marker')}</h2>
+          <button type="button" onClick={onClose} aria-label={tx('Close')} className="inline-flex size-10 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
             <X className="size-5" />
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type de repère">
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={tx('Marker type')}>
           {KINDS.map((k) => (
             <button
               key={k}
@@ -101,19 +102,17 @@ export function NoteForm({ at, onClose }: { at: { x: number; y: number; z: numbe
           ))}
         </div>
         <label className="block space-y-1.5">
-          <span className="text-sm text-zinc-400">Texte (facultatif, 120 caractères)</span>
+          <span className="text-sm text-zinc-400">{tx('Text (optional, 120 characters)')}</span>
           <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} placeholder={NOTE_STYLE[kind].label} className="min-h-12 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-base" />
         </label>
-        <button type="submit" disabled={add.isPending} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-zinc-950">
-          Poser le repère
-        </button>
-        <p className="text-xs text-zinc-500">Visible par tous les comptes du portail. Vous pourrez le supprimer ensuite.</p>
+        <button type="submit" disabled={add.isPending} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-zinc-950">{tx('Place the marker')}</button>
+        <p className="text-xs text-zinc-500">{tx('Visible to all portal accounts. You can delete it later.')}</p>
       </form>
     </div>
   );
 }
 
-const when = (t: number) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (t: number) => new Date(t).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Fiche d'un repère : guidage, ping en jeu, suppression (auteur ou admin). */
 export function NoteSheet({ note, onClose, onGuide }: { note: MapNote | null; onClose: () => void; onGuide: (n: MapNote) => void }) {
@@ -134,17 +133,17 @@ export function NoteSheet({ note, onClose, onGuide }: { note: MapNote | null; on
   const doPing = async () => {
     try {
       await ping.mutateAsync(note.id);
-      toast.success('Ping envoyé : il apparaît en jeu chez tous les joueurs');
+      toast.success(tx('Ping sent: it appears in game for all players'));
     } catch (err) {
       toast.error(describeError(err));
     }
   };
   const doDelete = async () => {
-    const ok = await confirm({ title: 'Supprimer ce repère ?', message: note.text, confirmLabel: 'Supprimer', danger: true });
+    const ok = await confirm({ title: tx('Delete this marker?'), message: note.text, confirmLabel: tx('Delete'), danger: true });
     if (!ok) return;
     try {
       await del.mutateAsync(note.id);
-      toast.success('Repère supprimé');
+      toast.success(tx('Marker deleted'));
       onClose();
     } catch (err) {
       toast.error(describeError(err));
@@ -161,32 +160,27 @@ export function NoteSheet({ note, onClose, onGuide }: { note: MapNote | null; on
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{st.label}</div>
             <h2 className="text-lg font-bold leading-snug">{note.text}</h2>
-            <div className="mt-1 text-sm text-zinc-400">
-              par {note.authorName} · {when(note.at)}
-            </div>
+            <div className="mt-1 text-sm text-zinc-400">{tx('by {0} · {1}', note.authorName, when(note.at))}</div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
+          <button type="button" onClick={onClose} aria-label={tx('Close')} className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
             <X className="size-5" />
           </button>
         </div>
         {player && (
           <div className="flex items-center justify-between gap-3 rounded-xl bg-accent/10 px-3 py-2 text-sm">
-            <span className="text-zinc-300">Depuis {player.name}</span>
+            <span className="text-zinc-300">{tx('From {0}', player.name)}</span>
             <Bearing it={{ location: { x: note.x, y: note.y }, bearing: null, distanceM: null }} />
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => onGuide(note)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-zinc-950">
-            <Navigation className="size-5" aria-hidden /> Y aller
-          </button>
+            <Navigation className="size-5" aria-hidden />{' '}{tx('Go there')}</button>
           <button type="button" onClick={() => void doPing()} disabled={ping.isPending} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-zinc-700 font-semibold hover:bg-zinc-800">
-            <Radio className="size-5" aria-hidden /> Ping en jeu
-          </button>
+            <Radio className="size-5" aria-hidden />{' '}{tx('In-game ping')}</button>
         </div>
         {canDelete && (
           <button type="button" onClick={() => void doDelete()} disabled={del.isPending} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-red-300 hover:bg-red-500/10">
-            <Trash2 className="size-4" aria-hidden /> Supprimer le repère
-          </button>
+            <Trash2 className="size-4" aria-hidden />{' '}{tx('Delete the marker')}</button>
         )}
         <div className="text-xs text-zinc-500">
           x {Math.round(note.x / 100)} m · y {Math.round(note.y / 100)} m

@@ -19,7 +19,7 @@ export default async function liveRoutes(app: FastifyInstance, opts: { frm: FrmS
   const MAX_CLIENTS = 50;
 
   app.get('/', { preHandler: app.requireAuth }, async (req, reply) => {
-    if (clients >= MAX_CLIENTS) return reply.code(503).send({ error: { code: 'too_many_streams', message: 'Trop de flux ouverts' } });
+    if (clients >= MAX_CLIENTS) return reply.code(503).send({ error: { code: 'too_many_streams', message: 'Too many open streams' } });
     clients++;
     reply.hijack();
     const res = reply.raw;
@@ -99,8 +99,8 @@ export default async function liveRoutes(app: FastifyInstance, opts: { frm: FrmS
   };
 
   app.get('/players', { preHandler: app.requireAuth }, async (req, reply) => {
-    if (!frm.enabled) return reply.code(503).send({ error: { code: 'frm_disabled', message: 'Mod FRM désactivé' } });
-    if (mapClients.size >= MAX_CLIENTS) return reply.code(503).send({ error: { code: 'too_many_streams', message: 'Trop de flux ouverts' } });
+    if (!frm.enabled) return reply.code(503).send({ error: { code: 'frm_disabled', message: 'FRM mod disabled' } });
+    if (mapClients.size >= MAX_CLIENTS) return reply.code(503).send({ error: { code: 'too_many_streams', message: 'Too many open streams' } });
     reply.hijack();
     const res = reply.raw;
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });

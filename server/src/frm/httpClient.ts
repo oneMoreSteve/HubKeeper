@@ -28,7 +28,7 @@ export class FrmHttpClient {
   private readonly timeoutMs: number;
 
   async frm(endpoint: string, data?: Record<string, unknown>, token?: string): Promise<unknown> {
-    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(endpoint)) throw new SatisfactoryApiError('bad_endpoint', `Endpoint FRM invalide : ${endpoint}`, 400);
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(endpoint)) throw new SatisfactoryApiError('bad_endpoint', `Invalid FRM endpoint: ${endpoint}`, 400);
     const url = `${this.base}/${endpoint}`;
     let res;
     try {
@@ -39,17 +39,17 @@ export class FrmHttpClient {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (cause) {
-      throw new SatisfactoryUnreachableError(`Serveur web FRM injoignable (${this.base}) : ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+      throw new SatisfactoryUnreachableError(`FRM web server unreachable (${this.base}): ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
     }
     const text = await res.text();
     let body: unknown = undefined;
     try {
       body = text ? JSON.parse(text) : undefined;
     } catch {
-      throw new SatisfactoryApiError('bad_response', `Réponse non JSON du serveur web FRM (HTTP ${res.status})`, 502);
+      throw new SatisfactoryApiError('bad_response', `Non-JSON response from the FRM web server (HTTP ${res.status})`, 502);
     }
-    if (res.status === 404) throw new SatisfactoryApiError('endpoint_not_found', `Endpoint FRM introuvable : ${endpoint}`, 404);
-    if (res.status === 401 || res.status === 403) throw new SatisfactoryApiError('frm_unauthorized', 'Jeton FRM refusé (FRM_TOKEN)', res.status);
+    if (res.status === 404) throw new SatisfactoryApiError('endpoint_not_found', `FRM endpoint not found: ${endpoint}`, 404);
+    if (res.status === 401 || res.status === 403) throw new SatisfactoryApiError('frm_unauthorized', 'FRM token refused (FRM_TOKEN)', res.status);
     if (res.status >= 400) {
       const b = body as { errorCode?: string; errorMessage?: string; error?: string } | undefined;
       throw new SatisfactoryApiError(b?.errorCode ?? `http_${res.status}`, b?.errorMessage ?? b?.error ?? `HTTP ${res.status}`, res.status);

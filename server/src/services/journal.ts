@@ -1,3 +1,4 @@
+import { JOINED, LEFT } from '../i18n/journalTitles.js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -129,24 +130,24 @@ export class JournalService {
     const prev = this.lastKnown;
     if (s) this.lastKnown = s;
     if (prevRaw === undefined) return; // première observation : référence, pas d'événement
-    if (!prevRaw && s) this.add({ at, kind: 'server', level: 'success', title: 'Serveur de nouveau en ligne', detail: s.activeSessionName ? `Session « ${s.activeSessionName} »` : undefined });
-    if (prevRaw && !s) this.add({ at, kind: 'server', level: 'warning', title: 'Serveur injoignable' });
+    if (!prevRaw && s) this.add({ at, kind: 'server', level: 'success', title: 'Server back online', detail: s.activeSessionName ? `Session “${s.activeSessionName}”` : undefined });
+    if (prevRaw && !s) this.add({ at, kind: 'server', level: 'warning', title: 'Server unreachable' });
     // Les écarts se mesurent par rapport au dernier état connu, même à travers une coupure.
     if (!prev || !s) return;
-    if (s.activeSessionName && prev.activeSessionName !== s.activeSessionName) this.add({ at, kind: 'session', level: 'info', title: `Session chargée : « ${s.activeSessionName} »` });
+    if (s.activeSessionName && prev.activeSessionName !== s.activeSessionName) this.add({ at, kind: 'session', level: 'info', title: `Session loaded: “${s.activeSessionName}”` });
     if (!this.namedPlayers && prev.numConnectedPlayers !== s.numConnectedPlayers) {
       const diff = s.numConnectedPlayers - prev.numConnectedPlayers;
-      this.add({ at, kind: 'player', level: 'info', title: diff > 0 ? `${diff > 1 ? `${diff} joueurs connectés` : 'Un joueur s’est connecté'}` : `${-diff > 1 ? `${-diff} joueurs déconnectés` : 'Un joueur s’est déconnecté'}`, detail: `${s.numConnectedPlayers} / ${s.playerLimit} en ligne` });
+      this.add({ at, kind: 'player', level: 'info', title: diff > 0 ? `${diff > 1 ? `${diff} players connected` : 'A player connected'}` : `${-diff > 1 ? `${-diff} players disconnected` : 'A player disconnected'}`, detail: `${s.numConnectedPlayers} / ${s.playerLimit} online` });
     }
-    if (s.techTier > prev.techTier) this.add({ at, kind: 'progress', level: 'success', title: `Tier technologique ${s.techTier} atteint` });
+    if (s.techTier > prev.techTier) this.add({ at, kind: 'progress', level: 'success', title: `Tech tier ${s.techTier} reached` });
     if (s.activeSchematic && s.activeSchematic !== prev.activeSchematic && s.activeSchematic !== 'None') {
       const lbl = schematicLabel(s.activeSchematic);
-      this.add({ at, kind: 'progress', level: 'info', title: `Nouveau palier sélectionné au HUB${lbl ? ` (${lbl})` : ''}` });
+      this.add({ at, kind: 'progress', level: 'info', title: `New milestone selected at the HUB${lbl ? ` (${lbl})` : ''}` });
     }
     const pp = phaseNumber(prev.gamePhase);
     const np = phaseNumber(s.gamePhase);
-    if (Number.isFinite(np) && np !== pp) this.add({ at, kind: 'progress', level: 'success', title: `Ascenseur spatial : phase ${np}` });
-    if (prev.isGamePaused !== s.isGamePaused) this.add({ at, kind: 'pause', level: 'info', title: s.isGamePaused ? 'Partie en pause' : 'La partie reprend' });
+    if (Number.isFinite(np) && np !== pp) this.add({ at, kind: 'progress', level: 'success', title: `Space Elevator: phase ${np}` });
+    if (prev.isGamePaused !== s.isGamePaused) this.add({ at, kind: 'pause', level: 'info', title: s.isGamePaused ? 'Game paused' : 'The game resumes' });
   }
 
   observePlayers(players: PlayerView[], at = this.now()): void {
@@ -157,21 +158,21 @@ export class JournalService {
     const dead = new Set(players.filter((p) => p.online && p.dead).map((p) => p.name));
     const prevDead = this.deadPlayers;
     this.deadPlayers = dead;
-    if (prevDead) for (const n of dead) if (!prevDead.has(n)) this.add({ at, kind: 'player', level: 'warning', title: `${n} est mort·e`, actor: n });
+    if (prevDead) for (const n of dead) if (!prevDead.has(n)) this.add({ at, kind: 'player', level: 'warning', title: `${n} died`, actor: n });
     if (!prev) {
       // Premier relevé après un démarrage du portail : on recolle avec l'historique (sessions des joueurs).
       const lastState = new Map<string, 'in' | 'out'>();
       for (const e of this.events) {
         if (e.kind !== 'player' || !e.actor) continue;
-        if (/ s’est connecté·e$/.test(e.title)) lastState.set(e.actor, 'in');
-        else if (/ s’est déconnecté·e$/.test(e.title)) lastState.set(e.actor, 'out');
+        if (JOINED.test(e.title)) lastState.set(e.actor, 'in');
+        else if (LEFT.test(e.title)) lastState.set(e.actor, 'out');
       }
-      for (const n of online) if (lastState.get(n) !== 'in') this.add({ at, kind: 'player', level: 'info', title: `${n} s’est connecté·e`, detail: 'déjà en jeu au démarrage du portail', actor: n });
-      for (const [n, st] of lastState) if (st === 'in' && !online.has(n)) this.add({ at, kind: 'player', level: 'info', title: `${n} s’est déconnecté·e`, detail: 'parti·e pendant l’arrêt du portail (heure approximative)', actor: n });
+      for (const n of online) if (lastState.get(n) !== 'in') this.add({ at, kind: 'player', level: 'info', title: `${n} joined`, detail: 'already playing when the portal started', actor: n });
+      for (const [n, st] of lastState) if (st === 'in' && !online.has(n)) this.add({ at, kind: 'player', level: 'info', title: `${n} left`, detail: 'left while the portal was down (approximate time)', actor: n });
       return;
     }
-    for (const n of online) if (!prev.has(n)) this.add({ at, kind: 'player', level: 'info', title: `${n} s’est connecté·e`, actor: n });
-    for (const n of prev) if (!online.has(n)) this.add({ at, kind: 'player', level: 'info', title: `${n} s’est déconnecté·e`, actor: n });
+    for (const n of online) if (!prev.has(n)) this.add({ at, kind: 'player', level: 'info', title: `${n} joined`, actor: n });
+    for (const n of prev) if (!online.has(n)) this.add({ at, kind: 'player', level: 'info', title: `${n} left`, actor: n });
   }
 
   observeAlert(t: AlertEvent): void {
@@ -183,7 +184,7 @@ export class JournalService {
       this.openAlerts.set(key, t.alert.title);
       this.add({ at, kind: 'alert', level: t.alert.level === 'critical' ? 'critical' : 'warning', title: t.alert.title, detail: t.alert.message });
     } else if (this.openAlerts.delete(key)) {
-      this.add({ at, kind: 'alert', level: 'success', title: `Rétabli : ${t.alert.title}` });
+      this.add({ at, kind: 'alert', level: 'success', title: `Resolved: ${t.alert.title}` });
     }
   }
 
@@ -193,7 +194,7 @@ export class JournalService {
     for (const [key, title] of [...this.openAlerts]) {
       if (live.has(key)) continue;
       this.openAlerts.delete(key);
-      this.add({ at, kind: 'alert', level: 'success', title: `Rétabli : ${title}` });
+      this.add({ at, kind: 'alert', level: 'success', title: `Resolved: ${title}` });
     }
   }
 
@@ -206,8 +207,8 @@ export class JournalService {
     for (const s of list) {
       const id = s.ID || s.ClassName;
       if (!s.Purchased || prev.has(id)) continue;
-      const kind = s.Type === 'Milestone' ? `Palier ${s.TechTier} débloqué` : s.Type === 'M.A.M.' ? 'Recherche M.A.M. terminée' : s.Type === 'Alternate' ? 'Recette alternative débloquée' : `${s.Type || 'Schéma'} débloqué`;
-      this.add({ at, kind: 'progress', level: 'success', title: `${kind} : ${s.Name}` });
+      const kind = s.Type === 'Milestone' ? `Milestone ${s.TechTier} unlocked` : s.Type === 'M.A.M.' ? 'M.A.M. research completed' : s.Type === 'Alternate' ? 'Alternate recipe unlocked' : `${s.Type || 'Schematic'} unlocked`;
+      this.add({ at, kind: 'progress', level: 'success', title: `${kind}: ${s.Name}` });
     }
   }
 
@@ -219,7 +220,7 @@ export class JournalService {
       known.add(key);
       this.chatKeys.push(key);
       const at = m.TimeStamp > 0 ? m.TimeStamp * 1000 : this.now();
-      const who = m.Type === 'Ada' ? 'A.D.A.' : m.Type === 'System' ? 'Système' : m.Sender;
+      const who = m.Type === 'Ada' ? 'A.D.A.' : m.Type === 'System' ? 'System' : m.Sender;
       this.add({ at, kind: 'chat', level: 'info', title: m.Message, actor: who });
     }
     if (this.chatKeys.length > 500) this.chatKeys.splice(0, this.chatKeys.length - 500);

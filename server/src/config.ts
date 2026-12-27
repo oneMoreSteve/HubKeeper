@@ -9,9 +9,9 @@ const bool = z
 
 const schema = z.object({
   // Serveur Satisfactory
-  SF_HOST: z.string().min(1, 'SF_HOST est obligatoire'),
+  SF_HOST: z.string().min(1, 'SF_HOST is required'),
   SF_PORT: z.coerce.number().int().positive().default(7777),
-  SF_API_TOKEN: z.string().min(1, 'SF_API_TOKEN est obligatoire'),
+  SF_API_TOKEN: z.string().min(1, 'SF_API_TOKEN is required'),
   SF_CERT_FINGERPRINT_SHA256: z.string().optional(),
   SF_TIMEOUT_MS: z.coerce.number().int().positive().default(20_000),
   STATUS_TIMEOUT_MS: z.coerce.number().int().positive().default(4_000),
@@ -20,8 +20,8 @@ const schema = z.object({
   // Interface web
   // Compte administrateur créé au premier démarrage (puis géré depuis l'interface)
   ADMIN_PASSWORD: z.string().min(1).optional(),
-  ADMIN_USERNAME: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{1,31}$/, 'ADMIN_USERNAME invalide').default('admin'),
-  ADMIN_DISPLAY_NAME: z.string().trim().min(1).max(40).default('Administrateur'),
+  ADMIN_USERNAME: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{1,31}$/, 'Invalid ADMIN_USERNAME').default('admin'),
+  ADMIN_DISPLAY_NAME: z.string().trim().min(1).max(40).default('Administrator'),
   /** true : réinitialise le mot de passe du compte ADMIN_USERNAME avec ADMIN_PASSWORD au démarrage. */
   ADMIN_RESET: bool.default(false),
   /** Tentatives de connexion autorisées par minute et par adresse IP. */
@@ -56,6 +56,7 @@ const schema = z.object({
   FRM_LIVE_PLAYERS_S: z.coerce.number().int().min(0).default(5),
   NOTIFY_WEBHOOK_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
   NOTIFY_FORMAT: z.enum(['auto', 'discord', 'ntfy', 'json']).default('auto'),
+  NOTIFY_LANG: z.enum(['en', 'fr']).default('en'),
 
   // V2 (facultatif)
   MODS_DIR: z.string().default('/data/mods'),
@@ -70,7 +71,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = schema.safeParse(env);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
-    throw new Error(`Configuration invalide :\n${issues}`);
+    throw new Error(`Invalid configuration:
+${issues}`);
   }
   const cfg = parsed.data;
   const here = path.dirname(fileURLToPath(import.meta.url));

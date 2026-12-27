@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from './ui';
+import { tx } from '../i18n';
 
 export interface ConfirmOptions {
   title: string;
@@ -44,9 +45,9 @@ export function ConfirmDialog({
           <h3 className="text-lg font-semibold">{options.title}</h3>
           <div className="mt-2 text-sm text-zinc-300">{options.message}</div>
           <div className="mt-5 flex justify-end gap-2">
-            <Button variant="ghost" onClick={onCancel} disabled={busy}>Annuler</Button>
+            <Button variant="ghost" onClick={onCancel} disabled={busy}>{tx('Cancel')}</Button>
             <Button variant={options.danger ? 'danger' : 'primary'} onClick={onConfirm} loading={busy} autoFocus>
-              {options.confirmLabel ?? 'Confirmer'}
+              {options.confirmLabel ?? tx('Confirm')}
             </Button>
           </div>
         </div>

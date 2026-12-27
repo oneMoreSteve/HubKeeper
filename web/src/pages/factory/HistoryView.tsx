@@ -6,6 +6,7 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { LineChart, SERIES_COLORS, type ChartSeries } from '../../components/LineChart';
 import { Button, Card, EmptyState, Spinner, inputClass } from '../../components/ui';
 import { formatDate } from '../../lib/format';
+import { tr, tx } from '../../i18n';
 
 type Range = '24h' | '7d';
 
@@ -47,20 +48,20 @@ export function HistoryView() {
   const inRange = markers.filter((m) => times.length > 1 && m.t >= times[0]! && m.t <= times[times.length - 1]!);
 
   const charts: { title: string; series: ChartSeries[]; unit?: string; yMax?: number; step?: boolean; integer?: boolean; format?: (v: number) => string }[] = [];
-  charts.push({ title: 'Joueurs connectés', series: [{ key: 'pl', name: 'Joueurs', color: SERIES_COLORS[0], values: pick((p) => p.pl) }], step: range === '24h', integer: true, format: (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1)) });
+  charts.push({ title: tx('Players online'), series: [{ key: 'pl', name: tx('Players'), color: SERIES_COLORS[0], values: pick((p) => p.pl) }], step: range === '24h', integer: true, format: (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1)) });
   if (has((p) => p.cons))
     charts.push({
-      title: 'Énergie',
+      title: tx('Power'),
       unit: 'MW',
       series: [
-        { key: 'cons', name: 'Consommation', color: SERIES_COLORS[0], values: pick((p) => p.cons) },
-        { key: 'cap', name: 'Capacité', color: SERIES_COLORS[1], values: pick((p) => p.cap) },
+        { key: 'cons', name: tx('Consumption'), color: SERIES_COLORS[0], values: pick((p) => p.cons) },
+        { key: 'cap', name: tx('Capacity'), color: SERIES_COLORS[1], values: pick((p) => p.cap) },
       ],
     });
   if (has((p) => p.mt))
-    charts.push({ title: 'Machines en production', unit: '%', yMax: 100, series: [{ key: 'mp', name: 'En production', color: SERIES_COLORS[0], values: pick((p) => (p.mt ? (100 * (p.mp ?? 0)) / p.mt : undefined)) }] });
-  if (has((p) => p.batt)) charts.push({ title: 'Batteries', unit: '%', yMax: 100, series: [{ key: 'batt', name: 'Charge', color: SERIES_COLORS[0], values: pick((p) => p.batt) }] });
-  charts.push({ title: 'Performance du serveur', unit: 'ticks/s', yMax: 32, series: [{ key: 'tick', name: 'Tick rate', color: SERIES_COLORS[0], values: pick((p) => p.tick) }] });
+    charts.push({ title: tx('Machines producing'), unit: '%', yMax: 100, series: [{ key: 'mp', name: tx('Producing'), color: SERIES_COLORS[0], values: pick((p) => (p.mt ? (100 * (p.mp ?? 0)) / p.mt : undefined)) }] });
+  if (has((p) => p.batt)) charts.push({ title: tx('Batteries'), unit: '%', yMax: 100, series: [{ key: 'batt', name: tx('Charge'), color: SERIES_COLORS[0], values: pick((p) => p.batt) }] });
+  charts.push({ title: tx('Server performance'), unit: 'ticks/s', yMax: 32, series: [{ key: 'tick', name: 'Tick rate', color: SERIES_COLORS[0], values: pick((p) => p.tick) }] });
 
   const tableRows = useMemo(() => {
     const every = Math.max(1, Math.floor(points.length / 24));
@@ -70,25 +71,22 @@ export function HistoryView() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-1" role="group" aria-label="Période">
+        <div className="flex gap-1" role="group" aria-label={tx('Period')}>
           {(['24h', '7d'] as const).map((r) => (
             <button key={r} onClick={() => setRange(r)} className={`rounded-full border px-3 py-1 text-sm ${range === r ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-400'}`}>
-              {r === '24h' ? '24 heures' : '7 jours'}
+              {r === '24h' ? tx('24 hours') : tx('7 days')}
             </button>
           ))}
         </div>
         <Button variant="ghost" className="min-h-8 px-2 py-1 text-xs" onClick={() => setTable(!table)} aria-pressed={table}>
-          <Table2 className="size-3.5" /> {table ? 'Courbes' : 'Tableau'}
+          <Table2 className="size-3.5" /> {table ? tx('Charts') : tx('Table')}
         </Button>
       </div>
 
       {q.isLoading && <Spinner />}
       {q.error && <ErrorBanner error={q.error} />}
       {q.data && points.length < 2 && (
-        <EmptyState>
-          L’historique se remplit : une mesure par minute{range === '7d' ? ', une moyenne toutes les 10 minutes' : ''}.
-          {points[0] && ` Premier point le ${formatDate(new Date(points[0].t))}.`}
-        </EmptyState>
+        <EmptyState>{tx('The history is filling up: one sample per minute{0}.{1}', range === '7d' ? tx(', one average every 10 minutes') : '', points[0] && tx(' First point on {0}.', formatDate(new Date(points[0].t))))}</EmptyState>
       )}
 
       {points.length >= 2 && !table && (
@@ -100,13 +98,13 @@ export function HistoryView() {
           ))}
           {items.length > 0 && (
             <Card
-              title="Production d’un article"
+              title={tx('Production of an item')}
               className="lg:col-span-2"
               actions={
-                <select className={`${inputClass} w-auto py-1 text-xs`} value={selectedItem} onChange={(e) => setItem(e.target.value)} aria-label="Article">
+                <select className={`${inputClass} w-auto py-1 text-xs`} value={selectedItem} onChange={(e) => setItem(e.target.value)} aria-label={tx('Item')}>
                   {items.map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {tr(n)}
                     </option>
                   ))}
                 </select>
@@ -119,10 +117,10 @@ export function HistoryView() {
                 markers={inRange}
                 gapMs={gapMs}
                 dayLabels={dayLabels}
-                ariaLabel={`Production et consommation de ${selectedItem}`}
+                ariaLabel={tx('Production and consumption of {0}', tr(selectedItem))}
                 series={[
                   { key: 'p', name: 'Production', color: SERIES_COLORS[0], values: pick((p) => p.it?.[selectedItem]?.[0]) },
-                  { key: 'c', name: 'Consommation', color: SERIES_COLORS[1], values: pick((p) => p.it?.[selectedItem]?.[1]) },
+                  { key: 'c', name: tx('Consumption'), color: SERIES_COLORS[1], values: pick((p) => p.it?.[selectedItem]?.[1]) },
                 ]}
               />
             </Card>
@@ -131,17 +129,17 @@ export function HistoryView() {
       )}
 
       {points.length >= 2 && table && (
-        <Card title="Relevés">
+        <Card title={tx('Samples')}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-zinc-500">
                 <tr>
-                  <th className="py-1 pr-3">Moment</th>
-                  <th className="py-1 pr-3">Serveur</th>
-                  <th className="py-1 pr-3 text-right">Joueurs</th>
+                  <th className="py-1 pr-3">{tx('Time')}</th>
+                  <th className="py-1 pr-3">{tx('Server')}</th>
+                  <th className="py-1 pr-3 text-right">{tx('Players')}</th>
                   <th className="py-1 pr-3 text-right">Ticks/s</th>
-                  <th className="py-1 pr-3 text-right">Conso (MW)</th>
-                  <th className="py-1 pr-3 text-right">Capacité (MW)</th>
+                  <th className="py-1 pr-3 text-right">{tx('Used (MW)')}</th>
+                  <th className="py-1 pr-3 text-right">{tx('Capacity (MW)')}</th>
                   <th className="py-1 text-right">Machines</th>
                 </tr>
               </thead>
@@ -149,7 +147,7 @@ export function HistoryView() {
                 {tableRows.map((p) => (
                   <tr key={p.t}>
                     <td className="py-1 pr-3">{formatDate(new Date(p.t))}</td>
-                    <td className="py-1 pr-3">{p.on >= 0.5 ? 'en ligne' : 'injoignable'}</td>
+                    <td className="py-1 pr-3">{p.on >= 0.5 ? tx('online') : tx('unreachable')}</td>
                     <td className="py-1 pr-3 text-right">{range === '24h' ? p.pl : p.pl.toFixed(1)}</td>
                     <td className="py-1 pr-3 text-right">{p.tick}</td>
                     <td className="py-1 pr-3 text-right">{p.cons ?? '—'}</td>
@@ -162,7 +160,7 @@ export function HistoryView() {
           </div>
         </Card>
       )}
-      {inRange.length > 0 && !table && <p className="text-xs text-zinc-500">Traits rouges pointillés : alertes usine. Zones grisées : serveur injoignable.</p>}
+      {inRange.length > 0 && !table && <p className="text-xs text-zinc-500">{tx('Red dashed lines: factory alerts. Greyed areas: server unreachable.')}</p>}
     </div>
   );
 }

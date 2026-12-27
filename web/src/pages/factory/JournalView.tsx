@@ -4,16 +4,17 @@ import { useJournal } from '../../api/queries';
 import type { JournalEvent, JournalKind } from '../../api/types';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Button, Card, EmptyState, Spinner } from '../../components/ui';
+import { LOCALE, tx } from '../../i18n';
 
 const FILTERS: { key: string; label: string; kinds: JournalKind[] }[] = [
-  { key: 'all', label: 'Tout', kinds: [] },
-  { key: 'player', label: 'Joueurs', kinds: ['player'] },
-  { key: 'progress', label: 'Progression', kinds: ['progress'] },
-  { key: 'alert', label: 'Alertes', kinds: ['alert'] },
+  { key: 'all', label: tx('All'), kinds: [] },
+  { key: 'player', label: tx('Players'), kinds: ['player'] },
+  { key: 'progress', label: tx('Progress'), kinds: ['progress'] },
+  { key: 'alert', label: tx('Alerts'), kinds: ['alert'] },
   { key: 'chat', label: 'Chat', kinds: ['chat'] },
-  { key: 'save', label: 'Sauvegardes', kinds: ['save'] },
+  { key: 'save', label: tx('Saves'), kinds: ['save'] },
   { key: 'admin', label: 'Administration', kinds: ['admin', 'pause'] },
-  { key: 'server', label: 'Serveur', kinds: ['server', 'session'] },
+  { key: 'server', label: tx('Server'), kinds: ['server', 'session'] },
 ];
 
 const ICON: Record<JournalKind, LucideIcon> = {
@@ -35,15 +36,15 @@ const LEVEL: Record<JournalEvent['level'], string> = {
   critical: 'text-red-300 bg-red-500/15',
 };
 
-const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const timeFmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
+const dayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 
 function dayLabel(t: number): string {
   const d = new Date(t);
   const today = new Date();
   const yesterday = new Date(Date.now() - 86_400_000);
-  if (d.toDateString() === today.toDateString()) return 'Aujourd’hui';
-  if (d.toDateString() === yesterday.toDateString()) return 'Hier';
+  if (d.toDateString() === today.toDateString()) return tx('Today');
+  if (d.toDateString() === yesterday.toDateString()) return tx('Yesterday');
   const s = dayFmt.format(d);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -66,7 +67,7 @@ export function JournalView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer le journal">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx('Filter the log')}>
         {FILTERS.map((x) => (
           <button
             key={x.key}
@@ -84,7 +85,7 @@ export function JournalView() {
       {q.isLoading && <Spinner />}
       {q.error && <ErrorBanner error={q.error} />}
       {q.data && events.length === 0 && (
-        <EmptyState>Rien à raconter pour l’instant : le journal se remplit au fil de la partie (connexions, paliers, alertes, sauvegardes…).</EmptyState>
+        <EmptyState>{tx('Nothing to tell yet: the log fills up as the game goes on (connections, milestones, alerts, saves…).')}</EmptyState>
       )}
 
       {days.map(([day, list]) => (
@@ -101,7 +102,7 @@ export function JournalView() {
                     <span className="text-xs tabular-nums text-zinc-500">{timeFmt.format(e.at)}</span>
                     {e.kind === 'chat' && e.actor && <span className="text-sm font-medium text-accent">{e.actor} :</span>}
                     <span className={`text-sm ${e.kind === 'chat' ? 'text-zinc-200' : 'font-medium text-zinc-100'}`}>{e.title}</span>
-                    {e.kind !== 'chat' && e.actor && <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-400">par {e.actor}</span>}
+                    {e.kind !== 'chat' && e.actor && <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-400">{tx('by {0}', e.actor)}</span>}
                   </div>
                   {e.detail && <div className="mt-0.5 break-words text-xs text-zinc-500">{e.detail}</div>}
                 </li>
@@ -114,8 +115,7 @@ export function JournalView() {
       {events.length >= limit && (
         <div className="text-center">
           <Button variant="ghost" onClick={() => setLimit(limit + 150)} loading={q.isFetching}>
-            <Bell className="size-4" /> Plus ancien
-          </Button>
+            <Bell className="size-4" />{' '}{tx('Older')}</Button>
         </div>
       )}
     </div>

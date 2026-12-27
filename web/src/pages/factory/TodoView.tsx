@@ -6,16 +6,17 @@ import type { TodoItem, TodoPriority, TodoResponse } from '../../api/types';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Card, Spinner } from '../../components/ui';
 import { ActionRow, ActionSheet, PRIO } from './actions';
+import { tx } from '../../i18n';
 
 export { mapLink } from './actions';
 
 type Filter = 'all' | 'urgent' | 'important' | 'later';
 const GROUP: Record<TodoPriority, Exclude<Filter, 'all'>> = { critical: 'urgent', high: 'important', medium: 'later', low: 'later' };
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'all', label: 'Tout' },
+  { key: 'all', label: tx('All') },
   { key: 'urgent', label: 'Urgent' },
   { key: 'important', label: 'Important' },
-  { key: 'later', label: 'Plus tard' },
+  { key: 'later', label: tx('Later') },
 ];
 
 /** B · Fil d'actions : une seule liste triée, filtrable, détail au toucher. */
@@ -39,11 +40,10 @@ export function TodoView() {
       {q.error && <ErrorBanner error={q.error} />}
       {q.data && items.length === 0 && (
         <p className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 p-4 font-semibold text-emerald-300">
-          <CheckCircle2 className="size-5" aria-hidden /> Rien à signaler
-        </p>
+          <CheckCircle2 className="size-5" aria-hidden />{' '}{tx('All clear')}</p>
       )}
       {items.length > 0 && (
-        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0" role="group" aria-label="Filtrer par priorité">
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0" role="group" aria-label={tx('Filter by priority')}>
           <div className="flex w-max gap-2">
             {FILTERS.filter((f) => f.key === 'all' || counts[f.key] > 0).map((f) => {
               const on = filter === f.key;
@@ -86,17 +86,14 @@ export function TodoSummaryCard() {
   const items = q.data.items;
   return (
     <Card
-      title="À faire en jeu"
+      title={tx('To do in game')}
       actions={
-        <Link to="/factory/a-faire" className="text-sm font-semibold text-accent hover:underline">
-          Tout voir{items.length ? ` (${items.length})` : ''}
-        </Link>
+        <Link to="/factory/todo" className="text-sm font-semibold text-accent hover:underline">{tx('Show all{0}', items.length ? ` (${items.length})` : '')}</Link>
       }
     >
       {items.length === 0 ? (
         <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
-          <CheckCircle2 className="size-4" aria-hidden /> Rien à signaler
-        </p>
+          <CheckCircle2 className="size-4" aria-hidden />{' '}{tx('All clear')}</p>
       ) : (
         <ul className="space-y-2">
           {items.slice(0, 3).map((it) => (

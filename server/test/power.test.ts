@@ -25,14 +25,14 @@ describe('prévision du fusible', () => {
   });
 
   it('formate le délai', () => {
-    expect(formatMinutes(0.5)).toBe('moins d’une minute');
+    expect(formatMinutes(0.5)).toBe('less than a minute');
     expect(formatMinutes(4.4)).toBe('~4 min');
     expect(formatMinutes(80)).toBe('~1 h 20');
   });
 
   it('met « fusible dans ~N min » en tête de « À faire »', () => {
     const items = buildTodo({ circuits: [circuit({ percent: 20, capacity: 100, differential: -60, timeEmpty: '00:04:00', timeFull: '' })], generators: [], machines: [] });
-    expect(items[0]).toMatchObject({ id: 'fuse-soon:2', priority: 'critical', title: 'Fusible dans ~4 min — réseau 2', facts: ['Réseau 2', 'déficit 60 MW', 'batteries 20 %'] });
+    expect(items[0]).toMatchObject({ id: 'fuse-soon:2', priority: 'critical', title: 'Fuse blows in ~4 min — grid 2', facts: ['Grid 2', '60 MW deficit', 'batteries 20 %'] });
     expect(items.some((i) => i.id.startsWith('battery:'))).toBe(false);
   });
 });

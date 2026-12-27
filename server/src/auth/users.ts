@@ -81,7 +81,7 @@ function normalizeUsername(u: string): string {
 
 function checkDisplayName(name: string): string {
   const n = name.trim();
-  if (n.length < 1 || n.length > 40) throw new UserError('bad_display_name', 'Le nom affiché doit faire de 1 à 40 caractères');
+  if (n.length < 1 || n.length > 40) throw new UserError('bad_display_name', 'The display name must be 1 to 40 characters long');
   return n;
 }
 
@@ -107,8 +107,8 @@ export function isWeakPassword(pw: string, username = ''): boolean {
 }
 
 function checkPassword(pw: string): void {
-  if (pw.length < MIN_PASSWORD) throw new UserError('weak_password', `Le mot de passe doit faire au moins ${MIN_PASSWORD} caractères`);
-  if (pw.length > 256) throw new UserError('weak_password', 'Mot de passe trop long');
+  if (pw.length < MIN_PASSWORD) throw new UserError('weak_password', `The password must be at least ${MIN_PASSWORD} characters long`);
+  if (pw.length > 256) throw new UserError('weak_password', 'Password too long');
 }
 
 export class UserStore {
@@ -132,7 +132,7 @@ export class UserStore {
       const parsed = JSON.parse(raw) as { users?: StoredUser[] };
       this.users = Array.isArray(parsed.users) ? parsed.users : [];
     } catch {
-      throw new Error(`Fichier de comptes illisible : ${this.file}. Corrigez-le ou supprimez-le (le compte admin sera recréé depuis ADMIN_PASSWORD).`);
+      throw new Error(`Unreadable accounts file: ${this.file}. Fix it or delete it (the admin account will be recreated from ADMIN_PASSWORD).`);
     }
   }
 
@@ -182,10 +182,10 @@ export class UserStore {
   async create(input: { username: string; displayName?: string; role: Role; password: string }, opts: { skipPasswordPolicy?: boolean } = {}): Promise<PublicUser> {
     const username = normalizeUsername(input.username);
     if (!USERNAME_RE.test(username)) {
-      throw new UserError('bad_username', 'Identifiant invalide : 2 à 32 caractères, lettres minuscules, chiffres, point, tiret ou souligné');
+      throw new UserError('bad_username', 'Invalid username: 2 to 32 characters, lowercase letters, digits, dot, hyphen or underscore');
     }
-    if (this.users.some((u) => u.username === username)) throw new UserError('username_taken', `L’identifiant « ${username} » existe déjà`, 409);
-    if (!ROLES.includes(input.role)) throw new UserError('bad_role', 'Rôle inconnu');
+    if (this.users.some((u) => u.username === username)) throw new UserError('username_taken', `The username “${username}” already exists`, 409);
+    if (!ROLES.includes(input.role)) throw new UserError('bad_role', 'Unknown role');
     if (!opts.skipPasswordPolicy) checkPassword(input.password);
     const now = new Date().toISOString();
     const user: StoredUser = {
@@ -205,11 +205,11 @@ export class UserStore {
 
   async update(id: string, patch: { displayName?: string; role?: Role; password?: string; playerName?: string | null }, opts: { skipPasswordPolicy?: boolean } = {}): Promise<PublicUser> {
     const u = this.users.find((x) => x.id === id);
-    if (!u) throw new UserError('user_not_found', 'Compte introuvable', 404);
+    if (!u) throw new UserError('user_not_found', 'Account not found', 404);
     if (patch.role !== undefined) {
-      if (!ROLES.includes(patch.role)) throw new UserError('bad_role', 'Rôle inconnu');
+      if (!ROLES.includes(patch.role)) throw new UserError('bad_role', 'Unknown role');
       if (u.role === 'admin' && patch.role !== 'admin' && this.adminCount() <= 1) {
-        throw new UserError('last_admin', 'Impossible : il doit rester au moins un administrateur', 409);
+        throw new UserError('last_admin', 'Not possible: at least one administrator must remain', 409);
       }
     }
     const displayName = patch.displayName !== undefined ? checkDisplayName(patch.displayName) : u.displayName;
@@ -233,9 +233,9 @@ export class UserStore {
   /** Modifie seulement les clés envoyées ; `null` efface une clé (retour à la valeur d'origine). */
   async patchPrefs(id: string, patch: Record<string, PrefValue | null>): Promise<UserPrefs> {
     const u = this.users.find((x) => x.id === id);
-    if (!u) throw new UserError('user_not_found', 'Compte introuvable', 404);
+    if (!u) throw new UserError('user_not_found', 'Account not found', 404);
     const next = Object.fromEntries(Object.entries({ ...u.prefs, ...patch }).filter((e): e is [string, PrefValue] => e[1] !== null));
-    if (Object.keys(next).length > MAX_PREFS) throw new UserError('too_many_prefs', 'Trop de préférences enregistrées');
+    if (Object.keys(next).length > MAX_PREFS) throw new UserError('too_many_prefs', 'Too many saved preferences');
     u.prefs = next;
     await this.save();
     return next;
@@ -243,8 +243,8 @@ export class UserStore {
 
   async remove(id: string): Promise<void> {
     const u = this.users.find((x) => x.id === id);
-    if (!u) throw new UserError('user_not_found', 'Compte introuvable', 404);
-    if (u.role === 'admin' && this.adminCount() <= 1) throw new UserError('last_admin', 'Impossible : il doit rester au moins un administrateur', 409);
+    if (!u) throw new UserError('user_not_found', 'Account not found', 404);
+    if (u.role === 'admin' && this.adminCount() <= 1) throw new UserError('last_admin', 'Not possible: at least one administrator must remain', 409);
     this.users = this.users.filter((x) => x.id !== id);
     await this.save();
   }
@@ -277,7 +277,7 @@ export class UserStore {
    */
   async bootstrap(admin: { username: string; displayName: string; password?: string; reset?: boolean }): Promise<'created' | 'reset' | 'unchanged'> {
     if (this.count() === 0) {
-      if (!admin.password) throw new Error('Aucun compte n’existe encore : définissez ADMIN_PASSWORD pour créer le compte administrateur.');
+      if (!admin.password) throw new Error('No account exists yet: set ADMIN_PASSWORD to create the administrator account.');
       await this.create({ username: admin.username, displayName: admin.displayName, role: 'admin', password: admin.password }, { skipPasswordPolicy: true });
       return 'created';
     }

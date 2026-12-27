@@ -1,4 +1,5 @@
 import { TEXT_SIZES } from './textSize';
+import { tx } from '../i18n';
 
 /**
  * Préférences personnelles : elles ne changent que l'affichage de celui qui les règle, jamais la partie.
@@ -33,6 +34,7 @@ export const DEFAULTS = {
   hideJournal: [] as string[],
   blink: true,
   // Portail
+  lang: 'auto',
   textSize: 'normal',
   navCollapsed: false,
   home: '/',
@@ -44,62 +46,62 @@ export type PrefPatch = { [K in PrefKey]?: Prefs[K] | null };
 type Opt<T> = { v: T; label: string };
 
 export const SCALES: Opt<number>[] = [
-  { v: 0.75, label: 'Petites' },
-  { v: 1, label: 'Normales' },
-  { v: 1.35, label: 'Grandes' },
-  { v: 1.75, label: 'Très grandes' },
+  { v: 0.75, label: tx('Small') },
+  { v: 1, label: tx('Normal') },
+  { v: 1.35, label: tx('Large#2') },
+  { v: 1.75, label: tx('Very large#2') },
 ];
 export const LABELS: Opt<string>[] = [
-  { v: 'off', label: 'Aucun' },
+  { v: 'off', label: tx('None#2') },
   { v: 'type', label: 'Type' },
-  { v: 'product', label: 'Produit' },
-  { v: 'both', label: 'Les deux' },
+  { v: 'product', label: tx('Product') },
+  { v: 'both', label: tx('Both') },
 ];
 export const LAYER_OPTS: Opt<string>[] = [
   { v: 'machines', label: 'Machines' },
-  { v: 'power', label: 'Générateurs' },
+  { v: 'power', label: tx('Generators') },
   { v: 'extract', label: 'Extraction' },
-  { v: 'storage', label: 'Stockage' },
-  { v: 'logistics', label: 'Logistique' },
-  { v: 'players', label: 'Joueurs et HUB' },
-  { v: 'nodes', label: 'Gisements libres' },
+  { v: 'storage', label: tx('Storage') },
+  { v: 'logistics', label: tx('Logistics') },
+  { v: 'players', label: tx('Players and HUB') },
+  { v: 'nodes', label: tx('Free resource nodes') },
 ];
 export const PLAN_OPTS: Opt<string>[] = [
-  { v: 'belts', label: 'Convoyeurs' },
-  { v: 'pipes', label: 'Tuyaux et rails' },
-  { v: 'cables', label: 'Réseaux électriques' },
+  { v: 'belts', label: tx('Conveyors') },
+  { v: 'pipes', label: tx('Pipes and rails') },
+  { v: 'cables', label: tx('Power grids') },
 ];
 export const PURITY_OPTS: Opt<string>[] = [
-  { v: 'Pure', label: 'Purs' },
-  { v: 'Normal', label: 'Normaux' },
-  { v: 'Impure', label: 'Impurs' },
+  { v: 'Pure', label: tx('Pure') },
+  { v: 'Normal', label: tx('Normal#2') },
+  { v: 'Impure', label: tx('Impure') },
 ];
 export const COLLECT_OPTS: Opt<string>[] = [
-  { v: 'slugs', label: 'Limaces' },
+  { v: 'slugs', label: tx('Power slugs') },
   { v: 'somersloop', label: 'Somersloops' },
-  { v: 'mercer', label: 'Sphères de Mercer' },
-  { v: 'pod', label: 'Modules de largage' },
+  { v: 'mercer', label: tx('Mercer Spheres') },
+  { v: 'pod', label: tx('Drop pods') },
 ];
 export const START_OPTS: Opt<string>[] = [
-  { v: 'last', label: 'Comme la dernière fois' },
-  { v: 'player', label: 'Suivre mon joueur' },
-  { v: 'auto', label: 'Auto (tous les joueurs)' },
-  { v: 'factory', label: 'Usine entière' },
+  { v: 'last', label: tx('Same as last time') },
+  { v: 'player', label: tx('Follow my player') },
+  { v: 'auto', label: tx('Auto (all players)') },
+  { v: 'factory', label: tx('Whole factory') },
 ];
 export const AUTO_KM_OPTS: Opt<number>[] = [
   { v: 0.5, label: '500 m' },
   { v: 1, label: '1 km' },
   { v: 2, label: '2 km' },
   { v: 5, label: '5 km' },
-  { v: 0, label: 'Sans limite' },
+  { v: 0, label: tx('No limit') },
 ];
 export const BELL_OPTS: Opt<string>[] = [
-  { v: 'no_power', label: 'Sans courant' },
-  { v: 'no_fuel', label: 'Sans carburant' },
-  { v: 'no_input', label: 'Sans ingrédient' },
-  { v: 'derailed', label: 'Trains déraillés' },
-  { v: 'slow', label: 'Sous-alimentées' },
-  { v: 'output_full', label: 'Sorties pleines' },
+  { v: 'no_power', label: tx('No power') },
+  { v: 'no_fuel', label: tx('No fuel') },
+  { v: 'no_input', label: tx('No ingredients') },
+  { v: 'derailed', label: tx('Derailed trains') },
+  { v: 'slow', label: tx('Underfed') },
+  { v: 'output_full', label: tx('Outputs full') },
 ];
 export const DELAY_OPTS: Opt<number>[] = [
   { v: 1, label: '1 min' },
@@ -108,16 +110,21 @@ export const DELAY_OPTS: Opt<number>[] = [
   { v: 10, label: '10 min' },
 ];
 export const JOURNAL_OPTS: Opt<string>[] = [
-  { v: 'alert', label: 'Alertes électriques et usine' },
-  { v: 'player', label: 'Joueurs' },
-  { v: 'progress', label: 'Progression' },
-  { v: 'server', label: 'Serveur et session' },
+  { v: 'alert', label: tx('Power and factory alerts') },
+  { v: 'player', label: tx('Players') },
+  { v: 'progress', label: tx('Progress') },
+  { v: 'server', label: tx('Server and session') },
 ];
 export const HOME_OPTS: Opt<string>[] = [
-  { v: '/', label: 'Tableau de bord' },
-  { v: '/factory', label: 'Compagnon' },
-  { v: '/factory/carte', label: 'Carte' },
-  { v: '/factory/carte?plein=1', label: 'Carte en plein écran' },
+  { v: '/', label: tx('Dashboard') },
+  { v: '/factory', label: tx('Companion') },
+  { v: '/factory/map', label: tx('Map') },
+  { v: '/factory/map?plein=1', label: tx('Full-screen map') },
+];
+export const LANG_OPTS: Opt<string>[] = [
+  { v: 'auto', label: tx('Automatic') },
+  { v: 'en', label: 'English' },
+  { v: 'fr', label: 'Français' },
 ];
 export const TEXT_OPTS: Opt<string>[] = TEXT_SIZES.map((s) => ({ v: s.key, label: s.label }));
 
@@ -135,6 +142,7 @@ const ALLOWED: Partial<Record<PrefKey, (string | number)[]>> = {
   bellDelay: vals(DELAY_OPTS),
   hideJournal: vals(JOURNAL_OPTS),
   home: vals(HOME_OPTS),
+  lang: vals(LANG_OPTS),
   textSize: vals(TEXT_OPTS),
 };
 
@@ -149,7 +157,12 @@ function valid(k: PrefKey, v: unknown): boolean {
 export function resolvePrefs(...layers: (Record<string, unknown> | null | undefined)[]): Prefs {
   const out: Record<string, unknown> = { ...DEFAULTS };
   for (const l of layers)
-    for (const k of Object.keys(DEFAULTS) as PrefKey[]) if (l && Object.hasOwn(l, k) && valid(k, l[k])) out[k] = l[k];
+    for (const k of Object.keys(DEFAULTS) as PrefKey[]) {
+      if (!l || !Object.hasOwn(l, k)) continue;
+      // L'adresse de la carte a changé depuis les premières versions.
+      const v = k === 'home' && typeof l[k] === 'string' ? l[k].replace('/factory/carte', '/factory/map') : l[k];
+      if (valid(k, v)) out[k] = v;
+    }
   return out as Prefs;
 }
 

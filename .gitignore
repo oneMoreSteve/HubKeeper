@@ -7,3 +7,4 @@ coverage/
 docs/DedicatedServerAPIDocs.md
 .claude/launch.json
 data/
+.state/

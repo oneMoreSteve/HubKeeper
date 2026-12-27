@@ -9,6 +9,7 @@ import { IdlePauseCard, InactivityPauseCard } from '../components/IdlePauseCard'
 import { useToast } from '../components/Toasts';
 import { Button, Card, Field, Spinner, inputClass } from '../components/ui';
 import { useConfirm } from '../hooks/useConfirm';
+import { tx } from '../i18n';
 
 type Draft = Record<string, string | boolean | number>;
 
@@ -34,13 +35,13 @@ export function SettingsPage() {
   const toast = useToast();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Réglages</h1>
+      <h1 className="text-2xl font-bold">{tx('Settings')}</h1>
       <SessionPolicyCard />
       <OptionsCard />
       <InactivityPauseCard />
       <IdlePauseCard />
       <div className="grid gap-4 lg:grid-cols-2">
-        <RenameCard onDone={(n) => toast.success(`Serveur renommé « ${n} »`)} />
+        <RenameCard onDone={(n) => toast.success(tx('Server renamed “{0}”', n))} />
         <ClientPasswordCard />
       </div>
     </div>
@@ -72,8 +73,8 @@ function OptionsCard() {
       const pending = res.options.filter((o) => o.pendingValue !== null && payload[o.key] !== undefined);
       toast.success(
         pending.length > 0
-          ? `Options appliquées. ${pending.map((p) => p.label).join(', ')} : en attente d’un redémarrage.`
-          : 'Options appliquées',
+          ? tx('Options applied. {0}: waiting for a restart.', pending.map((p) => p.label).join(', '))
+          : tx('Options applied'),
       );
     } catch (err) {
       toast.error(describeError(err));
@@ -127,11 +128,9 @@ function OptionsCard() {
         <div className="flex flex-wrap items-center gap-2 font-medium">
           {o.label}
           {o.pendingValue !== null && (
-            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-normal text-amber-300" title={`Valeur courante : ${o.value}`}>
-              en attente de redémarrage
-            </span>
+            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-normal text-amber-300" title={tx('Current value: {0}', o.value)}>{tx('waiting for restart')}</span>
           )}
-          {o.needsRestart && o.pendingValue === null && <span className="text-xs font-normal text-zinc-500">(appliqué au redémarrage)</span>}
+          {o.needsRestart && o.pendingValue === null && <span className="text-xs font-normal text-zinc-500">{tx('(applied on restart)')}</span>}
         </div>
         {o.description && <p className="text-sm text-zinc-500">{o.description}</p>}
         {!o.known && <p className="font-mono text-xs text-zinc-600">{o.key}</p>}
@@ -142,11 +141,10 @@ function OptionsCard() {
 
   return (
     <Card
-      title="Options du serveur"
+      title={tx('Server options')}
       actions={
         <Button variant="primary" onClick={(e) => void submit(e)} disabled={changed.length === 0} loading={apply.isPending} className="min-h-9">
-          <Save className="size-4" /> Appliquer{changed.length > 0 ? ` (${changed.length})` : ''}
-        </Button>
+          <Save className="size-4" />{' '}{tx('Apply{0}', changed.length > 0 ? ` (${changed.length})` : '')}</Button>
       }
     >
       {query.isLoading && <Spinner />}
@@ -156,7 +154,7 @@ function OptionsCard() {
           {known.map(row)}
           {unknown.length > 0 && (
             <details className="pt-3">
-              <summary className="cursor-pointer text-sm text-zinc-400">Autres options ({unknown.length})</summary>
+              <summary className="cursor-pointer text-sm text-zinc-400">{tx('Other options ({0})', unknown.length)}</summary>
               <div className="divide-y divide-zinc-800">{unknown.map(row)}</div>
             </details>
           )}
@@ -182,14 +180,13 @@ function RenameCard({ onDone }: { onDone: (name: string) => void }) {
     }
   }
   return (
-    <Card title="Nom du serveur">
+    <Card title={tx('Server name')}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Nouveau nom" hint="Affiché dans le Gestionnaire de serveur du jeu. L'API ne permet pas de lire le nom actuel.">
+        <Field label={tx('New name')} hint={tx('Shown in the game’s Server Manager. The API does not allow reading the current name.')}>
           <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={64} required />
         </Field>
         <Button type="submit" variant="primary" loading={rename.isPending} disabled={!name.trim()}>
-          <Tag className="size-4" /> Renommer
-        </Button>
+          <Tag className="size-4" />{' '}{tx('Rename')}</Button>
       </form>
     </Card>
   );
@@ -205,17 +202,17 @@ function ClientPasswordCard() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const ok = await confirm({
-      title: remove ? 'Retirer le mot de passe client ?' : 'Changer le mot de passe client ?',
+      title: remove ? tx('Remove the player password?') : tx('Change the player password?'),
       message: remove
-        ? 'N’importe qui pouvant joindre le serveur pourra rejoindre la partie. Les sessions client existantes sont invalidées.'
-        : 'Les joueurs devront saisir le nouveau mot de passe pour rejoindre. Les sessions client existantes sont invalidées.',
-      confirmLabel: remove ? 'Retirer' : 'Changer',
+        ? tx('Anyone who can reach the server will be able to join the game. Existing client sessions are invalidated.')
+        : tx('Players will have to enter the new password to join. Existing client sessions are invalidated.'),
+      confirmLabel: remove ? tx('Remove') : tx('Change'),
       danger: remove,
     });
     if (!ok) return;
     try {
       await set.mutateAsync(remove ? '' : password);
-      toast.success(remove ? 'Mot de passe client retiré' : 'Mot de passe client modifié');
+      toast.success(remove ? tx('Client password removed') : tx('Client password changed'));
       setPassword('');
       setRemove(false);
     } catch (err) {
@@ -224,17 +221,16 @@ function ClientPasswordCard() {
   }
 
   return (
-    <Card title="Mot de passe des joueurs">
+    <Card title={tx('Player password')}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Nouveau mot de passe" hint="Différent du mot de passe administrateur du serveur.">
+        <Field label={tx('New password')} hint={tx('Different from the server’s administrator password.')}>
           <input type="password" autoComplete="new-password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} disabled={remove} maxLength={128} />
         </Field>
         <label className="inline-flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-accent" checked={remove} onChange={(e) => setRemove(e.target.checked)} /> Retirer le mot de passe (accès libre)
-        </label>
+          <input type="checkbox" className="size-4 accent-accent" checked={remove} onChange={(e) => setRemove(e.target.checked)} />{' '}{tx('Remove the password (open access)')}</label>
         <div>
           <Button type="submit" variant={remove ? 'danger' : 'primary'} loading={set.isPending} disabled={!remove && password.length === 0}>
-            <KeyRound className="size-4" /> {remove ? 'Retirer' : 'Changer'}
+            <KeyRound className="size-4" /> {remove ? tx('Remove') : tx('Change')}
           </Button>
         </div>
       </form>

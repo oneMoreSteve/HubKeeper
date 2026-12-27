@@ -59,7 +59,7 @@ export default fp(async function authPlugin(app: FastifyInstance, opts: { config
   app.decorate('requireAuth', async (req: FastifyRequest, reply: FastifyReply) => {
     const user = app.currentUser(req);
     if (!user) {
-      reply.code(401).send(errorBody('unauthenticated', 'Connexion requise', 401, 'backend'));
+      reply.code(401).send(errorBody('unauthenticated', 'Sign-in required', 401, 'backend'));
       return reply;
     }
     req.user = user;
@@ -68,12 +68,12 @@ export default fp(async function authPlugin(app: FastifyInstance, opts: { config
   app.decorate('requireAdmin', async (req: FastifyRequest, reply: FastifyReply) => {
     const user = req.user ?? app.currentUser(req);
     if (!user) {
-      reply.code(401).send(errorBody('unauthenticated', 'Connexion requise', 401, 'backend'));
+      reply.code(401).send(errorBody('unauthenticated', 'Sign-in required', 401, 'backend'));
       return reply;
     }
     req.user = user;
     if (user.role !== 'admin') {
-      reply.code(403).send(errorBody('forbidden_role', 'Action réservée aux administrateurs', 403, 'backend'));
+      reply.code(403).send(errorBody('forbidden_role', 'Administrators only', 403, 'backend'));
       return reply;
     }
   });

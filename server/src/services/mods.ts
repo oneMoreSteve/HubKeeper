@@ -35,7 +35,7 @@ export async function listMods(dir: string): Promise<ModsListing> {
   let entries: string[];
   try {
     const s = await stat(dir);
-    if (!s.isDirectory()) return { available: false, dir, reason: 'Le chemin des mods n’est pas un dossier', mods: [] };
+    if (!s.isDirectory()) return { available: false, dir, reason: 'The mods path is not a folder', mods: [] };
     entries = await readdir(dir);
   } catch {
     // Le dossier Mods n'existe que si un mod a été installé : si son parent est bien monté,
@@ -45,7 +45,7 @@ export async function listMods(dir: string): Promise<ModsListing> {
     } catch {
       /* parent absent : vrai problème de montage */
     }
-    return { available: false, dir, reason: 'Dossier des mods introuvable ou non monté', mods: [] };
+    return { available: false, dir, reason: 'Mods folder not found or not mounted', mods: [] };
   }
 
   const mods: ModInfo[] = [];
@@ -66,7 +66,7 @@ export async function listMods(dir: string): Promise<ModsListing> {
       const raw = await readFile(path.join(modDir, upluginFile), 'utf8');
       meta = JSON.parse(raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw) as UPlugin;
     } catch {
-      mods.push({ id: entry, name: entry, version: '?', description: 'Fichier .uplugin illisible', author: '', requiredOnRemote: null, semVersion: null, uplugin: upluginFile });
+      mods.push({ id: entry, name: entry, version: '?', description: 'Unreadable .uplugin file', author: '', requiredOnRemote: null, semVersion: null, uplugin: upluginFile });
       continue;
     }
     mods.push({

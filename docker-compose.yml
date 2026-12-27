@@ -1,11 +1,11 @@
-# Exemple pour Unraid (Docker Compose Manager) : interface d'admin + garde Docker en liste blanche.
-# Le serveur de jeu lui-même (robtme/satisfactory-server) reste dans sa propre stack.
+# HubKeeper + Docker allow-list guard (paths for Unraid; adapt them to your server).
+# The game server itself (robtme/satisfactory-server) stays in its own stack.
 name: hubkeeper
 
 services:
   hubkeeper:
     build: .
-    # image: ghcr.io/VOTRE_COMPTE/hubkeeper:latest   # si vous publiez l'image
+    image: hubkeeper:local
     container_name: hubkeeper
     restart: unless-stopped
     env_file: .env
@@ -16,15 +16,15 @@ services:
     ports:
       - '3080:3080'
     volumes:
-      # Lecture seule : mods et backups de l'image du serveur de jeu (V2)
-      # Parent monté en lecture seule (n'invente pas de dossier Mods dans les fichiers du jeu)
+      # Read-only: mods and backups of the game server image.
+      # The parent folder is mounted, so that no Mods folder is created in the game files.
       - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame:/data/factorygame:ro
       - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
-      # État persistant du backend (pause automatique différée)
+      # HubKeeper's own data (accounts, history, notes)
       - /mnt/user/appdata/hubkeeper/data:/data/state
     networks:
-      - sfadmin
-    # Durcissement : système de fichiers en lecture seule (état dans /data/state), aucune capacité Linux.
+      - hubkeeper-internal
+    # Hardening: read-only file system (state in /data/state), no Linux capabilities.
     read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
@@ -41,9 +41,9 @@ services:
       timeout: 5s
       retries: 3
 
-  # Garde du socket Docker en LISTE BLANCHE (docker-guard/guard.mjs) : seul conteneur à voir le socket.
-  # N'autorise que GET …/{nom}/json, GET …/{nom}/logs et POST …/{nom}/restart?t≤120 pour le conteneur
-  # GUARD_CONTAINER ; tout le reste (create, exec, autres conteneurs, images, volumes…) → 403.
+  # Docker socket guard with an ALLOW LIST (docker-guard/guard.mjs): the only container that sees the socket.
+  # Allows only GET …/{name}/json, GET …/{name}/logs and POST …/{name}/restart?t≤120 for the container
+  # GUARD_CONTAINER; everything else (create, exec, other containers, images, volumes…) → 403.
   docker-proxy:
     build:
       context: ./docker-guard
@@ -53,8 +53,8 @@ services:
     environment:
       GUARD_CONTAINER: satisfactory-server
       GUARD_MAX_RESTART_T: 120
-    # Utilisateur non root ; accès au socket par le groupe docker de l'hôte (281 sur Unraid,
-    # à adapter avec DOCKER_GID : stat -c %g /var/run/docker.sock).
+    # Non-root user; access to the socket through the host's docker group (281 on Unraid,
+    # change it with DOCKER_GID: stat -c %g /var/run/docker.sock).
     user: '65534:65534'
     group_add:
       - '${DOCKER_GID:-281}'
@@ -68,9 +68,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
-      - sfadmin
-    # Aucun port publié : joignable uniquement depuis le réseau interne sfadmin.
+      - hubkeeper-internal
+    # No published port: reachable only from the internal network.
 
 networks:
-  sfadmin:
+  hubkeeper-internal:
     driver: bridge

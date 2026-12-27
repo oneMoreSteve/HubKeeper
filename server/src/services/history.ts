@@ -1,3 +1,4 @@
+import { enName } from '../i18n/translate.js';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ServerGameState } from '../sfapi/types.js';
@@ -82,6 +83,8 @@ export class HistoryService {
       this.fine = Array.isArray(d.fine) ? d.fine.slice(-FINE_MAX) : [];
       this.coarse = Array.isArray(d.coarse) ? d.coarse.slice(-COARSE_MAX) : [];
       this.pending = Array.isArray(d.pending) ? d.pending : [];
+      // Les premières versions enregistraient les noms français des objets.
+      for (const s of [...this.fine, ...this.coarse, ...this.pending]) if (s.it) s.it = Object.fromEntries(Object.entries(s.it).map(([n, v]) => [enName(n), v]));
     } catch {
       /* premier démarrage ou fichier illisible : on repart de zéro */
     }
@@ -157,7 +160,7 @@ export class HistoryService {
       this.pending = [];
     }
     this.ticks++;
-    if (this.ticks % 5 === 0) await this.save().catch((err) => this.opts.log?.warn({ err: String(err) }, 'Historique non sauvegardé'));
+    if (this.ticks % 5 === 0) await this.save().catch((err) => this.opts.log?.warn({ err: String(err) }, 'History not saved'));
     return s;
   }
 

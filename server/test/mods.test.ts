@@ -34,7 +34,7 @@ describe('listMods', () => {
     const r = await listMods('/chemin/inexistant/mods');
     expect(r.available).toBe(false);
     expect(r.mods).toEqual([]);
-    expect(r.reason).toMatch(/introuvable/);
+    expect(r.reason).toMatch(/not found/);
   });
 
   it('serveur sans mod : parent présent mais pas de dossier Mods', async () => {

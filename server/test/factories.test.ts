@@ -27,7 +27,7 @@ describe('logistique entre usines', () => {
     });
     expect(r.zones).toHaveLength(2);
     const [smelters, mine] = r.zones;
-    expect(smelters!.name).toBe('Usine lingot de fer');
+    expect(smelters!.name).toBe('Lingot de fer factory');
     expect(smelters!.imports).toEqual([expect.objectContaining({ name: 'Minerai de fer', net: -90 })]);
     expect(smelters!.exports).toEqual([expect.objectContaining({ name: 'Lingot de fer', net: 90 })]);
     expect(smelters!.starving).toEqual([{ key: 'Desc_OreIron_C', name: 'Minerai de fer', machines: 2 }]);
@@ -39,6 +39,6 @@ describe('logistique entre usines', () => {
     expect(b[0]).toMatchObject({ need: 90, sources: [{ name: 'Mine nord', surplus: 120 }] });
 
     const todo = buildTodo({ circuits: [], generators: [], machines: [], bottlenecks: b });
-    expect(todo[0]).toMatchObject({ id: expect.stringContaining('bottleneck:'), title: 'Usine lingot de fer : il manque 90 minerai de fer/min', hint: expect.stringContaining('Mine nord en a 120/min en trop') });
+    expect(todo[0]).toMatchObject({ id: expect.stringContaining('bottleneck:'), title: 'Lingot de fer factory: short of 90 minerai de fer/min', hint: expect.stringContaining('Mine nord has 120/min to spare') });
   });
 });

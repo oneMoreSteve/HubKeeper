@@ -5,6 +5,7 @@ import { useToast } from '../components/Toasts';
 import { notifs } from '../lib/notifications';
 import { usePrefs } from './usePrefs';
 import { MAP_FULL_URL, type Hello, hasDraft, noteHello } from '../lib/relaunch';
+import { localize, tx } from '../i18n';
 
 export type LiveConnection = 'connecting' | 'open' | 'closed';
 
@@ -44,12 +45,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       es.addEventListener('hello', (e) => {
         if (!noteHello(JSON.parse((e as MessageEvent<string>).data) as Hello)) return;
         if (!prefsRef.current.relaunch) return;
-        if (hasDraft()) return toast.info('Le service a redémarré. La carte n’a pas été relancée pour garder votre saisie.');
+        if (hasDraft()) return toast.info(tx('The service restarted. The map was not reopened, to keep what you were typing.'));
         // Rechargement complet : l'écran prend aussi la nouvelle version du portail.
         window.location.replace(MAP_FULL_URL);
       });
       es.addEventListener('overview', (e) => {
-        qc.setQueryData(['factory-overview'], JSON.parse((e as MessageEvent<string>).data) as FactoryOverview);
+        qc.setQueryData(['factory-overview'], localize('', JSON.parse((e as MessageEvent<string>).data) as FactoryOverview));
       });
       es.addEventListener('changed', (e) => {
         const { topics } = JSON.parse((e as MessageEvent<string>).data) as { topics: string[] };
@@ -66,7 +67,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         const ev = JSON.parse((e as MessageEvent<string>).data) as JournalEvent;
         // Tout ce qui mérite d'être su va dans la cloche de la carte (sauf le chat et les actions d'administration).
         // Fusible et carburant : la cloche les suit elle-même, regroupés par réseau avec les machines touchées.
-        const tracked = /sans carburant$|Fusible grillé/.test(ev.title);
+        const tracked = / out of fuel$|^Fuse blown/.test(ev.title);
+        localize('', ev);
         const group = ev.kind === 'session' || ev.kind === 'pause' ? 'server' : ev.kind;
         if (!tracked && !['chat', 'admin', 'save'].includes(ev.kind) && !prefsRef.current.hideJournal.includes(group)) notifs.add({ at: ev.at, level: ev.level, title: ev.title, ...(ev.detail ? { detail: ev.detail } : {}) });
         if (notifs.quiet) return; // carte affichée : rien par-dessus
@@ -95,23 +97,19 @@ export function LiveBadge({ overview }: { overview?: FactoryOverview }) {
   const active = overview?.live?.active;
   if (conn !== 'open')
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400" title="Reconnexion au flux en direct…">
-        <span className="size-2 rounded-full bg-zinc-500" /> Hors direct
-      </span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400" title={tx('Reconnecting to the live feed…')}>
+        <span className="size-2 rounded-full bg-zinc-500" />{' '}{tx('Not live')}</span>
     );
   if (active)
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300" title={`Joueur en ligne : relevés toutes les ${overview?.live.powerS} s (énergie) et ${overview?.live.factoryS} s (usine)`}>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300" title={tx('Player online: updated every {0} s (power) and {1} s (factory)', overview?.live.powerS, overview?.live.factoryS)}>
         <span className="relative flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
           <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-        </span>
-        En direct
-      </span>
+        </span>{tx('Live')}</span>
     );
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400" title={overview ? `Aucun joueur en ligne : relevés espacés (usine toutes les ${overview.live?.factoryS ?? 60} s)` : ''}>
-      <span className="size-2 rounded-full bg-sky-400" /> Connecté · relevés espacés
-    </span>
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400" title={overview ? tx('No player online: slower updates (factory every {0} s)', overview.live?.factoryS ?? 60) : ''}>
+      <span className="size-2 rounded-full bg-sky-400" />{' '}{tx('Connected · slower updates')}</span>
   );
 }

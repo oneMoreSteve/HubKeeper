@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router';
 import { FACTORY_SECTIONS, factoryPath, sectionViews, viewBySlug, type FactoryViewDef } from './registry';
+import { tx } from '../../i18n';
 
 /**
  * Navigation de l'onglet Compagnon : quatre grandes sections (Maintenant, Carte, Machines, Progrès),
@@ -35,7 +36,7 @@ export function ViewNav({ current, below = false }: { current: FactoryViewDef; b
       ...sections.map((sec) => ({ key: sec.key, to: factoryPath(sectionViews(sec.key)[0]!), label: sec.label, icon: sec.icon })),
     ];
     return (
-      <nav aria-label="Autres vues du compagnon" className="grid gap-1 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <nav aria-label={tx('Other companion views')} className="grid gap-1 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((it) => (
           <NavLink key={it.key} to={it.to} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.6875rem] font-semibold text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 sm:flex-row sm:gap-2 sm:text-sm">
             <it.icon className="size-5 shrink-0" aria-hidden /> <span className="max-w-full truncate">{it.label}</span>
@@ -45,7 +46,7 @@ export function ViewNav({ current, below = false }: { current: FactoryViewDef; b
     );
   }
   return (
-    <nav aria-label="Sections de l’usine" className="space-y-2">
+    <nav aria-label={tx('Factory sections')} className="space-y-2">
       {below && subsRow}
       <div className={`grid ${below ? 'grid-cols-3' : 'grid-cols-4'} gap-1 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-1`}>
         {sections.map((s) => {

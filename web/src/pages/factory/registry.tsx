@@ -17,6 +17,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
+import { tx } from '../../i18n';
 
 export type FactoryViewKey =
   | 'overview'
@@ -45,10 +46,10 @@ export interface FactorySectionDef {
 
 /** Quatre sections, chacune répond à une question qu'on se pose en jeu. */
 export const FACTORY_SECTIONS: FactorySectionDef[] = [
-  { key: 'map', label: 'Carte', icon: MapIcon },
-  { key: 'now', label: 'Maintenant', icon: Gauge },
+  { key: 'map', label: tx('Map'), icon: MapIcon },
+  { key: 'now', label: tx('Now'), icon: Gauge },
   { key: 'machines', label: 'Machines', icon: FactoryIcon },
-  { key: 'progress', label: 'Progrès', icon: Target },
+  { key: 'progress', label: tx('Progress#2'), icon: Target },
 ];
 
 export interface FactoryViewDef {
@@ -64,26 +65,28 @@ export interface FactoryViewDef {
 
 /** Les adresses restent celles d'avant : seuls les regroupements changent. La première vue d'une section est sa vue par défaut. */
 export const FACTORY_VIEWS: FactoryViewDef[] = [
-  { key: 'map', slug: 'carte', label: 'Carte', icon: MapIcon, section: 'map', needsFrm: true },
-  { key: 'factories', slug: 'usines', label: 'Usines', icon: Warehouse, section: 'map', needsFrm: true },
-  { key: 'logistics', slug: 'logistique', label: 'Logistique', icon: Route, section: 'map', needsFrm: true },
-  { key: 'resources', slug: 'ressources', label: 'Ressources', icon: Pickaxe, section: 'map', needsFrm: true },
-  { key: 'overview', slug: 'maintenant', label: 'Résumé', icon: Activity, section: 'now', needsFrm: true },
-  { key: 'todo', slug: 'a-faire', label: 'À faire', icon: ListChecks, section: 'now', needsFrm: true },
-  { key: 'players', slug: 'joueurs', label: 'Joueurs', icon: Users, section: 'now', needsFrm: true },
-  { key: 'wall', slug: 'mur', label: 'Mur', icon: LayoutGrid, section: 'machines', needsFrm: true },
+  { key: 'map', slug: 'map', label: tx('Map'), icon: MapIcon, section: 'map', needsFrm: true },
+  { key: 'factories', slug: 'factories', label: tx('Factories'), icon: Warehouse, section: 'map', needsFrm: true },
+  { key: 'logistics', slug: 'logistics', label: tx('Logistics'), icon: Route, section: 'map', needsFrm: true },
+  { key: 'resources', slug: 'resources', label: tx('Resources'), icon: Pickaxe, section: 'map', needsFrm: true },
+  { key: 'overview', slug: 'now', label: tx('Summary'), icon: Activity, section: 'now', needsFrm: true },
+  { key: 'todo', slug: 'todo', label: tx('To do'), icon: ListChecks, section: 'now', needsFrm: true },
+  { key: 'players', slug: 'players', label: tx('Players'), icon: Users, section: 'now', needsFrm: true },
+  { key: 'wall', slug: 'wall', label: tx('Wall'), icon: LayoutGrid, section: 'machines', needsFrm: true },
   { key: 'production', slug: 'production', label: 'Production', icon: FactoryIcon, section: 'machines', needsFrm: true },
-  { key: 'chains', slug: 'chaines', label: 'Chaînes', icon: GitMerge, section: 'machines', needsFrm: true },
-  { key: 'power', slug: 'energie', label: 'Énergie', icon: Zap, section: 'machines', needsFrm: true },
-  { key: 'stocks', slug: 'stocks', label: 'Stocks', icon: Boxes, section: 'machines', needsFrm: true },
-  { key: 'objectives', slug: 'objectifs', label: 'Objectifs', icon: Target, section: 'progress', needsFrm: true },
-  { key: 'history', slug: 'historique', label: 'Historique', icon: ChartLine, section: 'progress', needsFrm: false },
-  { key: 'journal', slug: 'journal', label: 'Journal', icon: CalendarClock, section: 'progress', needsFrm: false },
+  { key: 'chains', slug: 'chains', label: tx('Chains'), icon: GitMerge, section: 'machines', needsFrm: true },
+  { key: 'power', slug: 'power', label: tx('Power'), icon: Zap, section: 'machines', needsFrm: true },
+  { key: 'stocks', slug: 'stocks', label: tx('Stocks'), icon: Boxes, section: 'machines', needsFrm: true },
+  { key: 'objectives', slug: 'goals', label: tx('Goals'), icon: Target, section: 'progress', needsFrm: true },
+  { key: 'history', slug: 'history', label: tx('History'), icon: ChartLine, section: 'progress', needsFrm: false },
+  { key: 'journal', slug: 'log', label: tx('Log'), icon: CalendarClock, section: 'progress', needsFrm: false },
 ];
 
 /** La page Compagnon s'ouvre sur la carte (/factory) ; chaque vue garde son adresse. */
+/** Adresses des premières versions, encore dans des favoris. */
+const OLD_SLUGS: Record<string, string> = { carte: 'map', usines: 'factories', logistique: 'logistics', ressources: 'resources', maintenant: 'now', 'a-faire': 'todo', joueurs: 'players', mur: 'wall', chaines: 'chains', energie: 'power', objectifs: 'goals', historique: 'history', journal: 'log' };
 export function viewBySlug(slug: string | undefined): FactoryViewDef {
-  return FACTORY_VIEWS.find((v) => v.slug === slug) ?? FACTORY_VIEWS[0]!;
+  return FACTORY_VIEWS.find((v) => v.slug === (OLD_SLUGS[slug ?? ''] ?? slug)) ?? FACTORY_VIEWS[0]!;
 }
 
 export const factoryPath = (v: FactoryViewDef) => (v.slug ? `/factory/${v.slug}` : '/factory');

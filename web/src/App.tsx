@@ -20,6 +20,7 @@ import { ModsPage } from './pages/Mods';
 import { PreferencesPage } from './pages/Preferences';
 import { SavesPage } from './pages/Saves';
 import { SettingsPage } from './pages/Settings';
+import { tx } from './i18n';
 
 export default function App() {
   const auth = useAuthStatus();
@@ -36,7 +37,7 @@ export default function App() {
   }, [qc]);
 
   useEffect(() => {
-    document.title = role ? `Satisfactory ${portalName(role)}` : 'Satisfactory — Connexion';
+    document.title = role ? `HubKeeper ${portalName(role)}` : tx('HubKeeper — Sign in');
   }, [role]);
 
   if (auth.isLoading) {

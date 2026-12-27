@@ -50,7 +50,7 @@ const boundsBody = z
     minY: z.number().finite(),
     maxY: z.number().finite(),
   })
-  .refine((b) => b.maxX - b.minX >= 1_000 && b.maxY - b.minY >= 1_000, 'Bornes incohérentes')
+  .refine((b) => b.maxX - b.minX >= 1_000 && b.maxY - b.minY >= 1_000, 'Inconsistent bounds')
   .or(z.object({ reset: z.literal(true) }));
 
 export default async function mapBackgroundRoutes(app: FastifyInstance, opts: { config: Config }) {
@@ -112,7 +112,7 @@ export default async function mapBackgroundRoutes(app: FastifyInstance, opts: { 
 
   app.get('/', async (_req, reply) => {
     const r = await resolve();
-    if (!r.path) return reply.code(404).send(errorBody('no_map_background', 'Aucun fond de carte', 404, 'backend'));
+    if (!r.path) return reply.code(404).send(errorBody('no_map_background', 'No map background', 404, 'backend'));
     reply.header('Content-Type', r.mime);
     reply.header('Cache-Control', 'private, max-age=604800, immutable');
     reply.header('X-Content-Type-Options', 'nosniff');
@@ -121,11 +121,11 @@ export default async function mapBackgroundRoutes(app: FastifyInstance, opts: { 
 
   app.post('/', { preHandler: app.requireAdmin }, async (req, reply) => {
     const file = await req.file();
-    if (!file) return reply.code(400).send(errorBody('bad_request', 'Aucun fichier reçu', 400, 'backend'));
+    if (!file) return reply.code(400).send(errorBody('bad_request', 'No file received', 400, 'backend'));
     const buf = await file.toBuffer().catch(() => null);
-    if (!buf || file.file.truncated) return reply.code(413).send(errorBody('too_large', 'Image trop lourde (30 Mo au plus)', 413, 'backend'));
+    if (!buf || file.file.truncated) return reply.code(413).send(errorBody('too_large', 'Image too large (30 MB at most)', 413, 'backend'));
     const kind = sniffImage(buf);
-    if (!kind) return reply.code(415).send(errorBody('unsupported_image', 'Format non reconnu : PNG, JPEG, WebP ou AVIF', 415, 'backend'));
+    if (!kind) return reply.code(415).send(errorBody('unsupported_image', 'Unrecognized format: PNG, JPEG, WebP or AVIF', 415, 'backend'));
     await mkdir(dir, { recursive: true });
     const old = await readMeta();
     const name = `background.${kind.ext}`;
@@ -133,13 +133,13 @@ export default async function mapBackgroundRoutes(app: FastifyInstance, opts: { 
     await rename(path.join(dir, `${name}.tmp`), path.join(dir, name));
     if (old?.file && old.file !== name) await rm(path.join(dir, old.file), { force: true });
     await writeMeta({ file: name, mime: kind.mime, bounds: old?.bounds ?? null, updatedAt: new Date().toISOString() });
-    app.journal.add({ kind: 'admin', level: 'info', title: 'Fond de carte importé', detail: `${kind.mime}, ${Math.round(buf.length / 1024)} Ko`, actor: req.user?.displayName });
+    app.journal.add({ kind: 'admin', level: 'info', title: 'Map background imported', detail: `${kind.mime}, ${Math.round(buf.length / 1024)} KB`, actor: req.user?.displayName });
     return { ok: true };
   });
 
   app.put('/bounds', { preHandler: app.requireAdmin }, async (req, reply) => {
     const parsed = boundsBody.safeParse(req.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('bad_request', 'Bornes invalides', 400, 'backend'));
+    if (!parsed.success) return reply.code(400).send(errorBody('bad_request', 'Invalid bounds', 400, 'backend'));
     const old = await readMeta();
     const bounds = 'reset' in parsed.data ? null : parsed.data;
     await writeMeta({ file: old?.file ?? '', mime: old?.mime ?? '', bounds, updatedAt: new Date().toISOString() });
@@ -150,7 +150,7 @@ export default async function mapBackgroundRoutes(app: FastifyInstance, opts: { 
     const old = await readMeta();
     if (old?.file) await rm(path.join(dir, old.file), { force: true });
     await writeMeta({ file: '', mime: '', bounds: old?.bounds ?? null, updatedAt: new Date().toISOString() });
-    app.journal.add({ kind: 'admin', level: 'info', title: 'Fond de carte importé supprimé', actor: req.user?.displayName });
+    app.journal.add({ kind: 'admin', level: 'info', title: 'Imported map background deleted', actor: req.user?.displayName });
     return { ok: true };
   });
 }
@@ -176,7 +176,7 @@ export async function gameIconsRoutes(app: FastifyInstance, opts: { config: Conf
 
   app.get<{ Params: { name: string } }>('/:name', async (req, reply) => {
     const name = req.params.name.replace(/\.avif$/, '');
-    if (!NAME.test(name)) return reply.code(400).send(errorBody('bad_request', 'Nom d’icône invalide', 400, 'backend'));
+    if (!NAME.test(name)) return reply.code(400).send(errorBody('bad_request', 'Invalid icon name', 400, 'backend'));
     // Icônes des ressources (classnamed), sinon pictogrammes de la carte FRM (markers : drop_pod…).
     let file = '';
     for (const d of [dir, markers]) {
@@ -186,7 +186,7 @@ export async function gameIconsRoutes(app: FastifyInstance, opts: { config: Conf
         break;
       }
     }
-    if (!file) return reply.code(404).send(errorBody('icon_not_found', 'Icône introuvable', 404, 'backend'));
+    if (!file) return reply.code(404).send(errorBody('icon_not_found', 'Icon not found', 404, 'backend'));
     reply.header('Content-Type', 'image/avif');
     reply.header('Cache-Control', 'private, max-age=604800');
     reply.header('X-Content-Type-Options', 'nosniff');

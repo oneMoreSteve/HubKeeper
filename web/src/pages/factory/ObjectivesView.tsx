@@ -4,11 +4,12 @@ import type { CostLine, ObjectivesResponse } from '../../api/types';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { Card, EmptyState, Spinner, Stat } from '../../components/ui';
 import { formatTime } from '../../lib/format';
+import { LOCALE, tx } from '../../i18n';
 
-const n = (v: number) => Math.round(v).toLocaleString('fr-FR');
+const n = (v: number) => Math.round(v).toLocaleString(LOCALE);
 
 function CostLines({ lines }: { lines: CostLine[] }) {
-  if (lines.length === 0) return <p className="text-sm text-zinc-500">Aucun coût renseigné.</p>;
+  if (lines.length === 0) return <p className="text-sm text-zinc-500">{tx('No cost listed.')}</p>;
   return (
     <ul className="space-y-3">
       {lines.map((l) => {
@@ -18,21 +19,15 @@ function CostLines({ lines }: { lines: CostLine[] }) {
           <li key={l.className || l.name}>
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
               <span className="font-medium">{l.name}</span>
-              <span className="tabular-nums text-zinc-400">
-                {n(l.delivered)} / {n(l.total)} livrés
-              </span>
+              <span className="tabular-nums text-zinc-400">{tx('{0} / {1} delivered', n(l.delivered), n(l.total))}</span>
             </div>
             <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-800">
               <div className={`h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-accent'}`} style={{ width: `${pct}%` }} />
             </div>
             {!done && (
               <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs">
-                <span className={l.ready ? 'text-emerald-300' : 'text-amber-300'}>
-                  {l.ready ? 'En stock' : `Il manque ${n(Math.max(0, l.remaining - l.depot - l.containers))}`} · reste à livrer {n(l.remaining)}
-                </span>
-                <span className="text-zinc-500">
-                  dépôt {n(l.depot)} · conteneurs {n(l.containers)}
-                </span>
+                <span className={l.ready ? 'text-emerald-300' : 'text-amber-300'}>{tx('{0} · {1} left to deliver', l.ready ? tx('In stock') : tx('{0} missing', n(Math.max(0, l.remaining - l.depot - l.containers))), n(l.remaining))}</span>
+                <span className="text-zinc-500">{tx('depot {0} · containers {1}', n(l.depot), n(l.containers))}</span>
               </div>
             )}
           </li>
@@ -44,10 +39,10 @@ function CostLines({ lines }: { lines: CostLine[] }) {
 
 function summary(lines: CostLine[]): string {
   const left = lines.filter((l) => l.remaining > 0);
-  if (left.length === 0) return 'Tout est livré.';
+  if (left.length === 0) return tx('Everything is delivered.');
   const missing = left.filter((l) => !l.ready);
-  if (missing.length === 0) return 'Tout est en stock : il reste à le déposer.';
-  return `À produire : ${missing.map((l) => `${n(l.remaining - l.depot - l.containers)} ${l.name.toLowerCase()}`).join(', ')}.`;
+  if (missing.length === 0) return tx('Everything is in stock: just drop it off.');
+  return tx('To produce: {0}.', missing.map((l) => `${n(l.remaining - l.depot - l.containers)} ${l.name.toLowerCase()}`).join(', '));
 }
 
 export function ObjectivesView() {
@@ -59,26 +54,26 @@ export function ObjectivesView() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={<span className="inline-flex items-center gap-2"><Target className="size-4" /> Palier en cours au HUB</span>}>
-          {!d.hub && <EmptyState>Aucun palier sélectionné au terminal du HUB.</EmptyState>}
+        <Card title={<span className="inline-flex items-center gap-2"><Target className="size-4" />{' '}{tx('Current milestone at the HUB')}</span>}>
+          {!d.hub && <EmptyState>{tx('No milestone selected at the HUB terminal.')}</EmptyState>}
           {d.hub && (
             <>
               <div className="mb-1 text-lg font-semibold">{d.hub.name}</div>
               <p className="mb-3 text-sm text-zinc-400">
                 Tier {d.hub.tier} · {summary(d.hub.lines)}
-                {!d.hub.shipDocked && ` Navette de retour dans ${d.hub.shipReturn}.`}
+                {!d.hub.shipDocked && tx(' Ship returns in {0}.', d.hub.shipReturn)}
               </p>
               <CostLines lines={d.hub.lines} />
             </>
           )}
         </Card>
-        <Card title={<span className="inline-flex items-center gap-2"><Rocket className="size-4" /> Ascenseur spatial</span>}>
-          {!d.elevator && <EmptyState>Ascenseur spatial pas encore construit.</EmptyState>}
-          {d.elevator?.fullyUpgraded && <p className="text-sm text-emerald-300">Toutes les phases sont terminées.</p>}
+        <Card title={<span className="inline-flex items-center gap-2"><Rocket className="size-4" />{' '}{tx('Space Elevator')}</span>}>
+          {!d.elevator && <EmptyState>{tx('Space Elevator not built yet.')}</EmptyState>}
+          {d.elevator?.fullyUpgraded && <p className="text-sm text-emerald-300">{tx('All phases are complete.')}</p>}
           {d.elevator && !d.elevator.fullyUpgraded && (
             <>
               <p className="mb-3 text-sm text-zinc-400">
-                {d.elevator.upgradeReady ? 'Phase prête à être envoyée : lancez-la depuis l’ascenseur.' : summary(d.elevator.lines)}
+                {d.elevator.upgradeReady ? tx('Phase ready to send: launch it from the elevator.') : summary(d.elevator.lines)}
               </p>
               <CostLines lines={d.elevator.lines} />
             </>
@@ -86,11 +81,11 @@ export function ObjectivesView() {
         </Card>
       </div>
 
-      <Card title="Progression" actions={<span className="text-xs text-zinc-500">relevé {formatTime(d.at)}</span>}>
+      <Card title={tx('Progress')} actions={<span className="text-xs text-zinc-500">{tx('updated {0}', formatTime(d.at))}</span>}>
         <div className="mb-4 grid grid-cols-3 gap-3">
-          <Stat label="Paliers" value={`${mDone} / ${mTotal}`} />
-          <Stat label="Recherches M.A.M." value={`${d.counts.mam[0]} / ${d.counts.mam[1]}`} />
-          <Stat label="Recettes alternatives" value={`${d.counts.alternates[0]} / ${d.counts.alternates[1]}`} />
+          <Stat label={tx('Milestones')} value={`${mDone} / ${mTotal}`} />
+          <Stat label={tx('M.A.M. research')} value={`${d.counts.mam[0]} / ${d.counts.mam[1]}`} />
+          <Stat label={tx('Alternate recipes')} value={`${d.counts.alternates[0]} / ${d.counts.alternates[1]}`} />
         </div>
         <ul className="space-y-2">
           {d.tiers.map((t) => (
@@ -102,14 +97,14 @@ export function ObjectivesView() {
               <span className="w-12 shrink-0 text-right tabular-nums text-zinc-400">
                 {t.purchased}/{t.total}
               </span>
-              {t.purchased === t.total && <CheckCircle2 className="size-4 text-emerald-400" aria-label="terminé" />}
+              {t.purchased === t.total && <CheckCircle2 className="size-4 text-emerald-400" aria-label={tx('done')} />}
             </li>
           ))}
         </ul>
       </Card>
 
       {d.next.length > 0 && (
-        <Card title="Prochains paliers disponibles">
+        <Card title={tx('Next available milestones')}>
           <div className="grid gap-4 md:grid-cols-2">
             {d.next.map((m) => (
               <div key={m.name} className="rounded-lg border border-zinc-800 p-3">

@@ -9,6 +9,7 @@ import { useMe } from '../hooks/useMe';
 import { formatDuration, formatGamePhase, formatRelative, formatSchematic, formatTime } from '../lib/format';
 import { describeError } from '../api/client';
 import { TodoSummaryCard } from './factory/TodoView';
+import { tx } from '../i18n';
 
 export function DashboardPage() {
   const status = useServerStatus();
@@ -22,20 +23,17 @@ export function DashboardPage() {
 
   async function onShutdown() {
     const ok = await confirm({
-      title: 'Arrêter le serveur ?',
+      title: tx('Stop the server?'),
       message: (
-        <>
-          Le processus du jeu va s'arrêter. Avec <code>restart: unless-stopped</code>, Docker relance le conteneur et la session
-          configurée en chargement automatique sera rechargée. Les joueurs connectés seront déconnectés.
-        </>
+        <>{tx('The game process will stop. With')}{' '}<code>restart: unless-stopped</code>{tx(', Docker restarts the container and the session set to auto-load will be loaded again. Connected players will be disconnected.')}</>
       ),
-      confirmLabel: 'Arrêter',
+      confirmLabel: tx('Stop'),
       danger: true,
     });
     if (!ok) return;
     try {
       await shutdown.mutateAsync();
-      toast.info('Arrêt demandé. Le serveur devrait redémarrer dans quelques instants.');
+      toast.info(tx('Stop requested. The server should restart in a few moments.'));
     } catch (err) {
       toast.error(describeError(err));
     }
@@ -45,19 +43,16 @@ export function DashboardPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{me ? `Bonjour ${me.displayName}` : 'Tableau de bord'}</h1>
-          <p className="text-sm text-zinc-500">
-            Dernier contrôle : {formatTime(data?.checkedAt ?? null)} · rafraîchi toutes les 10 s
-          </p>
+          <h1 className="text-2xl font-bold">{me ? tx('Hello {0}', me.displayName) : tx('Dashboard')}</h1>
+          <p className="text-sm text-zinc-500">{tx('Last check: {0} · refreshed every 10 s', formatTime(data?.checkedAt ?? null))}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" onClick={() => void status.refetch()} loading={status.isFetching} aria-label="Rafraîchir">
-            <RefreshCw className="size-4" /> <span className="hidden sm:inline">Rafraîchir</span>
+          <Button variant="ghost" onClick={() => void status.refetch()} loading={status.isFetching} aria-label={tx('Refresh')}>
+            <RefreshCw className="size-4" /> <span className="hidden sm:inline">{tx('Refresh')}</span>
           </Button>
           {isAdmin && (
             <Button variant="danger" onClick={onShutdown} disabled={!data || data.status === 'offline'}>
-              <Power className="size-4" /> Arrêter
-            </Button>
+              <Power className="size-4" />{' '}{tx('Stop')}</Button>
           )}
         </div>
       </div>
@@ -67,22 +62,21 @@ export function DashboardPage() {
           <StatusBadge status={data?.status} size="lg" />
           {data?.status === 'loading' && (
             <span className="text-sm text-sky-300">
-              {data.loadingTarget ? `Chargement de « ${data.loadingTarget} »…` : 'Le serveur redémarre ou change de session…'}
+              {data.loadingTarget ? tx('Loading “{0}”…', data.loadingTarget) : tx('The server is restarting or switching sessions…')}
             </span>
           )}
           {state?.isGamePaused && (
             <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-1 text-xs font-medium text-amber-300">
-              <Pause className="size-3" /> Partie en pause
-            </span>
+              <Pause className="size-3" />{' '}{tx('Game paused')}</span>
           )}
           {(data?.idlePause?.enabled || data?.idlePause?.managedPause) && (
-            <span className="text-xs text-zinc-500" title="Pause automatique différée, réglable dans Réglages">
+            <span className="text-xs text-zinc-500" title={tx('Delayed auto pause, configurable in Settings')}>
               {data.idlePause.managedPause
                 ? data.idlePause.pauseReason === 'inactivity'
-                  ? `Partie mise en pause ${formatRelative(data.idlePause.managedPauseAt)} : usine à l’arrêt sans joueur`
-                  : `Pause auto activée ${formatRelative(data.idlePause.managedPauseAt)} (aucun joueur depuis ${data.idlePause.effectiveDays} j)`
+                  ? tx('Game paused {0}: factory stopped with no player', formatRelative(data.idlePause.managedPauseAt))
+                  : tx('Auto pause enabled {0} (no player for {1} d)', formatRelative(data.idlePause.managedPauseAt), data.idlePause.effectiveDays)
                 : data.idlePause.pauseAt
-                  ? `Pause auto ${formatRelative(data.idlePause.pauseAt)} sans joueur`
+                  ? tx('Auto pause {0} without players', formatRelative(data.idlePause.pauseAt))
                   : null}
             </span>
           )}
@@ -99,27 +93,27 @@ export function DashboardPage() {
         <>
           <Card title="Session">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Stat label="Session active" value={state.isGameRunning ? state.activeSessionName || '—' : 'Aucune partie chargée'} />
-              <Stat label="Joueurs" value={`${state.numConnectedPlayers} / ${state.playerLimit}`} hint="L'API ne donne pas les noms" />
-              <Stat label="Temps de jeu" value={formatDuration(state.totalGameDuration)} hint="depuis la création de la session" />
+              <Stat label={tx('Active session')} value={state.isGameRunning ? state.activeSessionName || '—' : tx('No game loaded')} />
+              <Stat label={tx('Players')} value={`${state.numConnectedPlayers} / ${state.playerLimit}`} hint={tx('The API does not provide names')} />
+              <Stat label={tx('Play time')} value={formatDuration(state.totalGameDuration)} hint={tx('since the session was created')} />
             </div>
           </Card>
-          <Card title="Progression">
+          <Card title={tx('Progress')}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Stat label="Tier technologique" value={state.techTier} />
-              <Stat label="Phase du projet" value={formatGamePhase(state.gamePhase)} />
-              <Stat label="Palier actif" value={formatSchematic(state.activeSchematic)} />
+              <Stat label={tx('Tech tier')} value={state.techTier} />
+              <Stat label={tx('Project phase')} value={formatGamePhase(state.gamePhase)} />
+              <Stat label={tx('Active milestone')} value={formatSchematic(state.activeSchematic)} />
             </div>
           </Card>
-          <Card title="Serveur">
+          <Card title={tx('Server')}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Stat
                 label="Tick rate"
                 value={`${state.averageTickRate.toFixed(1)} /s`}
-                hint={data?.health?.health === 'slow' ? 'Serveur lent (< 10 ticks/s)' : 'Nominal : 30 ticks/s'}
+                hint={data?.health?.health === 'slow' ? tx('Slow server (< 10 ticks/s)') : tx('Nominal: 30 ticks/s')}
               />
-              <Stat label="Santé" value={data?.health?.health === 'healthy' ? 'Saine' : data?.health?.health ?? '—'} />
-              <Stat label="Chargement auto" value={state.autoLoadSessionName || '—'} hint="session chargée au démarrage" />
+              <Stat label={tx('Health')} value={data?.health?.health === 'healthy' ? tx('Healthy') : data?.health?.health ?? '—'} />
+              <Stat label={tx('Auto-load')} value={state.autoLoadSessionName || '—'} hint={tx('session loaded at startup')} />
             </div>
           </Card>
         </>

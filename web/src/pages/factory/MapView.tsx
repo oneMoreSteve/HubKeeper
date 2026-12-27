@@ -25,25 +25,26 @@ import { BuildingGlyph, CollectGlyph, FaultBadge, Glyph, MapLegend, NodeGlyph, l
 import { NOTE_STYLE, NoteForm, NoteSheet, useMapNotes } from './MapNotes';
 import { ActionIcon, ActionSheet, Bearing, PRIO, mapLink } from './actions';
 import type { CollectibleItem, CollectibleKind, CollectiblesResponse, MapNote, TodoItem, TodoResponse } from '../../api/types';
+import { LOCALE, tx } from '../../i18n';
 
 const LAYERS: { key: MapKind[]; label: string; id: string }[] = [
   { id: 'machines', key: ['machine'], label: 'Machines' },
-  { id: 'power', key: ['generator'], label: 'Générateurs' },
+  { id: 'power', key: ['generator'], label: tx('Generators') },
   { id: 'extract', key: ['extractor'], label: 'Extraction' },
-  { id: 'storage', key: ['storage'], label: 'Stockage' },
-  { id: 'logistics', key: ['train', 'station', 'vehicle', 'drone'], label: 'Logistique' },
-  { id: 'players', key: ['player', 'hub'], label: 'Joueurs et HUB' },
-  { id: 'nodes', key: ['node'], label: 'Gisements libres' },
+  { id: 'storage', key: ['storage'], label: tx('Storage') },
+  { id: 'logistics', key: ['train', 'station', 'vehicle', 'drone'], label: tx('Logistics') },
+  { id: 'players', key: ['player', 'hub'], label: tx('Players and HUB') },
+  { id: 'nodes', key: ['node'], label: tx('Free resource nodes') },
 ];
 /** Groupes d'objets à collecter affichables sur la carte. */
 const COLLECT: { id: string; kinds: CollectibleKind[]; label: string; icon: string }[] = [
-  { id: 'slugs', kinds: ['slug1', 'slug2', 'slug3'], label: 'Limaces', icon: 'BP_Crystal_C' },
+  { id: 'slugs', kinds: ['slug1', 'slug2', 'slug3'], label: tx('Power slugs'), icon: 'BP_Crystal_C' },
   { id: 'somersloop', kinds: ['somersloop'], label: 'Somersloops', icon: 'BP_WAT1_C' },
-  { id: 'mercer', kinds: ['mercer'], label: 'Sphères de Mercer', icon: 'BP_WAT2_C' },
-  { id: 'pod', kinds: ['pod'], label: 'Modules de largage', icon: 'drop_pod' },
+  { id: 'mercer', kinds: ['mercer'], label: tx('Mercer Spheres'), icon: 'BP_WAT2_C' },
+  { id: 'pod', kinds: ['pod'], label: tx('Drop pods'), icon: 'drop_pod' },
 ];
 const STATE_FILL: Record<MapState, string> = { ok: '#10b981', warn: '#fbbf24', bad: '#ef4444', idle: '#71717a', info: '#38bdf8' };
-const STATE_LABEL: Record<MapState, string> = { ok: 'en marche', warn: 'à surveiller', bad: 'à l’arrêt ou en panne', idle: 'inactif', info: '' };
+const STATE_LABEL: Record<MapState, string> = { ok: tx('running'), warn: tx('needs attention'), bad: tx('stopped or faulty'), idle: tx('idle'), info: '' };
 
 type View = { x: number; y: number; w: number; h: number };
 type Focus = { x: number; y: number; label: string; spots: { x: number; y: number }[] };
@@ -57,7 +58,7 @@ function parseFocus(params: URLSearchParams): Focus | null {
     .map((s) => s.split(':').map(Number))
     .filter((p) => p.length === 2 && p.every(Number.isFinite))
     .map(([x, y]) => ({ x: x!, y: y! }));
-  return { x: f[0]!, y: f[1]!, label: params.get('label') ?? 'Repère', spots };
+  return { x: f[0]!, y: f[1]!, label: params.get('label') ?? tx('Marker'), spots };
 }
 
 function viewAround(focus: Focus, aspect: number): View {
@@ -157,7 +158,7 @@ type Fresh = MapPoint & { at: number };
 
 /** Pureté des gisements (anneau autour de l'icône), distinguée aussi par la luminosité. */
 const PURITY_COLOR: Record<'Pure' | 'Normal' | 'Impure', string> = { Pure: '#34d399', Normal: '#fbbf24', Impure: '#f87171' };
-const PURITY_LABEL: Record<'Pure' | 'Normal' | 'Impure', string> = { Pure: 'pur', Normal: 'normal', Impure: 'impur' };
+const PURITY_LABEL: Record<'Pure' | 'Normal' | 'Impure', string> = { Pure: tx('pure'), Normal: tx('normal'), Impure: tx('impure') };
 
 /** Couleurs des joueurs (le joueur lié au compte est toujours orange). */
 const PLAYER_COLORS = ['#38bdf8', '#c084fc', '#f472b6', '#facc15', '#4ade80'];
@@ -178,7 +179,7 @@ function PlayerMarker({ name, x, y, heading, unit, color, mine, onSelect }: { na
   }
   return (
     <g transform={`translate(${x} ${y})`} className="cursor-pointer" onClick={onSelect}>
-      <title>{`${name}${mine ? ' (vous)' : ''}`}</title>
+      <title>{`${name}${mine ? ` ${tx('(you)')}` : ''}`}</title>
       <circle r={u * 2.2} fill="transparent" />
       <circle r={u * 1.6} fill={color} opacity={0.22} />
       {angle.current !== null ? (
@@ -195,7 +196,7 @@ function PlayerMarker({ name, x, y, heading, unit, color, mine, onSelect }: { na
       )}
       <text x={u * 2} y={u * 0.5} fontSize={u * 1.6} fontWeight={700} fill="#fafafa" stroke="#09090b" strokeWidth={u * 0.3} paintOrder="stroke" className="pointer-events-none select-none">
         {name}
-        {mine ? ' (vous)' : ''}
+        {mine ? ` ${tx('(you)')}` : ''}
       </text>
     </g>
   );
@@ -817,26 +818,26 @@ export function MapView() {
   const toolbar = (
     <div className="flex items-center gap-0.5">
       <BellButton open={bellOpen} onClick={() => { if (!bellOpen && panel === 'prefs') setPanel(null); setBellOpen(!bellOpen); }} className={iconBtn(bellOpen)} />
-      <button type="button" className={iconBtn(panel === 'layers')} onClick={() => togglePanel('layers')} aria-pressed={panel === 'layers'} aria-label="Calques" title="Calques">
+      <button type="button" className={iconBtn(panel === 'layers')} onClick={() => togglePanel('layers')} aria-pressed={panel === 'layers'} aria-label={tx('Layers')} title={tx('Layers')}>
         <Layers className="size-5" />
       </button>
-      <button type="button" className={iconBtn(panel === 'legend')} onClick={() => togglePanel('legend')} aria-pressed={panel === 'legend'} aria-label="Affichage et légende" title="Affichage et légende">
+      <button type="button" className={iconBtn(panel === 'legend')} onClick={() => togglePanel('legend')} aria-pressed={panel === 'legend'} aria-label={tx('Display and legend')} title={tx('Display and legend')}>
         <Info className="size-5" />
       </button>
-      <button type="button" className={iconBtn(false)} onClick={() => { stopFollow(); setLock(false); lockW.current = null; if (world) setView(fit(points, world, aspect)); }} aria-label="Recentrer sur l’usine" title="Recentrer sur l’usine">
+      <button type="button" className={iconBtn(false)} onClick={() => { stopFollow(); setLock(false); lockW.current = null; if (world) setView(fit(points, world, aspect)); }} aria-label={tx('Center on the factory')} title={tx('Center on the factory')}>
         <Crosshair className="size-5" />
       </button>
-      <button type="button" className={iconBtn(false)} onClick={() => { stopFollow(); setLock(false); lockW.current = null; if (world) setView({ x: world.minX, y: world.minY, w: world.maxX - world.minX, h: (world.maxX - world.minX) / aspect }); }} aria-label="Monde entier" title="Monde entier">
+      <button type="button" className={iconBtn(false)} onClick={() => { stopFollow(); setLock(false); lockW.current = null; if (world) setView({ x: world.minX, y: world.minY, w: world.maxX - world.minX, h: (world.maxX - world.minX) / aspect }); }} aria-label={tx('Whole world')} title={tx('Whole world')}>
         <Globe className="size-5" />
       </button>
-      <button type="button" className={iconBtn(placing)} onClick={() => setPlacing(!placing)} aria-pressed={placing} aria-label="Poser un repère" title="Poser un repère">
+      <button type="button" className={iconBtn(placing)} onClick={() => setPlacing(!placing)} aria-pressed={placing} aria-label={tx('Place a marker')} title={tx('Place a marker')}>
         <StickyNote className="size-5" />
       </button>
-      <button type="button" className={iconBtn(panel === 'prefs')} onClick={() => togglePanel('prefs')} aria-expanded={panel === 'prefs'} aria-label="Préférences de la carte" title="Préférences de la carte">
+      <button type="button" className={iconBtn(panel === 'prefs')} onClick={() => togglePanel('prefs')} aria-expanded={panel === 'prefs'} aria-label={tx('Map preferences')} title={tx('Map preferences')}>
         <SlidersHorizontal className="size-5" />
       </button>
       {isAdmin && bg.data && !expanded && (
-        <button type="button" className={iconBtn(panel === 'bg')} onClick={() => togglePanel('bg')} aria-pressed={panel === 'bg'} aria-label="Fond de carte" title="Fond de carte">
+        <button type="button" className={iconBtn(panel === 'bg')} onClick={() => togglePanel('bg')} aria-pressed={panel === 'bg'} aria-label={tx('Map background')} title={tx('Map background')}>
           <ImageIcon className="size-5" />
         </button>
       )}
@@ -846,22 +847,22 @@ export function MapView() {
   const floatBtn = (on: boolean) => `inline-flex size-11 items-center justify-center rounded-xl border shadow-lg ${on ? 'border-accent bg-accent text-zinc-950' : 'border-zinc-700 bg-zinc-950/90 text-zinc-100 hover:bg-zinc-800'}`;
   const floating = (
     <div className="absolute right-2 top-2 flex flex-col gap-2">
-      <button type="button" className={floatBtn(lock)} onClick={toggleLock} aria-pressed={lock} aria-label={lock ? 'Arrêter de suivre le joueur' : 'Suivre le joueur'} title={lock ? 'Arrêter de suivre le joueur' : 'Suivre le joueur'}>
+      <button type="button" className={floatBtn(lock)} onClick={toggleLock} aria-pressed={lock} aria-label={lock ? tx('Stop following the player') : tx('Follow the player')} title={lock ? tx('Stop following the player') : tx('Follow the player')}>
         <LocateFixed className="size-5" />
       </button>
-      <button type="button" className={floatBtn(auto)} onClick={toggleAuto} aria-pressed={auto} aria-label={auto ? 'Arrêter le cadrage automatique' : 'Cadrage automatique : garder tous les joueurs à l’écran'} title={auto ? 'Arrêter le cadrage automatique' : 'Auto : garder tous les joueurs à l’écran'}>
+      <button type="button" className={floatBtn(auto)} onClick={toggleAuto} aria-pressed={auto} aria-label={auto ? tx('Stop automatic framing') : tx('Automatic framing: keep all players on screen')} title={auto ? tx('Stop automatic framing') : tx('Auto: keep all players on screen')}>
         <span className="flex flex-col items-center leading-none">
           <Users className="size-4" />
           <span className="mt-0.5 text-[10px] font-bold">Auto</span>
         </span>
       </button>
-      <button type="button" className={floatBtn(false)} onClick={() => zoom(1 / 1.5)} aria-label="Zoomer" title="Zoomer">
+      <button type="button" className={floatBtn(false)} onClick={() => zoom(1 / 1.5)} aria-label={tx('Zoom in')} title={tx('Zoom in')}>
         <Plus className="size-5" />
       </button>
-      <button type="button" className={floatBtn(false)} onClick={() => zoom(1.5)} aria-label="Dézoomer" title="Dézoomer">
+      <button type="button" className={floatBtn(false)} onClick={() => zoom(1.5)} aria-label={tx('Zoom out')} title={tx('Zoom out')}>
         <Minus className="size-5" />
       </button>
-      <button type="button" className={floatBtn(expanded)} onClick={() => setExpanded(!expanded)} aria-pressed={expanded} aria-label={expanded ? 'Réduire la carte' : 'Agrandir la carte'} title={expanded ? 'Réduire la carte' : 'Agrandir la carte'}>
+      <button type="button" className={floatBtn(expanded)} onClick={() => setExpanded(!expanded)} aria-pressed={expanded} aria-label={expanded ? tx('Shrink the map') : tx('Enlarge the map')} title={expanded ? tx('Shrink the map') : tx('Enlarge the map')}>
         {expanded ? <Minimize2 className="size-5" /> : <Maximize className="size-5" />}
       </button>
     </div>
@@ -869,9 +870,9 @@ export function MapView() {
   /** Réseaux, en bas à gauche de la carte : convoyeurs, électricité, puis un bouton par réseau électrique. */
   const networks = (
     <div className="pointer-events-none absolute bottom-2 left-2 right-16 flex flex-wrap items-end gap-2">
-      {([['belts', 'convoyeurs', Waypoints], ['cables', 'réseaux électriques', Zap]] as const).map(([id, label, Icon]) => {
+      {([['belts', tx('conveyors'), Waypoints], ['cables', tx('power grids'), Zap]] as const).map(([id, label, Icon]) => {
         const on = planOn.has(id);
-        const text = `${on ? 'Masquer' : 'Afficher'} les ${label}`;
+        const text = on ? tx('Hide the {0}', label) : tx('Show the {0}', label);
         return (
           <button key={id} type="button" className={`pointer-events-auto ${floatBtn(on)}`} onClick={() => set({ hidePlan: toggleIn(prefs.hidePlan, id) })} aria-pressed={on} aria-label={text} title={text}>
             <Icon className="size-5" />
@@ -879,11 +880,11 @@ export function MapView() {
         );
       })}
       {planOn.has('cables') && netIds.length > 1 && (
-        <div role="group" aria-label="Réseaux électriques affichés" className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-xl border border-zinc-700 bg-zinc-950/90 p-1 shadow-lg">
+        <div role="group" aria-label={tx('Power grids shown')} className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-xl border border-zinc-700 bg-zinc-950/90 p-1 shadow-lg">
           {netIds.map((g) => {
             const on = !hiddenNets.has(g);
             const off = deadNets.has(g);
-            const text = `${on ? 'Masquer' : 'Afficher'} le réseau ${g}${off ? ' (sans courant)' : ''}`;
+            const text = tx('{0} grid {1}{2}', on ? tx('Hide') : tx('Show#2'), g, off ? tx(' (no power)') : '');
             return (
               <button
                 key={g}
@@ -904,16 +905,16 @@ export function MapView() {
   );
   const sizePicker = (
     <div className="flex items-center gap-2">
-      <span className="text-zinc-300">Repères</span>
-      <div className="flex items-center gap-0.5 rounded-lg border border-zinc-800 p-0.5" role="group" aria-label="Taille des repères">
+      <span className="text-zinc-300">{tx('Icons')}</span>
+      <div className="flex items-center gap-0.5 rounded-lg border border-zinc-800 p-0.5" role="group" aria-label={tx('Icon size#2')}>
         {SCALES.map((sc, i) => (
           <button
             key={sc.v}
             type="button"
             onClick={() => set({ mapScale: sc.v })}
             aria-pressed={mapScale === sc.v}
-            aria-label={`Repères ${sc.label.toLowerCase()}`}
-            title={`Repères ${sc.label.toLowerCase()}`}
+            aria-label={tx('Icons: {0}', sc.label.toLowerCase())}
+            title={tx('Icons: {0}', sc.label.toLowerCase())}
             className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-md font-bold ${mapScale === sc.v ? 'bg-accent/15 text-accent' : 'text-zinc-400 hover:bg-zinc-800'}`}
             style={{ fontSize: `${11 + i * 3}px` }}
           >
@@ -941,7 +942,7 @@ export function MapView() {
   const counts = (s: MapState) => shown.filter((p) => p.s === s && p.k !== 'node').length;
 
   const layersPanel = panel === 'layers' && (
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Calques">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx('Layers')}>
         {LAYERS.map((l) => (
           <button
             key={l.id}
@@ -954,22 +955,22 @@ export function MapView() {
             {l.label}
           </button>
         ))}
-        {([['belts', 'Convoyeurs', true], ['pipes', 'Tuyaux et rails', Boolean(plan && plan.pipes.length + plan.rails.length)], ['cables', 'Réseaux électriques', true]] as [string, string, boolean][]).filter(([, , ok]) => ok).map(([id, label]) => (
+        {([['belts', tx('Conveyors'), true], ['pipes', tx('Pipes and rails'), Boolean(plan && plan.pipes.length + plan.rails.length)], ['cables', tx('Power grids'), true]] as [string, string, boolean][]).filter(([, , ok]) => ok).map(([id, label]) => (
           <button
             key={id}
             onClick={() => {
               set({ hidePlan: toggleIn(prefs.hidePlan, id) });
             }}
             aria-pressed={planOn.has(id)}
-            title={id === 'pipes' ? 'Visible en zoomant' : undefined}
+            title={id === 'pipes' ? tx('Visible when zoomed in') : undefined}
             className={`rounded-full border px-3 py-1 text-sm ${planOn.has(id) ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}
           >
             {label}
           </button>
         ))}
         {layers.has('nodes') && nodeTypes.length > 0 && (
-          <div className="mt-1 flex w-full flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer les gisements">
-            <span className="text-sm text-zinc-400">Gisements :</span>
+          <div className="mt-1 flex w-full flex-wrap items-center gap-1.5" role="group" aria-label={tx('Filter resource nodes')}>
+            <span className="text-sm text-zinc-400">{tx('Nodes:')}</span>
             {(['Pure', 'Normal', 'Impure'] as const).map((pu) => (
               <button
                 key={pu}
@@ -980,12 +981,10 @@ export function MapView() {
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${purities.has(pu) ? 'border-accent text-zinc-100' : 'border-zinc-700 text-zinc-500'}`}
               >
                 <span className="size-2.5 rounded-full" style={{ background: PURITY_COLOR[pu] }} aria-hidden />
-                {pu === 'Pure' ? 'Purs' : pu === 'Normal' ? 'Normaux' : 'Impurs'}
+                {pu === 'Pure' ? tx('Pure') : pu === 'Normal' ? tx('Normal#2') : tx('Impure')}
               </button>
             ))}
-            <button onClick={() => setNodeRes(null)} aria-pressed={!nodeRes} className={`rounded-full border px-3 py-1 text-sm ${!nodeRes ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}>
-              Toutes
-            </button>
+            <button onClick={() => setNodeRes(null)} aria-pressed={!nodeRes} className={`rounded-full border px-3 py-1 text-sm ${!nodeRes ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}>{tx('All#2')}</button>
             {nodeTypes.map((t) => (
               <button
                 key={t.c}
@@ -1000,11 +999,10 @@ export function MapView() {
             ))}
           </div>
         )}
-        <button onClick={() => set({ mapNotes: !showNotes })} aria-pressed={showNotes} className={`rounded-full border px-3 py-1 text-sm ${showNotes ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}>
-          Repères partagés {notesQ.data?.notes.length ? <span className="text-zinc-500">{notesQ.data.notes.length}</span> : null}
+        <button onClick={() => set({ mapNotes: !showNotes })} aria-pressed={showNotes} className={`rounded-full border px-3 py-1 text-sm ${showNotes ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}>{tx('Shared markers')}{' '}{notesQ.data?.notes.length ? <span className="text-zinc-500">{notesQ.data.notes.length}</span> : null}
         </button>
-        <div className="mt-1 flex w-full flex-wrap items-center gap-1.5" role="group" aria-label="Objets à collecter">
-          <span className="text-sm text-zinc-400">À collecter :</span>
+        <div className="mt-1 flex w-full flex-wrap items-center gap-1.5" role="group" aria-label={tx('Collectibles')}>
+          <span className="text-sm text-zinc-400">{tx('To collect:')}</span>
           {COLLECT.map((c) => {
             const n = c.kinds.reduce((a, k) => {
               const x = collectQ.data?.counts[k];
@@ -1017,7 +1015,7 @@ export function MapView() {
                   set({ hideCollect: toggleIn(prefs.hideCollect, c.id) });
                 }}
                 aria-pressed={collect.has(c.id)}
-                title={`${n.known - n.collected} restant(s) sur ${n.known} repéré(s)`}
+                title={tx('{0} left of {1} spotted', n.known - n.collected, n.known)}
                 className={`flex items-center gap-1 rounded-full border py-0.5 pl-1 pr-2.5 text-sm ${collect.has(c.id) ? 'border-accent text-zinc-100' : 'border-zinc-700 text-zinc-500'}`}
               >
                 <img src={`/api/factory/icons/${c.icon}`} alt="" className="size-6" />
@@ -1025,60 +1023,49 @@ export function MapView() {
               </button>
             );
           })}
-          <button onClick={() => set({ mapTaken: !showTaken })} aria-pressed={showTaken} className={`rounded-full border px-3 py-1 text-sm ${showTaken ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}>
-            Voir aussi les ramassés
-          </button>
+          <button onClick={() => set({ mapTaken: !showTaken })} aria-pressed={showTaken} className={`rounded-full border px-3 py-1 text-sm ${showTaken ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}>{tx('Also show collected ones')}</button>
         </div>
         {bg.data?.url && (
           <button
             onClick={() => set({ mapBg: !showBg })}
             aria-pressed={showBg}
             className={`rounded-full border px-3 py-1 text-sm ${showBg ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-500'}`}
-          >
-            Fond de carte
-          </button>
+          >{tx('Map background')}</button>
         )}
       </div>
   );
 
   const legendPanel = panel === 'legend' && (
         <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
-          <div className="flex w-full flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Titres sur la carte">
-            <span className="text-sm text-zinc-400">Titres :</span>
-            {([['off', 'Aucun'], ['type', 'Type'], ['product', 'Produit'], ['both', 'Les deux']] as [LabelMode, string][]).map(([k, l]) => (
+          <div className="flex w-full flex-wrap items-center gap-1.5" role="radiogroup" aria-label={tx('Labels on the map')}>
+            <span className="text-sm text-zinc-400">{tx('Labels:')}</span>
+            {([['off', tx('None#2')], ['type', 'Type'], ['product', tx('Product')], ['both', tx('Both')]] as [LabelMode, string][]).map(([k, l]) => (
               <button key={k} type="button" role="radio" aria-checked={labelMode === k} onClick={() => set({ mapLabels: k })} className={`rounded-full border px-3 py-1 text-sm ${labelMode === k ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-400'}`}>
                 {l}
               </button>
             ))}
           </div>
           <div className="flex w-full flex-wrap items-center gap-1.5">
-            <button type="button" onClick={() => set({ mapGroup: !groupOn })} aria-pressed={groupOn} className={`rounded-full border px-3 py-1 text-sm ${groupOn ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-400'}`}>
-              Regrouper selon le zoom
-            </button>
-            <span className="text-zinc-500">{groupOn ? (level === 'near' ? 'vue détaillée' : level === 'mid' ? 'vue par type' : 'vue par zone') : 'tout est affiché un par un'}</span>
+            <button type="button" onClick={() => set({ mapGroup: !groupOn })} aria-pressed={groupOn} className={`rounded-full border px-3 py-1 text-sm ${groupOn ? 'border-accent text-accent' : 'border-zinc-700 text-zinc-400'}`}>{tx('Group by zoom level')}</button>
+            <span className="text-zinc-500">{groupOn ? (level === 'near' ? tx('detailed view') : level === 'mid' ? tx('view by type') : tx('view by area')) : tx('everything is shown one by one')}</span>
           </div>
-          <div className="flex w-full flex-wrap items-center justify-between gap-2">{sizePicker}<span className="font-semibold text-zinc-300">{shown.filter((p) => p.k !== 'node').length} éléments</span></div>
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">{sizePicker}<span className="font-semibold text-zinc-300">{tx('{0} items', shown.filter((p) => p.k !== 'node').length)}</span></div>
           {(['ok', 'warn', 'bad', 'idle'] as MapState[]).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
               <span className="inline-block size-2.5 rounded-full" style={{ background: STATE_FILL[s] }} /> {STATE_LABEL[s]} · {counts(s)}
             </span>
           ))}
-          <span className="inline-flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full" style={{ background: STATE_FILL.info }} /> logistique et stockage</span>
-          <span className="inline-flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full bg-accent" /> joueurs</span>
+          <span className="inline-flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full" style={{ background: STATE_FILL.info }} />{' '}{tx('logistics and storage')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full bg-accent" /> {tx('players')}</span>
           {visibleKinds.has('node') && iconSet.size > 0 && (
-            <span className="inline-flex items-center gap-2">
-              gisements :
-              {(['Pure', 'Normal', 'Impure'] as const).map((k) => (
+            <span className="inline-flex items-center gap-2">{tx('nodes:')}{(['Pure', 'Normal', 'Impure'] as const).map((k) => (
                 <span key={k} className="inline-flex items-center gap-1">
                   <span className="inline-block size-2.5 rounded-full border-2" style={{ borderColor: PURITY_COLOR[k] }} /> {PURITY_LABEL[k]}
                 </span>
               ))}
             </span>
           )}
-          <span className="w-full text-zinc-500">
-            Glisser pour déplacer, pincer ou molette pour zoomer.{' '}
-            {bg.data?.source === 'frm' ? 'Fond : carte du mod FRM installé sur le serveur.' : bg.data?.source === 'upload' ? 'Fond : image importée.' : 'Pas de fond de carte.'} Relevé {formatTime(q.data?.at ?? null)}.
-          </span>
+          <span className="w-full text-zinc-500">{tx('Drag to move, pinch or scroll to zoom. {0} Updated {1}.', bg.data?.source === 'frm' ? tx('Background: map from the FRM mod installed on the server.') : bg.data?.source === 'upload' ? tx('Background: imported image.') : tx('No map background.'), formatTime(q.data?.at ?? null))}</span>
         </div>
   );
 
@@ -1090,10 +1077,10 @@ export function MapView() {
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-accent/50 bg-accent/10 p-3 text-sm">
           <LocateFixed className="size-5 shrink-0 text-accent" aria-hidden />
           {online.length === 0 ? (
-            <span className="text-zinc-300">Aucun joueur en ligne à suivre pour l’instant.</span>
+            <span className="text-zinc-300">{tx('No player online to follow right now.')}</span>
           ) : (
             <>
-              <span className="text-zinc-300">Joueur à suivre :</span>
+              <span className="text-zinc-300">{tx('Player to follow:')}</span>
               {online.map((p) => (
                 <button
                   key={p.id}
@@ -1113,7 +1100,7 @@ export function MapView() {
       {placing && (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-2xl border border-accent/60 bg-accent/10 p-3">
           <StickyNote className="size-5 shrink-0 text-accent" aria-hidden />
-          <span className="min-w-0 flex-1 font-semibold">Touchez la carte à l’endroit du repère</span>
+          <span className="min-w-0 flex-1 font-semibold">{tx('Tap the map where the marker should go')}</span>
           {(() => {
             const mine = online.find((p) => p.name === linked);
             return mine ? (
@@ -1123,14 +1110,10 @@ export function MapView() {
                   setPlacing(false);
                   setDraft({ x: mine.location.x, y: mine.location.y, z: mine.location.z ?? null });
                 }}
-              >
-                À ma position
-              </Button>
+              >{tx('At my position')}</Button>
             ) : null;
           })()}
-          <Button variant="ghost" onClick={() => setPlacing(false)}>
-            Annuler
-          </Button>
+          <Button variant="ghost" onClick={() => setPlacing(false)}>{tx('Cancel')}</Button>
         </div>
       )}
       {focus && (
@@ -1158,9 +1141,9 @@ export function MapView() {
           className={expanded ? 'fixed inset-0 z-[55] flex flex-col gap-2 bg-zinc-950 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))]' : ''}
           role={expanded ? 'dialog' : undefined}
           aria-modal={expanded || undefined}
-          aria-label={expanded ? 'Carte agrandie' : undefined}
+          aria-label={expanded ? tx('Enlarged map') : undefined}
         >
-        {expanded && <div className="flex flex-wrap items-center justify-between gap-2 px-1">{toolbar}<span className="text-sm text-zinc-400">{shown.filter((p) => p.k !== 'node').length} éléments</span></div>}
+        {expanded && <div className="flex flex-wrap items-center justify-between gap-2 px-1">{toolbar}<span className="text-sm text-zinc-400">{tx('{0} items', shown.filter((p) => p.k !== 'node').length)}</span></div>}
         {expanded && (layersPanel || legendPanel) && <div className="max-h-[33dvh] shrink-0 overflow-y-auto px-1">{layersPanel}{legendPanel}</div>}
         <div className={`map-surface relative select-none ${expanded ? 'flex min-h-0 flex-1' : ''}`} onContextMenu={(e) => e.preventDefault()}>
         <svg
@@ -1180,7 +1163,7 @@ export function MapView() {
             setDraft({ x: pt.x, y: pt.y, z: null });
           }}
           role="img"
-          aria-label="Carte de l’usine"
+          aria-label={tx('Factory map')}
         >
           {bgOn && bgBounds && (
             <image
@@ -1261,7 +1244,7 @@ export function MapView() {
                     {p.count}
                     <tspan fill="#a1a1aa" fontWeight={700}>{letters ? ` ${letters}` : ''}</tspan>
                   </text>
-                  <title>{`Zone : ${p.count} bâtiments${p.s === 'bad' ? ' — au moins un à l’arrêt' : p.s === 'warn' ? ' — au moins un à surveiller' : ''}`}</title>
+                  <title>{tx('Area: {0} buildings{1}', p.count, p.s === 'bad' ? tx(' — at least one stopped') : p.s === 'warn' ? tx(' — at least one needs attention') : '')}</title>
                 </g>
               );
             }
@@ -1318,7 +1301,7 @@ export function MapView() {
                   <text x={n.x + fr * 1.4} y={n.y - fr * 1.9} fontSize={fr * 1.15} fontWeight={700} fill="#fafafa" stroke="#09090b" strokeWidth={fr * 0.3} paintOrder="stroke" className="pointer-events-none select-none">
                     {n.text.length > 28 ? `${n.text.slice(0, 27)}…` : n.text}
                   </text>
-                  <title>{`${st.label} — ${n.text} (par ${n.authorName})`}</title>
+                  <title>{tx('{0} — {1} (by {2})', st.label, n.text, n.authorName)}</title>
                 </g>
               );
             })}
@@ -1335,7 +1318,7 @@ export function MapView() {
               >
                 <circle cx={c.x} cy={c.y} r={fr * 1.6} fill="transparent" />
                 <CollectGlyph kind={c.kind} x={c.x} y={c.y} u={fr * 1.1} ring={c.collected ? '#52525b' : c.kind === 'pod' ? (ready ? '#34d399' : '#38bdf8') : '#09090b'} />
-                <title>{`${c.label}${c.collected ? ' — ramassé' : c.pod?.item ? ` — ${c.pod.item.amount} × ${c.pod.item.name}` : c.pod?.power ? ` — ${c.pod.power} MW` : ''}`}</title>
+                <title>{`${c.label}${c.collected ? tx(' — collected') : c.pod?.item ? ` — ${c.pod.item.amount} × ${c.pod.item.name}` : c.pod?.power ? ` — ${c.pod.power} MW` : ''}`}</title>
               </g>
             );
           })}
@@ -1382,7 +1365,7 @@ export function MapView() {
                   id: p.id,
                   at: tracks.current.get(p.id)?.disp ?? p.location,
                   color: p.name === linked ? '#fa9549' : PLAYER_COLORS[i % PLAYER_COLORS.length]!,
-                  label: `${p.name}${p.name === linked ? ' (vous)' : ''}`,
+                  label: `${p.name}${p.name === linked ? ` ${tx('(you)')}` : ''}`,
                   hub: false,
                 }));
               // Le HUB aussi, pour retrouver la base d'un coup d'œil.
@@ -1403,7 +1386,7 @@ export function MapView() {
                   <g key={`edge-${p.id}`} className="pointer-events-none">
                     <path d={`M${12 * px} 0 L${-8 * px} ${-9 * px} L${-3 * px} 0 L${-8 * px} ${9 * px} Z`} transform={`translate(${e.x} ${e.y}) rotate(${e.angle})`} fill={p.color} stroke="#09090b" strokeWidth={2 * px} />
                     <text x={e.x} y={e.y + (top ? 26 : -18) * px} fontSize={13 * px} fontWeight={p.hub ? 800 : 700} fill={p.hub ? '#fa9549' : '#fafafa'} stroke="#09090b" strokeWidth={3 * px} paintOrder="stroke" textAnchor={left ? 'start' : 'end'} className="select-none">
-                      {p.label} · {m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m)} m`}
+                      {p.label} · {m >= 1000 ? `${(m / 1000).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`}
                     </text>
                   </g>
                 );
@@ -1428,9 +1411,7 @@ export function MapView() {
                 <animate attributeName="r" values={`${fr * 1.3};${fr * 2.4};${fr * 1.3}`} dur="1.6s" repeatCount="indefinite" />
                 <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite" />
               </circle>
-              <text x={focus.x + fr * 3.6} y={focus.y - fr * 0.6} fill="#fdba74" fontSize={fr * 1.7} fontWeight={600} stroke="#09090b" strokeWidth={fr / 4} paintOrder="stroke">
-                Intervenir ici
-              </text>
+              <text x={focus.x + fr * 3.6} y={focus.y - fr * 0.6} fill="#fdba74" fontSize={fr * 1.7} fontWeight={600} stroke="#09090b" strokeWidth={fr / 4} paintOrder="stroke">{tx('Act here')}</text>
             </g>
           )}
         </svg>
@@ -1495,7 +1476,7 @@ function ActionPager({ item, index, total, onGo, onOpen }: { item: TodoItem; ind
   const p = PRIO[item.priority];
   return (
     <div className={`flex items-center gap-2 rounded-2xl border p-1.5 ${p.card}`}>
-      <Button variant="ghost" className="min-h-11 min-w-11 shrink-0 px-2" onClick={() => onGo(-1)} aria-label="Action précédente">
+      <Button variant="ghost" className="min-h-11 min-w-11 shrink-0 px-2" onClick={() => onGo(-1)} aria-label={tx('Previous action')}>
         <ChevronLeft className="size-5" />
       </Button>
       <button type="button" onClick={() => onOpen(item)} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left">
@@ -1508,14 +1489,14 @@ function ActionPager({ item, index, total, onGo, onOpen }: { item: TodoItem; ind
           {index + 1}/{total}
         </span>
       </button>
-      <Button variant="primary" className="min-h-11 min-w-11 shrink-0 px-2" onClick={() => onGo(1)} aria-label="Action suivante">
+      <Button variant="primary" className="min-h-11 min-w-11 shrink-0 px-2" onClick={() => onGo(1)} aria-label={tx('Next action')}>
         <ChevronRight className="size-5" />
       </Button>
     </div>
   );
 }
 
-const DIRS = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
+const DIRS = [tx('north'), tx('northeast'), tx('east'), tx('southeast'), tx('south'), tx('southwest'), tx('west'), tx('northwest')];
 
 /** Bandeau de guidage : distance et direction du joueur vers la cible, choix du joueur suivi. */
 function GuidanceBar({
@@ -1550,7 +1531,7 @@ function GuidanceBar({
           {label && <div className="truncate font-semibold text-zinc-100">{label}</div>}
           {me ? (
             arrived ? (
-              <div className="font-semibold text-emerald-300">{me.name} : sur place</div>
+              <div className="font-semibold text-emerald-300">{tx('{0}: right here', me.name)}</div>
             ) : (
               <div className="flex flex-wrap items-center gap-x-2 text-sm text-zinc-200" aria-live="polite">
                 <span className="font-semibold">{me.name}</span>
@@ -1558,24 +1539,24 @@ function GuidanceBar({
                   <ArrowUp className="size-4" style={{ transform: `rotate(${bearing}deg)` }} aria-hidden />
                   {dist >= 1000 ? `${(dist / 1000).toFixed(1)} km` : `${dist} m`}
                 </span>
-                <span className="text-zinc-400">vers le {DIRS[Math.round(bearing / 45) % 8]}</span>
+                <span className="text-zinc-400">{tx('to the {0}', DIRS[Math.round(bearing / 45) % 8])}</span>
               </div>
             )
           ) : (
-            <div className="text-sm text-zinc-400">{players.length ? 'Choisissez le joueur à guider' : 'Aucun joueur en ligne : la carte reste centrée sur la cible'}</div>
+            <div className="text-sm text-zinc-400">{players.length ? tx('Choose the player to guide') : tx('No player online: the map stays centered on the target')}</div>
           )}
         </div>
         {!follow && (
-          <Button variant="ghost" className="min-h-10 shrink-0 gap-1.5 border border-accent/50 px-3 text-accent" onClick={onFollow} aria-label="Reprendre le guidage">
-            <Navigation className="size-4" aria-hidden /> <span className="hidden sm:inline">Guider</span>
+          <Button variant="ghost" className="min-h-10 shrink-0 gap-1.5 border border-accent/50 px-3 text-accent" onClick={onFollow} aria-label={tx('Resume guidance')}>
+            <Navigation className="size-4" aria-hidden /> <span className="hidden sm:inline">{tx('Guide')}</span>
           </Button>
         )}
-        <Button variant="ghost" className="min-h-10 shrink-0 px-2" onClick={onClear} aria-label="Effacer le repère">
+        <Button variant="ghost" className="min-h-10 shrink-0 px-2" onClick={onClear} aria-label={tx('Clear the marker')}>
           <X className="size-4" />
         </Button>
       </div>
       {players.length > 1 && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Joueur à guider">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx('Player to guide')}>
           {players.map((n) => (
             <button
               key={n}

@@ -1,12 +1,13 @@
-/**
+
+import { tx } from '../i18n';/**
  * Taille du texte de l'interface, propre à chaque appareil (localStorage).
  * Toute l'interface est en rem : changer la taille de base agrandit texte, marges et boutons ensemble.
  */
 export const TEXT_SIZES = [
   { key: 'normal', label: 'Normal', scale: 1 },
-  { key: 'confort', label: 'Confort', scale: 1.125 },
-  { key: 'grand', label: 'Grand', scale: 1.25 },
-  { key: 'tres-grand', label: 'Très grand', scale: 1.375 },
+  { key: 'confort', label: tx('Comfortable'), scale: 1.125 },
+  { key: 'grand', label: tx('Large'), scale: 1.25 },
+  { key: 'tres-grand', label: tx('Very large'), scale: 1.375 },
 ] as const;
 
 export type TextSizeKey = (typeof TEXT_SIZES)[number]['key'];

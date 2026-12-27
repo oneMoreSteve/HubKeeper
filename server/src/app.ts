@@ -68,7 +68,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
       dispatcher: createGameDispatcher({ fingerprintSha256: config.SF_CERT_FINGERPRINT_SHA256 }),
     });
   const tracker = deps.tracker ?? new StatusTracker(config.LOADING_GRACE_MS);
-  const notifier = new Notifier({ webhookUrl: config.NOTIFY_WEBHOOK_URL, format: config.NOTIFY_FORMAT, log: app.log });
+  const notifier = new Notifier({ webhookUrl: config.NOTIFY_WEBHOOK_URL, format: config.NOTIFY_FORMAT, lang: config.NOTIFY_LANG, log: app.log });
   const journal = deps.journal ?? new JournalService({ file: path.join(config.stateDir, 'journal.json') });
   await journal.load();
   app.decorate('journal', journal);
@@ -92,16 +92,16 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
       onEvent: (kind, detail, reason) => {
         const at = new Date().toISOString();
         if (kind === 'paused') {
-          const title = reason === 'inactivity' ? 'Partie mise en pause : usine à l’arrêt sans joueur' : 'Pause automatique différée activée';
+          const title = reason === 'inactivity' ? 'Game paused: factory stopped with no player' : 'Delayed auto pause triggered';
           journal.add({ kind: 'pause', level: 'warning', title, detail });
           void notifier.send({ title, message: detail, level: 'warning', at, key: `pause:${reason}` });
         } else if (kind === 'released') {
-          journal.add({ kind: 'pause', level: 'info', title: 'Pause automatique levée', detail });
+          journal.add({ kind: 'pause', level: 'info', title: 'Auto pause lifted', detail });
         } else if (kind === 'inactivity_alert') {
-          journal.add({ kind: 'alert', level: 'warning', title: 'L’usine est à l’arrêt', detail });
-          void notifier.send({ title: 'L’usine est à l’arrêt', message: detail, level: 'warning', at, key: 'inactivity' });
+          journal.add({ kind: 'alert', level: 'warning', title: 'The factory has stopped', detail });
+          void notifier.send({ title: 'The factory has stopped', message: detail, level: 'warning', at, key: 'inactivity' });
         } else {
-          journal.add({ kind: 'alert', level: 'success', title: 'Rétabli : la production est repartie', detail });
+          journal.add({ kind: 'alert', level: 'success', title: 'Resolved: production is running again', detail });
         }
       },
     });
@@ -192,8 +192,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     password: config.ADMIN_PASSWORD,
     reset: config.ADMIN_RESET,
   });
-  if (boot === 'created') app.log.info({ username: config.ADMIN_USERNAME }, 'Compte administrateur créé');
-  if (boot === 'reset') app.log.warn({ username: config.ADMIN_USERNAME }, 'Mot de passe administrateur réinitialisé (ADMIN_RESET) : remettez ADMIN_RESET=false');
+  if (boot === 'created') app.log.info({ username: config.ADMIN_USERNAME }, 'Administrator account created');
+  if (boot === 'reset') app.log.warn({ username: config.ADMIN_USERNAME }, 'Administrator password reset (ADMIN_RESET): set ADMIN_RESET=false again');
   await app.register(authPlugin, { config, users });
 
   app.get('/api/health', async () => ({ ok: true, name: 'hubkeeper', version: '0.1.0' }));
@@ -231,16 +231,16 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     });
     app.setNotFoundHandler(async (req, reply) => {
       if (req.url.startsWith('/api/')) {
-        return reply.code(404).send(errorBody('not_found', 'Route inconnue', 404, 'backend'));
+        return reply.code(404).send(errorBody('not_found', 'Unknown route', 404, 'backend'));
       }
       if (req.url.startsWith('/assets/')) {
-        return reply.code(404).type('text/plain').send('Asset introuvable (version obsolète ? rechargez la page)');
+        return reply.code(404).type('text/plain').send('Asset not found (outdated version? reload the page)');
       }
       return reply.header('Cache-Control', 'no-cache').type('text/html').sendFile('index.html');
     });
   } else {
-    app.log.warn({ webDist }, "Frontend non compilé : seules les routes /api sont servies");
-    app.setNotFoundHandler(async (_req, reply) => reply.code(404).send(errorBody('not_found', 'Route inconnue', 404, 'backend')));
+    app.log.warn({ webDist }, 'Frontend not built: only /api routes are served');
+    app.setNotFoundHandler(async (_req, reply) => reply.code(404).send(errorBody('not_found', 'Unknown route', 404, 'backend')));
   }
 
   return app;

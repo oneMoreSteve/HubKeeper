@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LogLine } from '../api/types';
+import { tx } from '../i18n';
 
 export type LogsConnection = 'connecting' | 'live' | 'ended' | 'error' | 'paused';
 
@@ -58,7 +59,7 @@ export function useDockerLogs(enabled: boolean, tail = 200) {
     es.onerror = () => {
       if (es.readyState === EventSource.CLOSED) {
         setConnection('error');
-        setError((prev) => prev ?? 'Connexion aux logs interrompue');
+        setError((prev) => prev ?? tx('Connection to the logs lost'));
       }
     };
     return () => {

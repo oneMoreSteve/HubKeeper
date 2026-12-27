@@ -1,33 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { frName, translateFrm } from '../src/i18n/fr.js';
+import { enName, frName, localizeDeep, toFrench } from '../src/i18n/translate.js';
 
-describe('noms français du jeu', () => {
-  it('traduit objets, bâtiments et recettes alternatives, avec repli sur le nom d’origine', () => {
+describe('French translation of server texts', () => {
+  it('uses the official French names of the game', () => {
     expect(frName('Iron Plate')).toBe('Plaque de fer');
     expect(frName('Iron Ore')).toBe('Minerai de fer');
     expect(frName('Smelter')).toBe('Fonderie');
-    expect(frName('Constructor')).toBe('Constructeur');
-    expect(frName('Reinforced Iron Plate')).toBe('Plaque de fer renforcée');
-    expect(frName('Alternate: Iron Wire')).toBe('Alternative : Iron Wire');
     expect(frName('Alternate: Wire')).toBe('Alternative : Fil électrique');
     expect(frName('Biomass (Leaves)')).toBe('Biomasse (Feuilles)');
-    expect(frName('Ma station perso')).toBe('Ma station perso');
+    expect(frName('My own station')).toBe('My own station');
+    expect(enName('Plaque de fer')).toBe('Iron Plate');
+    expect(enName('Iron Plate')).toBe('Iron Plate');
   });
 
-  it('traduit en profondeur les champs de nom, jamais ClassName', () => {
-    const raw = [{ Name: 'Smelter', ClassName: 'Build_SmelterMk1_C', Recipe: 'Iron Ingot', production: [{ Name: 'Iron Ingot', ClassName: 'Desc_IronIngot_C' }], ingredients: [{ Name: 'Iron Ore' }] }];
-    translateFrm(raw);
-    expect(raw[0]).toMatchObject({ Name: 'Fonderie', ClassName: 'Build_SmelterMk1_C', Recipe: 'Lingot de fer', production: [{ Name: 'Lingot de fer', ClassName: 'Desc_IronIngot_C' }], ingredients: [{ Name: 'Minerai de fer' }] });
+  it('recognises sentences with variable parts, and combinations of them', () => {
+    expect(toFrench('Fuse blown — grid 2')).toBe('Fusible grillé — réseau 2');
+    expect(toFrench('Resolved: Fuse blown — grid 2')).toBe('Rétabli : Fusible grillé — réseau 2');
+    expect(toFrench('3 generators without fuel')).toBe('3 générateurs sans carburant');
+    expect(toFrench('1 generator without fuel')).toBe('1 générateur sans carburant');
+    expect(toFrench('Iron Ingot factory: short of 12 iron ore/min')).toBe('Usine Lingot de fer : il manque 12 minerai de fer/min');
+    expect(toFrench('Alternate: Wire · 80 %')).toBe('Alternative : Fil électrique · 80 %');
+    expect(toFrench('118 km/h · to Main factory')).toBe('118 km/h · vers Main factory');
+    expect(toFrench('Vehicle: out of fuel')).toBe('Véhicule : plus de carburant');
+    expect(toFrench('Drone port: not enough fuel')).toBe('Port de drones : carburant insuffisant');
+    expect(toFrench('20 × Iron Plate')).toBe('20 × Plaque de fer');
+    expect(toFrench('Something nobody translated')).toBe('Something nobody translated');
   });
-});
 
-describe('carburant des générateurs (FRM 1.5)', () => {
-  it('lit le stock réel et le nom du carburant, pas la forme « Solid »', async () => {
-    const { toGeneratorView } = await import('../src/frm/normalize.js');
-    const { frmGeneratorSchema } = await import('../src/frm/types.js');
-    const g = frmGeneratorSchema.parse({ ID: 'g1', Name: 'Biomass Burner', ClassName: 'Build_GeneratorBiomass_Automated_C', FuelAmount: 0.21, FuelResource: 'Solid', FuelInventory: [{ Name: 'Biomasse', ClassName: 'Desc_GenericBiomass_C', Amount: 197, MaxAmount: 200 }] });
-    expect(toGeneratorView(g)).toMatchObject({ fuelAmount: 197, fuelName: 'Biomasse' });
-    const empty = frmGeneratorSchema.parse({ ID: 'g2', ClassName: 'Build_GeneratorBiomass_Automated_C', FuelAmount: 0, FuelResource: 'Solid', FuelInventory: [] });
-    expect(toGeneratorView(empty)).toMatchObject({ fuelAmount: 0, fuelName: '' });
+  it('leaves identifiers and what people wrote alone', () => {
+    const data = localizeDeep(
+      { id: 'Iron Plate', name: 'Iron Plate', kind: 'x', sessionName: 'Coal', list: ['Wire'], chat: { kind: 'chat', title: 'Coal' } },
+      toFrench,
+    );
+    expect(data).toEqual({ id: 'Iron Plate', name: 'Plaque de fer', kind: 'x', sessionName: 'Coal', list: ['Fil électrique'], chat: { kind: 'chat', title: 'Coal' } });
   });
 });

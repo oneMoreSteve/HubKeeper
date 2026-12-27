@@ -2,6 +2,7 @@ import { FAULT_COLOR, FAULT_LABEL, type Fault } from '../../lib/faults';
 import { BELT_COLOR, netColor } from './PlanLayer';
 import type { ReactNode } from 'react';
 import type { CollectibleKind, MapKind } from '../../api/types';
+import { LANG, tx } from '../../i18n';
 
 /**
  * Repères de la carte, famille « formes + lettre » : la forme dit la catégorie, la couleur l'état,
@@ -35,18 +36,19 @@ export function shapeOf(k: MapKind): Shape {
 }
 
 /** Abréviation d'une ressource, d'après sa classe (gisements et foreuses). */
+const code = (en: string, fr: string) => (LANG === 'fr' ? fr : en);
 const RESOURCE: [RegExp, string][] = [
   [/OreIron/i, 'Fe'],
   [/OreCopper/i, 'Cu'],
-  [/Stone/i, 'Ca'],
-  [/Coal/i, 'Ch'],
+  [/Stone/i, code('Li', 'Ca')],
+  [/Coal/i, code('Co', 'Ch')],
   [/OreGold/i, 'Ct'],
   [/RawQuartz/i, 'Q'],
   [/Sulfur/i, 'S'],
   [/OreBauxite/i, 'Bx'],
   [/OreUranium/i, 'U'],
-  [/LiquidOil|Oil/i, 'Pé'],
-  [/Water/i, 'Ea'],
+  [/LiquidOil|Oil/i, code('Oi', 'Pé')],
+  [/Water/i, code('Wa', 'Ea')],
   [/NitrogenGas/i, 'N'],
   [/SAM/i, 'Sm'],
   [/Geyser/i, 'Gy'],
@@ -61,29 +63,29 @@ const BUILDING: [RegExp, string][] = [
   [/Constructor/i, 'C'],
   [/Assembler/i, 'A'],
   [/Manufacturer/i, 'M'],
-  [/Foundry/i, 'FA'],
-  [/Smelter/i, 'F'],
+  [/Foundry/i, code('Fo', 'FA')],
+  [/Smelter/i, code('Sm', 'F')],
   [/OilRefinery|Refinery/i, 'R'],
-  [/Packager/i, 'Cd'],
-  [/Blender/i, 'Mé'],
-  [/HadronCollider/i, 'Ac'],
+  [/Packager/i, code('Pk', 'Cd')],
+  [/Blender/i, code('Bl', 'Mé')],
+  [/HadronCollider/i, code('PA', 'Ac')],
   [/QuantumEncoder/i, 'Q'],
   [/Converter/i, 'Cv'],
   [/Biomass/i, 'B'],
-  [/GeneratorCoal/i, 'Ch'],
-  [/GeneratorFuel/i, 'Ca'],
+  [/GeneratorCoal/i, code('Co', 'Ch')],
+  [/GeneratorFuel/i, code('Fu', 'Ca')],
   [/Nuclear/i, 'N'],
-  [/GeoThermal/i, 'Gé'],
+  [/GeoThermal/i, code('Ge', 'Gé')],
   [/AlienPower/i, 'Al'],
   [/PipeStorage|IndustrialTank/i, 'Fl'],
   [/Storage|Container/i, 'S'],
-  [/TrainStation|TrainDocking/i, 'Ga'],
+  [/TrainStation|TrainDocking/i, code('Tr', 'Ga')],
   [/DroneStation/i, 'D'],
-  [/TruckStation/i, 'V'],
+  [/TruckStation/i, code('Tk', 'V')],
 ];
 export function letterOf(k: MapKind, b: string | undefined, c: string | undefined, name: string): string {
   if (k === 'extractor') return resourceCode(c) || 'X';
-  if (k === 'hub') return /ascenseur|elevator/i.test(name) || /SpaceElevator/i.test(b ?? '') ? 'AS' : 'HUB';
+  if (k === 'hub') return /ascenseur|elevator/i.test(name) || /SpaceElevator/i.test(b ?? '') ? code('SE', 'AS') : 'HUB';
   if (k === 'train' || k === 'vehicle' || k === 'drone') return '';
   const hit = b ? BUILDING.find(([re]) => re.test(b))?.[1] : undefined;
   return hit ?? name.slice(0, 1).toUpperCase();
@@ -245,20 +247,20 @@ export function CollectGlyph({ kind, x, y, u, ring }: { kind: CollectibleKind; x
 }
 
 const LEGEND: { shape: Shape; letter: string; label: string }[] = [
-  { shape: 'square', letter: 'C', label: 'Production (C constructeur, A assembleuse, F fonderie, M manufacturier, R raffinerie…)' },
-  { shape: 'triangle', letter: 'Fe', label: 'Foreuse (ressource extraite)' },
-  { shape: 'diamond', letter: 'B', label: 'Générateur (B biomasse, Ch charbon, Ca carburant, N nucléaire)' },
-  { shape: 'hollow', letter: 'S', label: 'Stockage' },
-  { shape: 'pentagon', letter: 'Ga', label: 'Gare, port de drones (D), station de véhicules (V)' },
-  { shape: 'dot', letter: '', label: 'Train, véhicule ou drone en route' },
-  { shape: 'hub', letter: 'HUB', label: 'HUB (AS : ascenseur spatial)' },
+  { shape: 'square', letter: 'C', label: tx('Production (C constructor, A assembler, Sm smelter, M manufacturer, R refinery…)') },
+  { shape: 'triangle', letter: 'Fe', label: tx('Miner (extracted resource)') },
+  { shape: 'diamond', letter: 'B', label: tx('Generator (B biomass, Co coal, Fu fuel, N nuclear)') },
+  { shape: 'hollow', letter: 'S', label: tx('Storage') },
+  { shape: 'pentagon', letter: code('Tr', 'Ga'), label: tx('Train station, drone port (D), truck station (Tk)') },
+  { shape: 'dot', letter: '', label: tx('Train, vehicle or drone on the move') },
+  { shape: 'hub', letter: 'HUB', label: tx('HUB (SE: Space Elevator)') },
 ];
 const STATES: [string, string][] = [
-  ['#10b981', 'en marche'],
-  ['#fbbf24', 'à surveiller'],
-  [FAULT_COLOR.no_input, 'à l’arrêt'],
-  ['#71717a', 'inactif'],
-  ['#38bdf8', 'logistique, stockage'],
+  ['#10b981', tx('running')],
+  ['#fbbf24', tx('needs attention')],
+  [FAULT_COLOR.no_input, tx('stopped')],
+  ['#71717a', tx('idle')],
+  ['#38bdf8', tx('logistics, storage')],
 ];
 
 /** Légende compacte sous la carte : formes, états, gisements, objets à collecter. */
@@ -270,9 +272,7 @@ export function MapLegend({ open, onToggle, purity }: { open: boolean; onToggle:
   );
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-sm text-zinc-300">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-9 w-full items-center justify-between gap-2 font-semibold text-zinc-200">
-        Légende
-        <span className="text-xs font-normal text-zinc-500">{open ? 'masquer' : 'afficher'}</span>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-9 w-full items-center justify-between gap-2 font-semibold text-zinc-200">{tx('Legend')}<span className="text-xs font-normal text-zinc-500">{open ? tx('hide') : tx('show')}</span>
       </button>
       {open && (
         <div className="mt-1 flex flex-col gap-2 pb-1">
@@ -285,7 +285,7 @@ export function MapLegend({ open, onToggle, purity }: { open: boolean; onToggle:
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="text-zinc-500">Couleur = état :</span>
+            <span className="text-zinc-500">{tx('Color = status:')}</span>
             {STATES.map(([c, l]) => (
               <span key={l} className="inline-flex items-center gap-1.5">
                 <span className="size-3 rounded-sm" style={{ background: c }} aria-hidden /> {l}
@@ -293,35 +293,34 @@ export function MapLegend({ open, onToggle, purity }: { open: boolean; onToggle:
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="text-zinc-500">Défauts :</span>
+            <span className="text-zinc-500">{tx('Faults:')}</span>
             {(['no_power', 'no_fuel', 'no_input', 'slow', 'output_full'] as Fault[]).map((f) => (
               <span key={f} className="inline-flex items-center gap-1.5">
                 {sw(<FaultBadge fault={f} x={0} y={0} u={f === 'slow' ? 8 : 9} pct={67} />, f === 'slow' ? 30 : 24)} {FAULT_LABEL[f]}
               </span>
             ))}
-            <span>Un arrêt complet clignote.</span>
+            <span>{tx('A full stop blinks.')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="text-zinc-500">De près, taille réelle :</span>
-            <span className="inline-flex items-center gap-1.5">{sw(<BuildingGlyph box={{ x: 0, y: 0, w: 20, h: 14, a: 0 }} color="#10b981" letter="C" size={9} line={1.5} />, 26)} machine</span>
+            <span className="text-zinc-500">{tx('Up close, real size:')}</span>
+            <span className="inline-flex items-center gap-1.5">{sw(<BuildingGlyph box={{ x: 0, y: 0, w: 20, h: 14, a: 0 }} color="#10b981" letter="C" size={9} line={1.5} />, 26)} {tx('machine')}</span>
             {BELT_COLOR.map((c, i) => (
               <span key={c} className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-5 rounded-full" style={{ background: c }} aria-hidden /> {i === 0 ? 'convoyeur Mk.1' : `Mk.${i + 1}`}
+                <span className="h-1.5 w-5 rounded-full" style={{ background: c }} aria-hidden /> {i === 0 ? tx('Mk.1 conveyor') : `Mk.${i + 1}`}
               </span>
             ))}
-            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-red-500" aria-hidden /> bout non relié</span>
-            <span>Sé séparateur · Gr groupeur · ↕ élévateur</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-5" style={{ background: netColor(0) }} aria-hidden /> câble ⚡ (une couleur par réseau)</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-red-500" aria-hidden /> réseau sans courant</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-red-500" aria-hidden />{' '}{tx('unconnected end')}</span>
+            <span>{tx('Sp splitter · Me merger · ↕ lift')}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-5" style={{ background: netColor(0) }} aria-hidden />{' '}{tx('cable ⚡ (one color per grid)')}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-red-500" aria-hidden />{' '}{tx('grid without power')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
-              {sw(<NodeGlyph x={0} y={0} u={10} color={purity.Pure} code="Fe" />, 26)} gisement libre (vert pur, jaune normal, rouge impur)
-            </span>
-            <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="slug1" x={0} y={0} u={9} ring="#09090b" />, 22)} limace</span>
+              {sw(<NodeGlyph x={0} y={0} u={10} color={purity.Pure} code="Fe" />, 26)}{' '}{tx('free resource node (green pure, yellow normal, red impure)')}</span>
+            <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="slug1" x={0} y={0} u={9} ring="#09090b" />, 22)} {tx('slug')}</span>
             <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="somersloop" x={0} y={0} u={9} ring="#09090b" />, 22)} Somersloop</span>
-            <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="mercer" x={0} y={0} u={9} ring="#09090b" />, 22)} sphère de Mercer</span>
-            <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="pod" x={0} y={0} u={9} ring="#38bdf8" />, 22)} module de largage (vert : ouvrable)</span>
+            <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="mercer" x={0} y={0} u={9} ring="#09090b" />, 22)}{' '}{tx('Mercer Sphere')}</span>
+            <span className="inline-flex items-center gap-1.5">{sw(<CollectGlyph kind="pod" x={0} y={0} u={9} ring="#38bdf8" />, 22)}{' '}{tx('drop pod (green: can be opened)')}</span>
           </div>
         </div>
       )}

@@ -52,11 +52,11 @@ const ZONE_RADIUS = 8_000;
 const RANK: Record<TodoPriority, number> = { critical: 0, high: 1, medium: 2, low: 3 };
 
 const MACHINE_RULES: Partial<Record<MachineProblem, { priority: TodoPriority; label: (n: number) => string; hint: string }>> = {
-  no_power: { priority: 'high', label: (n) => `${n} machine${n > 1 ? 's' : ''} sans courant`, hint: 'Vérifiez le câblage, l’interrupteur ou le réseau.' },
-  no_input: { priority: 'medium', label: (n) => `${n} machine${n > 1 ? 's' : ''} sans ingrédient`, hint: 'Approvisionnement en amont à vérifier' },
-  output_full: { priority: 'medium', label: (n) => `${n} machine${n > 1 ? 's' : ''} bloquée${n > 1 ? 's' : ''}, sortie pleine`, hint: 'Rien n’évacue la production' },
-  unconfigured: { priority: 'low', label: (n) => `${n} machine${n > 1 ? 's' : ''} sans recette`, hint: 'Choisissez une recette ou démontez-la.' },
-  slow: { priority: 'low', label: (n) => `${n} machine${n > 1 ? 's' : ''} sous-alimentée${n > 1 ? 's' : ''}`, hint: 'Un ingrédient arrive trop lentement' },
+  no_power: { priority: 'high', label: (n) => `${n} machine${n === 1 ? '' : 's'} without power`, hint: 'Check the wiring, the switch or the grid.' },
+  no_input: { priority: 'medium', label: (n) => `${n} machine${n === 1 ? '' : 's'} without ingredients`, hint: 'Upstream supply to check' },
+  output_full: { priority: 'medium', label: (n) => `${n} machine${n === 1 ? '' : 's'} blocked, output full`, hint: 'Nothing clears the output' },
+  unconfigured: { priority: 'low', label: (n) => `${n} machine${n === 1 ? '' : 's'} without a recipe`, hint: 'Choose a recipe or dismantle it.' },
+  slow: { priority: 'low', label: (n) => `${n} machine${n === 1 ? '' : 's'} underfed`, hint: 'An ingredient arrives too slowly' },
 };
 
 function cluster<T extends { location: { x: number; y: number } | null }>(list: T[]): T[][] {
@@ -91,7 +91,7 @@ export function relativeToHub(loc: { x: number; y: number } | null, hub: { x: nu
   return { distanceM: Math.round(Math.hypot(dx, dy) / 100), bearing: Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360) };
 }
 
-const DIRS = ['à l’est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l’ouest', 'au nord-ouest', 'au nord', 'au nord-est'];
+const DIRS = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'];
 
 /** Position relative au HUB (dans le jeu, X vers l'est et Y vers le sud). */
 export function describeWhere(loc: { x: number; y: number } | null, hub: { x: number; y: number } | null): string | null {
@@ -99,10 +99,10 @@ export function describeWhere(loc: { x: number; y: number } | null, hub: { x: nu
   const dx = loc.x - hub.x;
   const dy = loc.y - hub.y;
   const m = Math.round(Math.hypot(dx, dy) / 100);
-  if (m < 30) return 'près du HUB';
+  if (m < 30) return 'near the HUB';
   const angle = (Math.atan2(dy, dx) * 180) / Math.PI; // 0 = est, 90 = sud
   const dir = DIRS[Math.round(((angle + 360) % 360) / 45) % 8];
-  return `à ${m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`} ${dir} du HUB`;
+  return `${m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`} ${dir} of the HUB`;
 }
 
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
@@ -139,11 +139,11 @@ export function buildTodo(input: {
         id: `fuse:${c.groupId}`,
         priority: 'critical',
         category: 'power',
-        title: `Fusible grillé — réseau ${c.groupId}`,
-        short: `Fusible réseau ${c.groupId}`,
-        facts: [`${Math.round(c.maxConsumed)} MW demandés`, `${Math.round(c.capacity)} MW dispo`],
-        hint: 'Coupez une ligne non essentielle, puis réarmez le fusible sur un générateur ou un poste électrique.',
-        detail: `Demande ${Math.round(c.maxConsumed)} MW pour ${Math.round(c.capacity)} MW disponibles. Réduisez la charge puis réarmez le fusible sur un générateur ou un poste électrique.`,
+        title: `Fuse blown — grid ${c.groupId}`,
+        short: `Fuse on grid ${c.groupId}`,
+        facts: [`${Math.round(c.maxConsumed)} MW needed`, `${Math.round(c.capacity)} MW available`],
+        hint: 'Cut a non-essential line, then reset the fuse on a generator or a power switch.',
+        detail: `Needs ${Math.round(c.maxConsumed)} MW for ${Math.round(c.capacity)} MW available. Reduce the load, then reset the fuse on a generator or a power switch.`,
         location: where,
         count: 1,
         spots: gens.flatMap((g) => spot(g.name, g.location)),
@@ -153,11 +153,11 @@ export function buildTodo(input: {
         id: `overload:${c.groupId}`,
         priority: 'high',
         category: 'power',
-        title: `Réseau ${c.groupId} en surcharge`,
-        short: `Surcharge réseau ${c.groupId}`,
-        facts: [`${Math.round(c.maxConsumed)} MW au pic`, `${Math.round(c.capacity)} MW dispo`],
-        hint: 'Ajoutez de la production ou coupez une ligne avant que le fusible saute.',
-        detail: `${Math.round(c.maxConsumed)} MW demandés au pic pour ${Math.round(c.capacity)} MW : le fusible risque de sauter. Ajoutez de la production ou coupez une ligne.`,
+        title: `Grid ${c.groupId} overloaded`,
+        short: `Overload on grid ${c.groupId}`,
+        facts: [`${Math.round(c.maxConsumed)} MW at peak`, `${Math.round(c.capacity)} MW available`],
+        hint: 'Add production or cut a line before the fuse blows.',
+        detail: `${Math.round(c.maxConsumed)} MW needed at peak for ${Math.round(c.capacity)} MW: the fuse may blow. Add production or cut a line.`,
         location: where,
         count: 1,
         spots: [],
@@ -171,11 +171,11 @@ export function buildTodo(input: {
         id: `fuse-soon:${c.groupId}`,
         priority: f.level === 'critical' ? 'critical' : 'high',
         category: 'power',
-        title: `Fusible dans ${left} — réseau ${c.groupId}`,
-        short: `Fusible dans ${left}`,
-        facts: [`Réseau ${c.groupId}`, `déficit ${Math.round(f.deficit)} MW`, `batteries ${Math.round(c.battery.percent)} %`],
-        hint: 'Ajoutez de la production ou coupez une ligne non essentielle avant que les batteries soient vides.',
-        detail: `Les batteries compensent ${Math.round(f.deficit)} MW et seront vides dans ${left} : le fusible sautera. Ajoutez de la production ou coupez une ligne non essentielle.`,
+        title: `Fuse blows in ${left} — grid ${c.groupId}`,
+        short: `Fuse blows in ${left}`,
+        facts: [`Grid ${c.groupId}`, `${Math.round(f.deficit)} MW deficit`, `batteries ${Math.round(c.battery.percent)} %`],
+        hint: 'Add production or cut a non-essential line before the batteries run out.',
+        detail: `The batteries make up for ${Math.round(f.deficit)} MW and will be empty in ${left}: the fuse will blow. Add production or cut a non-essential line.`,
         location: where,
         count: 1,
         spots: gens.flatMap((g) => spot(g.name, g.location)),
@@ -185,11 +185,11 @@ export function buildTodo(input: {
         id: `battery:${c.groupId}`,
         priority: 'high',
         category: 'power',
-        title: `Batteries presque vides — réseau ${c.groupId}`,
+        title: `Batteries almost empty — grid ${c.groupId}`,
         short: `Batteries ${Math.round(c.battery.percent)} %`,
-        facts: [`Réseau ${c.groupId}`, ...(c.battery.timeEmpty ? [`vides dans ${c.battery.timeEmpty}`] : [])],
-        hint: 'Ajoutez de la production ou réduisez la consommation.',
-        detail: `${Math.round(c.battery.percent)} % et en décharge${c.battery.timeEmpty ? `, vides dans ${c.battery.timeEmpty}` : ''}.`,
+        facts: [`Grid ${c.groupId}`, ...(c.battery.timeEmpty ? [`empty in ${c.battery.timeEmpty}`] : [])],
+        hint: 'Add production or reduce consumption.',
+        detail: `${Math.round(c.battery.percent)} % and discharging${c.battery.timeEmpty ? `, empty in ${c.battery.timeEmpty}` : ''}.`,
         location: where,
         count: 1,
         spots: [],
@@ -205,11 +205,11 @@ export function buildTodo(input: {
       id: `fuel:${group.map((g) => g.id).sort().join(',').slice(0, 120)}`,
       priority: 'high',
       category: 'fuel',
-      title: `${n} générateur${n > 1 ? 's' : ''} sans carburant`,
-      short: n > 1 ? `${n} générateurs à sec` : 'Générateur à sec',
-      facts: [...uniq(group.map((g) => g.name)).slice(0, 2), `Réseau ${listNames(uniq(group.map((g) => String(g.circuitId))))}`],
-      hint: 'Rechargez-les ou automatisez leur approvisionnement.',
-      detail: `${listNames(uniq(group.map((g) => g.name)))} — réseau ${listNames(uniq(group.map((g) => String(g.circuitId))))}. Rechargez-les ou automatisez l’approvisionnement.`,
+      title: `${n} generator${n === 1 ? '' : 's'} without fuel`,
+      short: n > 1 ? `${n} empty generators` : 'Empty generator',
+      facts: [...uniq(group.map((g) => g.name)).slice(0, 2), `Grid ${listNames(uniq(group.map((g) => String(g.circuitId))))}`],
+      hint: 'Refuel them or automate their supply.',
+      detail: `${listNames(uniq(group.map((g) => g.name)))} — grid ${listNames(uniq(group.map((g) => String(g.circuitId))))}. Refuel them or automate the supply.`,
       location: centroid(group),
       count: n,
       spots: group.flatMap((g) => spot(g.name, g.location)),
@@ -229,16 +229,16 @@ export function buildTodo(input: {
       const full = uniq(group.flatMap((m) => m.outputs.filter((o) => o.max > 0 && o.amount >= o.max * 0.95).map((o) => o.name)));
       const first = recipes[0] ?? '';
       const short =
-        problem === 'no_input' && missing[0] ? `${first ? `${first} : ` : ''}manque ${missing[0]}`
-        : problem === 'output_full' ? `Sortie pleine : ${full[0] ?? first}`
-        : problem === 'no_power' ? `${n} sans courant`
-        : problem === 'unconfigured' ? `${n} sans recette`
-        : `${n} sous-alimentée${n > 1 ? 's' : ''}`;
+        problem === 'no_input' && missing[0] ? first ? `${first}: short of ${missing[0]}` : `Short of ${missing[0]}`
+        : problem === 'output_full' ? `Output full: ${full[0] ?? first}`
+        : problem === 'no_power' ? `${n} without power`
+        : problem === 'unconfigured' ? `${n} without a recipe`
+        : `${n} underfed`;
       if (problem === 'no_input') {
-        if (missing.length) detail = `Manque : ${listNames(missing)}. ${rule.hint}.`;
+        if (missing.length) detail = `Missing: ${listNames(missing)}. ${rule.hint}.`;
         else detail = `${rule.hint}.`;
       } else if (problem === 'output_full') {
-        detail = `${full.length ? `${listNames(full)} s’accumule. ` : ''}${rule.hint} : convoyeur saturé, stockage plein ou consommateur arrêté.`;
+        detail = `${full.length ? `${listNames(full)} is piling up. ` : ''}${rule.hint}: conveyor saturated, storage full or consumer stopped.`;
       }
       push({
         id: `machines:${problem}:${group.map((m) => m.id).sort().join(',').slice(0, 120)}`,
@@ -247,8 +247,8 @@ export function buildTodo(input: {
         title: `${rule.label(n)}${recipes.length ? ` — ${listNames(recipes, 2)}` : ''}`,
         detail,
         short,
-        facts: [`${n} machine${n > 1 ? 's' : ''}`, ...recipes.slice(0, 2), ...(problem === 'no_input' ? missing.slice(0, 2).map((x) => `${x} : 0`) : [])],
-        hint: problem === 'no_input' ? 'Vérifiez la foreuse ou le convoyeur qui alimente ces machines.' : problem === 'output_full' ? 'Videz la sortie ou ajoutez un conteneur ou un consommateur en aval.' : rule.hint,
+        facts: [`${n} machine${n > 1 ? 's' : ''}`, ...recipes.slice(0, 2), ...(problem === 'no_input' ? missing.slice(0, 2).map((x) => `${x}: 0`) : [])],
+        hint: problem === 'no_input' ? 'Check the miner or conveyor feeding these machines.' : problem === 'output_full' ? 'Empty the output or add a container or a consumer downstream.' : rule.hint,
         location: centroid(group),
         count: n,
         spots: group.flatMap((m) => spot(m.name, m.location)),
@@ -264,11 +264,11 @@ export function buildTodo(input: {
       id: `storage:${c.id}`,
       priority: 'medium',
       category: 'storage',
-      title: `Stockage plein : ${c.name}${top ? ` — ${top}` : ''}`,
-      short: 'Stockage plein',
+      title: `Storage full: ${c.name}${top ? ` — ${top}` : ''}`,
+      short: 'Storage full',
       facts: [c.name, ...(top ? [top] : [])],
-      hint: 'Videz-le, ajoutez un conteneur ou envoyez le surplus au Puits A.W.E.S.O.M.E.',
-      detail: `Rempli à ${Math.round(c.fill)} % : ce qui l’alimente va se bloquer. Videz-le, ajoutez un conteneur ou envoyez le surplus au Puits A.W.E.S.O.M.E.`,
+      hint: 'Empty it, add a container or send the surplus to the AWESOME Sink.',
+      detail: `${Math.round(c.fill)} % full: whatever feeds it will get blocked. Empty it, add a container or send the surplus to the AWESOME Sink.`,
       location: c.location,
       count: 1,
       spots: spot(c.name, c.location),
@@ -277,16 +277,16 @@ export function buildTodo(input: {
 
   // Logistique
   for (const [i, l] of (input.logistics ?? []).entries()) {
-    const kind = l.kind === 'train' ? 'Train' : l.kind === 'drone' ? 'Port de drones' : 'Véhicule';
+    const kind = l.kind === 'train' ? 'Train' : l.kind === 'drone' ? 'Drone port' : 'Vehicle';
     push({
       id: `logistics:${l.kind}:${l.name}:${i}`,
       priority: l.level === 'critical' ? 'critical' : 'high',
       category: 'logistics',
-      title: `${kind} « ${l.name} » : ${l.message}`,
-      short: `${kind} : ${l.message}`,
+      title: `${kind} “${l.name}”: ${l.message}`,
+      short: `${kind}: ${l.message}`,
       facts: [l.name],
-      hint: l.kind === 'train' ? 'Vérifiez les rails, les signaux et l’horaire.' : 'Vérifiez le trajet, le carburant et la destination.',
-      detail: l.kind === 'train' ? 'Vérifiez les rails, les signaux et l’horaire.' : 'Vérifiez le trajet, le carburant et la destination.',
+      hint: l.kind === 'train' ? 'Check the rails, signals and timetable.' : 'Check the route, fuel and destination.',
+      detail: l.kind === 'train' ? 'Check the rails, signals and timetable.' : 'Check the route, fuel and destination.',
       location: l.location ?? null,
       count: 1,
       spots: spot(l.name, l.location ?? null),
@@ -299,19 +299,19 @@ export function buildTodo(input: {
     const n = Math.round(b.need);
     const src = b.sources[0];
     const hint = src
-      ? `${src.name} en a ${Math.round(src.surplus)}/min en trop : reliez-la (tapis, train, camion ou drone).`
+      ? `${src.name} has ${Math.round(src.surplus)}/min to spare: connect it (belt, train, truck or drone).`
       : b.globalNet < 0
-        ? `Il en manque ${Math.round(-b.globalNet)}/min dans toute la partie : ajoutez de la production.`
-        : 'Aucune usine n’en a en trop : ajoutez de la production ou une liaison.';
+        ? `${Math.round(-b.globalNet)}/min are missing across the whole game: add production.`
+        : 'No factory has a surplus: add production or a connection.';
     push({
       id: `bottleneck:${b.zone.id}:${b.item.key}`,
       priority: 'medium',
       category: 'logistics',
-      title: `${b.zone.name} : il manque ${n} ${b.item.name.toLowerCase()}/min`,
-      short: `Manque ${b.item.name.toLowerCase()}`,
-      facts: [b.zone.name, `${n}/min à importer`, `${b.item.machines} machine${b.item.machines > 1 ? 's' : ''} à l’arrêt`],
+      title: `${b.zone.name}: short of ${n} ${b.item.name.toLowerCase()}/min`,
+      short: `Short of ${b.item.name.toLowerCase()}`,
+      facts: [b.zone.name, `${n}/min to import`, `${b.item.machines} machine${b.item.machines === 1 ? '' : 's'} stopped`],
       hint,
-      detail: `${b.zone.name} consomme plus de ${b.item.name.toLowerCase()} qu’elle n’en produit (${n}/min à plein régime) et ${b.item.machines} machine${b.item.machines > 1 ? 's sont' : ' est'} à l’arrêt faute d’en recevoir. ${hint}`,
+      detail: `${b.zone.name} uses more ${b.item.name.toLowerCase()} than it produces (${n}/min at full speed) and ${b.item.machines} machine${b.item.machines === 1 ? ' is' : 's are'} stopped for lack of it. ${hint}`,
       location: { x: b.zone.x, y: b.zone.y },
       count: b.item.machines,
       spots: b.zone.spots,
@@ -325,14 +325,14 @@ export function buildTodo(input: {
       id: `pod:${p.id}`,
       priority: 'low',
       category: 'explore',
-      title: `Module de largage ouvrable${p.need ? ` (${p.need} en stock)` : ''}`,
-      short: 'Module à ouvrir',
-      facts: p.need ? [p.need] : ['sans coût'],
-      hint: p.need ? `Prenez ${p.need} dans vos stocks avant de partir.` : 'Il s’ouvre directement.',
-      detail: p.need ? `Il faut ${p.need} pour l’ouvrir, et vous les avez en stock.` : 'Rien à fournir : il s’ouvre directement.',
+      title: `Drop pod can be opened${p.need ? ` (${p.need} in stock)` : ''}`,
+      short: 'Pod to open',
+      facts: p.need ? [p.need] : ['no cost'],
+      hint: p.need ? `Take ${p.need} from your stocks before you leave.` : 'It opens directly.',
+      detail: p.need ? `It takes ${p.need} to open it, and you have them in stock.` : 'Nothing to provide: it opens directly.',
       location: loc,
       count: 1,
-      spots: spot('Module de largage', loc),
+      spots: spot('Drop pod', loc),
     });
   }
 

@@ -163,7 +163,7 @@ export class IdlePauseService {
   async setDays(days: number | null): Promise<IdlePauseStatus> {
     this.state.days = days;
     await this.save();
-    if (this.effectiveDays <= 0 && this.state.managedPause && this.state.pauseReason === 'idle') await this.releasePause('pause différée désactivée');
+    if (this.effectiveDays <= 0 && this.state.managedPause && this.state.pauseReason === 'idle') await this.releasePause('delayed pause disabled');
     this.refreshRunning();
     return this.status();
   }
@@ -176,7 +176,7 @@ export class IdlePauseService {
     if (!next.enabled) {
       this.state.inactiveSince = null;
       this.state.inactivityAlerted = false;
-      if (this.state.managedPause && this.state.pauseReason === 'inactivity') await this.releasePause('pause sur arrêt de l’usine désactivée');
+      if (this.state.managedPause && this.state.pauseReason === 'inactivity') await this.releasePause('pause on factory stop disabled');
     }
     await this.save();
     this.refreshRunning();
@@ -240,21 +240,21 @@ export class IdlePauseService {
       const inactive = (activity.producing / activity.configured) * 100 < inc.thresholdPct || activity.producing === 0;
       if (inactive) this.state.inactiveSince ??= nowIso;
       else if (this.state.inactiveSince) {
-        if (this.state.inactivityAlerted) this.opts.onEvent?.('inactivity_cleared', `${activity.producing}/${activity.configured} machines en production`);
+        if (this.state.inactivityAlerted) this.opts.onEvent?.('inactivity_cleared', `${activity.producing}/${activity.configured} machines producing`);
         this.state.inactiveSince = null;
         this.state.inactivityAlerted = false;
       }
     }
     const inactiveMs = this.state.inactiveSince ? nowMs - new Date(this.state.inactiveSince).getTime() : 0;
     const sustained = inc.enabled && this.state.inactiveSince !== null && inactiveMs >= inc.minutes * 60_000;
-    const activityText = activity ? ` (${activity.producing}/${activity.configured} machines en production)` : '';
+    const activityText = activity ? ` (${activity.producing}/${activity.configured} machines producing)` : '';
 
     if (players > 0) {
       this.state.lastSeenPlayersAt = nowIso;
-      if (this.state.managedPause) await this.releasePause('un joueur est connecté');
+      if (this.state.managedPause) await this.releasePause('a player is connected');
       if (sustained && !this.state.inactivityAlerted) {
         this.state.inactivityAlerted = true;
-        this.opts.onEvent?.('inactivity_alert', `L’usine est à l’arrêt depuis ${Math.floor(inactiveMs / 60_000)} min${activityText} ; ${players} joueur(s) en jeu, pas de pause.`);
+        this.opts.onEvent?.('inactivity_alert', `The factory has been stopped for ${Math.floor(inactiveMs / 60_000)} min${activityText}; ${players} player(s) in game, no pause.`);
       }
       await this.save();
       return;
@@ -271,11 +271,11 @@ export class IdlePauseService {
     }
 
     if (sustained) {
-      await this.pause('inactivity', nowIso, `Usine à l’arrêt depuis ${Math.floor(inactiveMs / 60_000)} min${activityText} et aucun joueur connecté`);
+      await this.pause('inactivity', nowIso, `Factory stopped for ${Math.floor(inactiveMs / 60_000)} min${activityText} and no player connected`);
     } else {
       const days = this.effectiveDays;
       const idleMs = nowMs - new Date(this.state.lastSeenPlayersAt).getTime();
-      if (days > 0 && idleMs >= days * DAY_MS) await this.pause('idle', nowIso, `Aucun joueur depuis ${Math.floor(idleMs / DAY_MS)} jours`);
+      if (days > 0 && idleMs >= days * DAY_MS) await this.pause('idle', nowIso, `No player for ${Math.floor(idleMs / DAY_MS)} days`);
     }
     await this.save();
   }
@@ -286,10 +286,10 @@ export class IdlePauseService {
       this.state.managedPause = true;
       this.state.managedPauseAt = at;
       this.state.pauseReason = reason;
-      this.log.warn({ reason, detail }, 'Pause automatique activée');
+      this.log.warn({ reason, detail }, 'Auto pause enabled');
       this.opts.onEvent?.('paused', detail, reason);
     } catch (err) {
-      this.state.lastError = `Activation de la pause impossible : ${err instanceof Error ? err.message : String(err)}`;
+      this.state.lastError = `Could not enable the pause: ${err instanceof Error ? err.message : String(err)}`;
     }
   }
 
@@ -302,10 +302,10 @@ export class IdlePauseService {
       this.state.pauseReason = null;
       this.state.inactiveSince = null;
       this.state.inactivityAlerted = false;
-      this.log.info({ reason }, 'Pause automatique désactivée');
+      this.log.info({ reason }, 'Auto pause disabled');
       this.opts.onEvent?.('released', reason, was);
     } catch (err) {
-      this.state.lastError = `Désactivation de la pause impossible : ${err instanceof Error ? err.message : String(err)}`;
+      this.state.lastError = `Could not disable the pause: ${err instanceof Error ? err.message : String(err)}`;
     }
     await this.save();
   }

@@ -90,7 +90,7 @@ export class SatisfactoryClient {
       });
     } catch (cause) {
       const msg = cause instanceof Error ? cause.message : String(cause);
-      throw new SatisfactoryUnreachableError(`Serveur Satisfactory injoignable : ${msg}`, { cause });
+      throw new SatisfactoryUnreachableError(`Satisfactory server unreachable: ${msg}`, { cause });
     }
   }
 
@@ -100,7 +100,7 @@ export class SatisfactoryClient {
     try {
       return JSON.parse(text);
     } catch (cause) {
-      throw new SatisfactoryResponseError(`Réponse non JSON du serveur (HTTP ${res.status})`, { cause });
+      throw new SatisfactoryResponseError(`Non-JSON response from the server (HTTP ${res.status})`, { cause });
     }
   }
 
@@ -136,7 +136,7 @@ export class SatisfactoryClient {
     if (!schema) return payload as T;
     const parsed = schema.safeParse(payload);
     if (!parsed.success) {
-      throw new SatisfactoryResponseError(`Réponse inattendue : ${parsed.error.issues.map((i) => i.path.join('.') + ' ' + i.message).join('; ')}`, {
+      throw new SatisfactoryResponseError(`Unexpected response: ${parsed.error.issues.map((i) => i.path.join('.') + ' ' + i.message).join('; ')}`, {
         cause: parsed.error,
       });
     }
@@ -147,7 +147,7 @@ export class SatisfactoryClient {
 
   async healthCheck(timeoutMs?: number): Promise<HealthCheck> {
     const r = await this.call('HealthCheck', { ClientCustomData: '' }, { schema: healthCheckSchema, timeoutMs });
-    if (!r) throw new SatisfactoryResponseError('HealthCheck sans données');
+    if (!r) throw new SatisfactoryResponseError('HealthCheck without data');
     return r;
   }
 
@@ -157,7 +157,7 @@ export class SatisfactoryClient {
 
   async queryServerState(timeoutMs?: number): Promise<ServerGameState> {
     const r = await this.call('QueryServerState', {}, { schema: queryServerStateSchema, timeoutMs });
-    if (!r) throw new SatisfactoryResponseError('QueryServerState sans données');
+    if (!r) throw new SatisfactoryResponseError('QueryServerState without data');
     return r.serverGameState;
   }
 
@@ -215,7 +215,7 @@ export class SatisfactoryClient {
       { MinimumPrivilegeLevel: minimumPrivilegeLevel, Password: password },
       { schema: passwordLoginSchema, token: null },
     );
-    if (!r) throw new SatisfactoryResponseError('PasswordLogin sans token');
+    if (!r) throw new SatisfactoryResponseError('PasswordLogin without token');
     return r.authenticationToken;
   }
 
@@ -232,9 +232,9 @@ export class SatisfactoryClient {
     if (!disposition || res.status >= 400) {
       const body = await this.parseJsonBody(res);
       this.throwIfError(res.status, body);
-      throw new SatisfactoryResponseError('Réponse sans fichier pour DownloadSaveGame');
+      throw new SatisfactoryResponseError('Response without file for DownloadSaveGame');
     }
-    if (!res.body) throw new SatisfactoryResponseError('Corps de réponse vide pour DownloadSaveGame');
+    if (!res.body) throw new SatisfactoryResponseError('Empty response body for DownloadSaveGame');
     const len = res.headers.get('content-length');
     return {
       body: res.body as unknown as ReadableStream<Uint8Array>,

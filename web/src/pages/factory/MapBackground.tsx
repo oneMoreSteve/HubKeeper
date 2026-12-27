@@ -5,6 +5,7 @@ import { api, describeError } from '../../api/client';
 import { useToast } from '../../components/Toasts';
 import { Button, Card, inputClass } from '../../components/ui';
 import { useConfirm } from '../../hooks/useConfirm';
+import { tx } from '../../i18n';
 
 export interface Bounds {
   minX: number;
@@ -26,12 +27,12 @@ export function useMapBackground() {
   return useQuery({ queryKey: ['map-background'], queryFn: () => api<MapBackgroundMeta>('/api/factory/map-background/meta'), staleTime: 5 * 60_000 });
 }
 
-const SOURCE_LABEL = { upload: 'image importée', frm: 'carte fournie par le mod Ficsit Remote Monitoring installé sur le serveur' } as const;
+const SOURCE_LABEL = { upload: tx('imported image'), frm: tx('map provided by the Ficsit Remote Monitoring mod installed on the server') } as const;
 const FIELDS: { key: keyof Bounds; label: string }[] = [
-  { key: 'minX', label: 'Bord gauche (ouest), X' },
-  { key: 'maxX', label: 'Bord droit (est), X' },
-  { key: 'minY', label: 'Bord haut (nord), Y' },
-  { key: 'maxY', label: 'Bord bas (sud), Y' },
+  { key: 'minX', label: tx('Left edge (west), X') },
+  { key: 'maxX', label: tx('Right edge (east), X') },
+  { key: 'minY', label: tx('Top edge (north), Y') },
+  { key: 'maxY', label: tx('Bottom edge (south), Y') },
 ];
 
 /** Réglages du fond de carte (administrateur) : import d'une image et calibrage des bords. */
@@ -54,7 +55,7 @@ export function MapBackgroundSettings({ meta }: { meta: MapBackgroundMeta }) {
       return api('/api/factory/map-background', { method: 'POST', body: fd });
     },
     onSuccess: () => {
-      toast.success('Fond de carte importé');
+      toast.success(tx('Map background imported'));
       refresh();
     },
     onError: (e) => toast.error(describeError(e)),
@@ -62,7 +63,7 @@ export function MapBackgroundSettings({ meta }: { meta: MapBackgroundMeta }) {
   const setBounds = useMutation({
     mutationFn: (body: Bounds | { reset: true }) => api('/api/factory/map-background/bounds', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     onSuccess: () => {
-      toast.success('Calibrage enregistré');
+      toast.success(tx('Calibration saved'));
       refresh();
     },
     onError: (e) => toast.error(describeError(e)),
@@ -70,7 +71,7 @@ export function MapBackgroundSettings({ meta }: { meta: MapBackgroundMeta }) {
   const remove = useMutation({
     mutationFn: () => api('/api/factory/map-background', { method: 'DELETE' }),
     onSuccess: () => {
-      toast.success('Image importée supprimée');
+      toast.success(tx('Imported image deleted'));
       refresh();
     },
     onError: (e) => toast.error(describeError(e)),
@@ -79,21 +80,17 @@ export function MapBackgroundSettings({ meta }: { meta: MapBackgroundMeta }) {
   function submit(e: FormEvent) {
     e.preventDefault();
     const b = Object.fromEntries(FIELDS.map((f) => [f.key, Number(form[f.key].replace(',', '.')) * 100])) as unknown as Bounds;
-    if (Object.values(b).some((n) => !Number.isFinite(n))) return toast.error('Valeurs invalides');
+    if (Object.values(b).some((n) => !Number.isFinite(n))) return toast.error(tx('Invalid values'));
     setBounds.mutate(b);
   }
 
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><ImageUp className="size-4" /> Fond de carte</span>}>
+    <Card title={<span className="inline-flex items-center gap-2"><ImageUp className="size-4" />{' '}{tx('Map background')}</span>}>
       <p className="mb-3 text-sm text-zinc-400">
-        {meta.source ? <>Source actuelle : {SOURCE_LABEL[meta.source]}.</> : <>Aucun fond pour l’instant.</>} Le portail ne contient aucune image du jeu :
-        il utilise la carte que le mod Ficsit Remote Monitoring installe sur votre serveur, ou une image que vous importez
-        (capture de votre carte en jeu, par exemple). Les bords de l’image doivent correspondre aux limites du monde ; ajustez-les
-        ci-dessous si les repères sont décalés.
-      </p>
+        {meta.source ? <>{tx('Current source: {0}.', SOURCE_LABEL[meta.source])}</> : <>{tx('No background yet.')}</>}{' '}{tx('The portal contains no game images: it uses the map that the Ficsit Remote Monitoring mod installs on your server, or an image you import (a capture of your in-game map, for example). The edges of the image must match the world bounds; adjust them below if markers are offset.')}</p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 px-3 text-sm hover:bg-zinc-800">
-          <ImageUp className="size-4" /> {upload.isPending ? 'Import…' : 'Importer une image'}
+          <ImageUp className="size-4" /> {upload.isPending ? tx('Importing…') : tx('Import an image')}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp,image/avif"
@@ -112,11 +109,10 @@ export function MapBackgroundSettings({ meta }: { meta: MapBackgroundMeta }) {
             className="min-h-10"
             loading={remove.isPending}
             onClick={async () => {
-              if (await confirm({ title: 'Supprimer l’image importée ?', message: meta.frmAvailable ? 'La carte du mod FRM reprendra sa place.' : 'La carte n’aura plus de fond.', confirmLabel: 'Supprimer', danger: true })) remove.mutate();
+              if (await confirm({ title: tx('Delete the imported image?'), message: meta.frmAvailable ? tx('The FRM mod map will take its place again.') : tx('The map will no longer have a background.'), confirmLabel: tx('Delete'), danger: true })) remove.mutate();
             }}
           >
-            <Trash2 className="size-4" /> Supprimer l’import
-          </Button>
+            <Trash2 className="size-4" />{' '}{tx('Delete the import')}</Button>
         )}
       </div>
       <form onSubmit={submit} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -128,12 +124,10 @@ export function MapBackgroundSettings({ meta }: { meta: MapBackgroundMeta }) {
         ))}
         <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-4">
           <Button type="submit" variant="primary" loading={setBounds.isPending}>
-            <Save className="size-4" /> Enregistrer le calibrage
-          </Button>
+            <Save className="size-4" />{' '}{tx('Save calibration')}</Button>
           {meta.calibrated && (
             <Button type="button" variant="ghost" onClick={() => setBounds.mutate({ reset: true })}>
-              <RotateCcw className="size-4" /> Valeurs par défaut
-            </Button>
+              <RotateCcw className="size-4" />{' '}{tx('Default values')}</Button>
           )}
         </div>
       </form>

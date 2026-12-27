@@ -5,7 +5,8 @@ import { useIdlePause, useSetIdlePause } from '../api/queries';
 import { ErrorBanner } from './ErrorBanner';
 import { useToast } from './Toasts';
 import { Button, Card, Field, Spinner, inputClass } from './ui';
-import { formatDate, formatRelative } from '../lib/format';
+import { formatDate, formatRelative, formatSince } from '../lib/format';
+import { pl, tx } from '../i18n';
 
 /** Réglage et état de la pause automatique différée (gérée par le backend). */
 export function IdlePauseCard() {
@@ -24,7 +25,7 @@ export function IdlePauseCard() {
     if (!Number.isFinite(n) || n < 0) return;
     try {
       const r = await set.mutateAsync({ days: n });
-      toast.success(r.enabled ? `Pause automatique après ${r.effectiveDays} jour${r.effectiveDays > 1 ? 's' : ''} sans joueur` : 'Pause automatique différée désactivée');
+      toast.success(r.enabled ? tx('Auto pause after {0} day{1} without players', r.effectiveDays, pl(r.effectiveDays)) : tx('Delayed auto pause disabled'));
     } catch (err) {
       toast.error(describeError(err));
     }
@@ -32,42 +33,37 @@ export function IdlePauseCard() {
 
   const s = q.data;
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><Moon className="size-4" /> Pause automatique différée</span>}>
-      <p className="mb-3 text-sm text-zinc-400">
-        Le jeu ne sait mettre en pause qu’immédiatement. Ici, le backend surveille le serveur chaque minute : après le délai
-        sans aucun joueur, il active la pause automatique du jeu ; dès qu’un joueur revient, il la désactive pour que
-        l’usine continue de tourner en votre absence.
-      </p>
+    <Card title={<span className="inline-flex items-center gap-2"><Moon className="size-4" />{' '}{tx('Delayed auto pause')}</span>}>
+      <p className="mb-3 text-sm text-zinc-400">{tx('The game can only pause immediately. Here, the backend watches the server every minute: after the chosen time without any player, it enables the game’s auto pause; as soon as a player returns, it disables it so the factory keeps running while you are away.')}</p>
       {q.isLoading && <Spinner />}
       {q.error && <ErrorBanner error={q.error} />}
       {s && (
         <>
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-            <Field label="Délai sans joueur (jours, 0 = désactivé)">
+            <Field label={tx('Time without players (days, 0 = disabled)')}>
               <input type="number" inputMode="numeric" min={0} max={365} step={1} className={`${inputClass} w-32`} value={days} onChange={(e) => setDays(e.target.value)} />
             </Field>
             <Button type="submit" variant="primary" loading={set.isPending} disabled={days === '' || Number(days) === s.effectiveDays}>
-              <Save className="size-4" /> Enregistrer
-            </Button>
+              <Save className="size-4" />{' '}{tx('Save')}</Button>
           </form>
           <dl className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div className="rounded-lg bg-zinc-950/60 p-3">
-              <dt className="text-xs text-zinc-500">Dernier joueur vu</dt>
-              <dd className="font-medium">{s.lastSeenPlayersAt ? `${formatRelative(s.lastSeenPlayersAt)} · ${formatDate(s.lastSeenPlayersAt)}` : 'pas encore observé'}</dd>
+              <dt className="text-xs text-zinc-500">{tx('Last player seen')}</dt>
+              <dd className="font-medium">{s.lastSeenPlayersAt ? `${formatRelative(s.lastSeenPlayersAt)} · ${formatDate(s.lastSeenPlayersAt)}` : tx('not observed yet')}</dd>
             </div>
             <div className="rounded-lg bg-zinc-950/60 p-3">
-              <dt className="text-xs text-zinc-500">État</dt>
+              <dt className="text-xs text-zinc-500">{tx('Status')}</dt>
               <dd className="font-medium">
-                {!s.enabled && 'Désactivée'}
-                {s.managedPause && s.pauseReason === 'inactivity' && <span className="text-amber-300">Partie en pause (usine à l’arrêt) {formatRelative(s.managedPauseAt)} · se lèvera au retour d’un joueur</span>}
-                {s.enabled && s.managedPause && s.pauseReason !== 'inactivity' && <span className="text-amber-300">Pause activée {formatRelative(s.managedPauseAt)} · se lèvera au retour d’un joueur</span>}
-                {s.enabled && !s.managedPause && s.pauseAt && <span>Pause prévue {formatRelative(s.pauseAt)} si personne ne revient</span>}
-                {s.enabled && !s.managedPause && !s.pauseAt && 'En attente de la première observation'}
+                {!s.enabled && tx('Disabled')}
+                {s.managedPause && s.pauseReason === 'inactivity' && <span className="text-amber-300">{tx('Game paused (factory stopped) {0} · will resume when a player returns', formatRelative(s.managedPauseAt))}</span>}
+                {s.enabled && s.managedPause && s.pauseReason !== 'inactivity' && <span className="text-amber-300">{tx('Pause enabled {0} · will be lifted when a player returns', formatRelative(s.managedPauseAt))}</span>}
+                {s.enabled && !s.managedPause && s.pauseAt && <span>{tx('Pause planned {0} if nobody returns', formatRelative(s.pauseAt))}</span>}
+                {s.enabled && !s.managedPause && !s.pauseAt && tx('Waiting for the first observation')}
               </dd>
             </div>
           </dl>
-          {s.lastError && <p className="mt-2 text-xs text-amber-300">Dernière erreur de surveillance : {s.lastError}</p>}
-          <p className="mt-2 text-xs text-zinc-600">Dernier contrôle : {formatDate(s.lastCheckAt)}</p>
+          {s.lastError && <p className="mt-2 text-xs text-amber-300">{tx('Last monitoring error: {0}', s.lastError)}</p>}
+          <p className="mt-2 text-xs text-zinc-600">{tx('Last check: {0}', formatDate(s.lastCheckAt))}</p>
         </>
       )}
     </Card>
@@ -89,7 +85,7 @@ export function InactivityPauseCard() {
     e.preventDefault();
     try {
       const r = await set.mutateAsync({ inactivity: { enabled: form.enabled, minutes: Number(form.minutes), thresholdPct: Number(form.thresholdPct) } });
-      toast.success(r.inactivity.enabled ? `Pause si l’usine s’arrête ${r.inactivity.minutes} min sans joueur` : 'Pause sur arrêt de l’usine désactivée');
+      toast.success(r.inactivity.enabled ? tx('Pause if the factory stops for {0} min without players', r.inactivity.minutes) : tx('Pause on factory stop disabled'));
     } catch (err) {
       toast.error(describeError(err));
     }
@@ -99,51 +95,44 @@ export function InactivityPauseCard() {
   const dirty =
     s && (form.enabled !== s.inactivity.enabled || Number(form.minutes) !== s.inactivity.minutes || Number(form.thresholdPct) !== s.inactivity.thresholdPct);
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><Factory className="size-4" /> Pause si l’usine s’arrête (début de partie)</span>}>
-      <p className="mb-3 text-sm text-zinc-400">
-        Tant que l’usine n’est pas autonome, une panne la fige sans que personne ne s’en aperçoive. Si quasiment plus aucune machine
-        ne produit pendant le délai choisi et qu’aucun joueur n’est connecté, la partie est mise en pause ; un joueur en jeu reçoit
-        seulement une alerte. La pause se lève au retour d’un joueur. Nécessite le mod Ficsit Remote Monitoring. À couper quand
-        l’usine tourne seule.
-      </p>
+    <Card title={<span className="inline-flex items-center gap-2"><Factory className="size-4" />{' '}{tx('Pause if the factory stops (early game)')}</span>}>
+      <p className="mb-3 text-sm text-zinc-400">{tx('While the factory is not self-sufficient, a breakdown freezes it without anyone noticing. If almost no machine produces for the chosen time and no player is connected, the game is paused; a player in game only gets an alert. The pause is lifted when a player returns. Requires the Ficsit Remote Monitoring mod. Turn it off once the factory runs on its own.')}</p>
       {q.isLoading && <Spinner />}
       {q.error && <ErrorBanner error={q.error} />}
       {s && (
         <>
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <label className="inline-flex min-h-10 items-center gap-2 text-sm">
-              <input type="checkbox" className="size-5 accent-accent" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Activée
-            </label>
-            <Field label="Délai (minutes)">
+              <input type="checkbox" className="size-5 accent-accent" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />{' '}{tx('Enabled')}</label>
+            <Field label={tx('Delay (minutes)')}>
               <input type="number" inputMode="numeric" min={1} max={240} className={`${inputClass} w-24`} value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} />
             </Field>
-            <Field label="Seuil (% de machines en production)">
+            <Field label={tx('Threshold (% of machines producing)')}>
               <input type="number" inputMode="decimal" min={0} max={100} step={1} className={`${inputClass} w-24`} value={form.thresholdPct} onChange={(e) => setForm({ ...form, thresholdPct: e.target.value })} />
             </Field>
             <Button type="submit" variant="primary" loading={set.isPending} disabled={!dirty}>
-              <Save className="size-4" /> Enregistrer
-            </Button>
+              <Save className="size-4" />{' '}{tx('Save')}</Button>
           </form>
           {s.inactivity.enabled && (
             <dl className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
               <div className="rounded-lg bg-zinc-950/60 p-3">
-                <dt className="text-xs text-zinc-500">Usine</dt>
+                <dt className="text-xs text-zinc-500">{tx('Factory')}</dt>
                 <dd className="font-medium">
                   {s.activity
-                    ? `${s.activity.producing} / ${s.activity.configured} machines en production (${s.activity.pct} %)`
-                    : 'Pas de relevé du mod pour l’instant : aucune décision'}
+                    ? tx('{0} / {1} machines producing ({2} %)', s.activity.producing, s.activity.configured, s.activity.pct)
+                    : tx('No data from the mod right now: no decision')}
                 </dd>
               </div>
               <div className="rounded-lg bg-zinc-950/60 p-3">
-                <dt className="text-xs text-zinc-500">État</dt>
+                <dt className="text-xs text-zinc-500">{tx('Status')}</dt>
                 <dd className="font-medium">
-                  {s.managedPause && s.pauseReason === 'inactivity' && <span className="text-amber-300">Partie en pause depuis {formatRelative(s.managedPauseAt).replace('il y a ', '')}</span>}
-                  {!s.managedPause && !s.inactiveSince && <span className="text-emerald-300">L’usine tourne</span>}
+                  {s.managedPause && s.pauseReason === 'inactivity' && <span className="text-amber-300">{tx('Game paused for {0}', formatSince(s.managedPauseAt))}</span>}
+                  {!s.managedPause && !s.inactiveSince && <span className="text-emerald-300">{tx('The factory is running')}</span>}
                   {!s.managedPause && s.inactiveSince && (s.players ?? 0) > 0 && (
-                    <span className="text-amber-300">À l’arrêt depuis {formatRelative(s.inactiveSince).replace('il y a ', '')} · joueur en jeu : alerte seulement</span>
+                    <span className="text-amber-300">{tx('Stopped for {0} · player in game: alert only', formatSince(s.inactiveSince))}</span>
                   )}
                   {!s.managedPause && s.inactiveSince && !(s.players ?? 0) && s.inactivityPauseAt && (
-                    <span className="text-amber-300">À l’arrêt · pause {formatRelative(s.inactivityPauseAt)} si rien ne repart</span>
+                    <span className="text-amber-300">{tx('Stopped · pause {0} if nothing restarts', formatRelative(s.inactivityPauseAt))}</span>
                   )}
                 </dd>
               </div>

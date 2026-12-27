@@ -97,15 +97,15 @@ export class DockerClient {
   }
 
   private async request(path: string, init: UndiciRequestInit = {}, signal?: AbortSignal): Promise<UndiciResponse> {
-    if (!this.enabled) throw new DockerError('docker_disabled', 'Accès Docker non configuré (DOCKER_PROXY_URL)', 503);
+    if (!this.enabled) throw new DockerError('docker_disabled', 'Docker access not configured (DOCKER_PROXY_URL)', 503);
     let res: UndiciResponse;
     try {
       res = await this.fetchImpl(this.url(path), { ...init, signal: signal ?? AbortSignal.timeout(this.timeoutMs) });
     } catch (err) {
-      throw new DockerError('docker_unreachable', `Proxy Docker injoignable : ${err instanceof Error ? err.message : String(err)}`, 503);
+      throw new DockerError('docker_unreachable', `Docker proxy unreachable: ${err instanceof Error ? err.message : String(err)}`, 503);
     }
-    if (res.status === 403) throw new DockerError('docker_forbidden', 'Opération refusée par la garde Docker (liste blanche : état, journaux et redémarrage du conteneur du jeu seulement)', 403);
-    if (res.status === 404) throw new DockerError('container_not_found', `Conteneur « ${this.containerName} » introuvable`, 404);
+    if (res.status === 403) throw new DockerError('docker_forbidden', 'Operation refused by the Docker guard (allow list: status, logs and restart of the game container only)', 403);
+    if (res.status === 404) throw new DockerError('container_not_found', `Container “${this.containerName}” not found`, 404);
     if (res.status >= 400) {
       let msg = `HTTP ${res.status}`;
       try {

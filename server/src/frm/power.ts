@@ -37,7 +37,7 @@ export function forecastCircuit(c: Pick<CircuitView, 'battery' | 'fuseTriggered'
 
 /** « ~4 min », « moins d'une minute », « ~1 h 20 ». */
 export function formatMinutes(min: number): string {
-  if (min < 1) return 'moins d’une minute';
+  if (min < 1) return 'less than a minute';
   if (min < 60) return `~${Math.round(min)} min`;
   const h = Math.floor(min / 60);
   const r = Math.round(min % 60);

@@ -126,7 +126,7 @@ export function toProdStatView(s: FrmProdStat): ProdStatView {
 
 export function toPlayerView(p: FrmPlayer): PlayerView {
   const rot = (p.location as { rotation?: unknown } | undefined)?.rotation;
-  return { id: p.ID, name: p.Name || 'Pionnier', online: p.Online, hp: p.PlayerHP, location: loc(p.location), heading: typeof rot === 'number' && Number.isFinite(rot) ? rot : null, ...(p.Dead ? { dead: true } : {}) };
+  return { id: p.ID, name: p.Name || 'Pioneer', online: p.Online, hp: p.PlayerHP, location: loc(p.location), heading: typeof rot === 'number' && Number.isFinite(rot) ? rot : null, ...(p.Dead ? { dead: true } : {}) };
 }
 
 export function toSwitchView(s: FrmSwitch): SwitchView {

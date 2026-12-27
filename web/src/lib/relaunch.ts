@@ -1,5 +1,5 @@
 /** Après un démarrage du portail ou du jeu, un écran ouvert revient sur la carte en plein écran. */
-export const MAP_FULL_URL = '/factory/carte?plein=1';
+export const MAP_FULL_URL = '/factory/map?plein=1';
 
 export interface Hello {
   /** Change à chaque démarrage du portail. */

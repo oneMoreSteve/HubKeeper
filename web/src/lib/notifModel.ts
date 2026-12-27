@@ -22,7 +22,7 @@ export type NewNotif = Pick<Notif, 'level' | 'title' | 'detail'> & { at?: number
 const MAX = 50;
 /** Même alerte avec des chiffres qui changent (« Batteries à 19 % », « à 18 % »). */
 const same = (a: string, b: string) => a.replace(/\d+ %/g, '%') === b.replace(/\d+ %/g, '%');
-const RESOLVED = /^Rétabli : /;
+const RESOLVED = /^(Rétabli : |Resolved: )/;
 
 /** Alerte du journal : une répétition met à jour sa ligne ; un « Rétabli » clôt la ligne au lieu d'en ajouter une. */
 export function addNotif(list: Notif[], n: NewNotif, id: string, now: number): Notif[] {

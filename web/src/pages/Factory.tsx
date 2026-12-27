@@ -28,14 +28,15 @@ import { TodoView, mapLink } from './factory/TodoView';
 import { UrgentBanner } from './factory/UrgentBanner';
 import { PlayersView } from './factory/PlayersView';
 import { FactoriesView } from './factory/FactoriesView';
+import { tx } from '../i18n';
 
 const PROBLEM_LABEL: Record<MachineProblem, string> = {
-  no_input: 'Ingrédient manquant',
-  output_full: 'Sortie pleine',
-  no_power: 'Sans courant',
-  paused: 'En pause',
-  unconfigured: 'Sans recette',
-  slow: 'Sous-alimentée',
+  no_input: tx('Missing ingredient'),
+  output_full: tx('Output full'),
+  no_power: tx('No power'),
+  paused: tx('Paused'),
+  unconfigured: tx('No recipe'),
+  slow: tx('Underfed#2'),
 };
 const PROBLEM_COLOR: Record<MachineProblem, string> = {
   no_input: 'bg-amber-500/20 text-amber-300',
@@ -45,7 +46,7 @@ const PROBLEM_COLOR: Record<MachineProblem, string> = {
   unconfigured: 'bg-violet-500/20 text-violet-300',
   slow: 'bg-orange-500/20 text-orange-300',
 };
-const GEN_LABEL: Record<GeneratorView['type'], string> = { biomass: 'Biomasse', coal: 'Charbon', fuel: 'Fioul', nuclear: 'Nucléaire', geothermal: 'Géothermie', other: 'Autre' };
+const GEN_LABEL: Record<GeneratorView['type'], string> = { biomass: tx('Biomass'), coal: tx('Coal'), fuel: tx('Fuel#2'), nuclear: tx('Nuclear'), geothermal: tx('Geothermal'), other: tx('Other') };
 
 const mw = (n: number) => `${n >= 1000 ? (n / 1000).toFixed(2) + ' GW' : Math.round(n * 10) / 10 + ' MW'}`;
 
@@ -62,8 +63,7 @@ export function FactoryPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold">
-          Compagnon {o && o.availability !== 'disabled' && <LiveBadge overview={o} />}
+        <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold">{tx('Companion')}{' '}{o && o.availability !== 'disabled' && <LiveBadge overview={o} />}
         </h1>
         <Button
           variant="ghost"
@@ -71,8 +71,8 @@ export function FactoryPage() {
           loading={refresh.isPending}
           disabled={!o || o.availability === 'disabled'}
           className="shrink-0"
-          aria-label="Relever maintenant"
-          title={o?.lastCheckAt ? `Dernier relevé ${formatTime(o.lastCheckAt)}` : 'Relever maintenant'}
+          aria-label={tx('Update now')}
+          title={o?.lastCheckAt ? tx('Last update {0}', formatTime(o.lastCheckAt)) : tx('Update now')}
         >
           <RefreshCw className="size-4" />
         </Button>
@@ -131,22 +131,19 @@ function FactoryView({ view, o }: { view: FactoryViewKey; o: FactoryOverview }) 
 function Unavailable({ o }: { o: FactoryOverview }) {
   if (o.availability === 'disabled') {
     return (
-      <Card title="Intégration désactivée">
-        <p className="text-sm text-zinc-300">
-          Mettez <code className="rounded bg-zinc-800 px-1">FRM_ENABLED=true</code> dans la configuration du backend une fois le mod
-          Ficsit Remote Monitoring installé sur le serveur (voir le README, section « V3 »). Les joueurs n'ont pas besoin du mod.
-        </p>
+      <Card title={tx('Integration disabled')}>
+        <p className="text-sm text-zinc-300">{tx('Set')}{' '}<code className="rounded bg-zinc-800 px-1">FRM_ENABLED=true</code>{' '}{tx('in the backend configuration once the Ficsit Remote Monitoring mod is installed on the server (see the README, “V3” section). Players do not need the mod.')}</p>
       </Card>
     );
   }
   return (
-    <Card title={o.availability === 'unknown' ? 'Premier relevé en cours…' : 'Mod injoignable'}>
-      <p className="text-sm text-zinc-300">{o.reason ?? 'En attente de la première réponse du mod.'}</p>
+    <Card title={o.availability === 'unknown' ? tx('First update in progress…') : tx('Mod unreachable')}>
+      <p className="text-sm text-zinc-300">{o.reason ?? tx('Waiting for the mod’s first response.')}</p>
       {o.availability === 'unavailable' && (
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-400">
-          <li>Le mod doit être installé côté serveur dans <code className="rounded bg-zinc-800 px-1">gamefiles/FactoryGame/Mods</code> (avec SML), puis le serveur redémarré.</li>
-          <li>Vérifiez dans l'onglet <strong>Mods</strong> qu'il apparaît bien.</li>
-          <li>FRM ≥ 1.1 est nécessaire pour répondre sur le port API du jeu.</li>
+          <li>{tx('The mod must be installed on the server in')}{' '}<code className="rounded bg-zinc-800 px-1">gamefiles/FactoryGame/Mods</code>{' '}{tx('(with SML), then the server restarted.')}</li>
+          <li>{tx('Check in the')}{' '}<strong>Mods</strong>{' '}{tx('tab that it shows up.')}</li>
+          <li>{tx('FRM ≥ 1.1 is required to answer on the game’s API port.')}</li>
         </ul>
       )}
     </Card>
@@ -157,7 +154,7 @@ function Unavailable({ o }: { o: FactoryOverview }) {
 function BatteryRow({ c }: { c: CircuitView }) {
   const b = c.battery!;
   const f = c.forecast;
-  const left = f?.minutesLeft != null ? (f.minutesLeft < 1 ? 'moins d’une minute' : f.minutesLeft < 60 ? `~${Math.round(f.minutesLeft)} min` : `~${Math.floor(f.minutesLeft / 60)} h ${String(Math.round(f.minutesLeft % 60)).padStart(2, '0')}`) : null;
+  const left = f?.minutesLeft != null ? (f.minutesLeft < 1 ? tx('less than a minute') : f.minutesLeft < 60 ? `~${Math.round(f.minutesLeft)} min` : `~${Math.floor(f.minutesLeft / 60)} h ${String(Math.round(f.minutesLeft % 60)).padStart(2, '0')}`) : null;
   const tone = f?.level === 'critical' ? 'border-red-500 bg-red-500/10' : f?.level === 'soon' ? 'border-amber-500/60 bg-amber-500/10' : 'border-zinc-800 bg-zinc-950/40';
   const pct = Math.max(0, Math.min(100, Math.round(b.percent)));
   return (
@@ -169,7 +166,7 @@ function BatteryRow({ c }: { c: CircuitView }) {
             Batteries {pct} % <span className="font-normal text-zinc-500">({b.capacity} MWh)</span>
           </span>
           <span className={f?.level === 'critical' ? 'font-bold text-red-300' : f?.level === 'soon' ? 'font-semibold text-amber-300' : 'text-zinc-400'}>
-            {b.differential < 0 ? (left ? `Fusible dans ${left} (déficit ${Math.round(-b.differential)} MW)` : `En décharge (${Math.round(-b.differential)} MW)`) : b.differential > 0 ? `En charge, pleines dans ${b.timeFull}` : 'Stables'}
+            {b.differential < 0 ? (left ? tx('Fuse blows in {0} (deficit {1} MW)', left, Math.round(-b.differential)) : tx('Discharging ({0} MW)', Math.round(-b.differential))) : b.differential > 0 ? tx('Charging, full in {0}', b.timeFull) : tx('Stable')}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
@@ -206,15 +203,15 @@ function PowerTab({ o }: { o: FactoryOverview }) {
 
   async function toggle(id: string, name: string, on: boolean) {
     const ok = await confirm({
-      title: on ? 'Fermer l’interrupteur ?' : 'Ouvrir l’interrupteur ?',
-      message: on ? `« ${name} » sera alimenté.` : `« ${name} » sera coupé : tout ce qui est derrière s’arrête.`,
-      confirmLabel: on ? 'Alimenter' : 'Couper',
+      title: on ? tx('Turn the switch on?') : tx('Turn the switch off?'),
+      message: on ? tx('“{0}” will be powered.', name) : tx('“{0}” will be cut off: everything behind it stops.', name),
+      confirmLabel: on ? tx('Turn on') : tx('Turn off'),
       danger: !on,
     });
     if (!ok) return;
     try {
       await setSwitch.mutateAsync({ id, status: on });
-      toast.success(on ? `« ${name} » alimenté` : `« ${name} » coupé`);
+      toast.success(on ? tx('“{0}” turned on', name) : tx('“{0}” turned off', name));
     } catch (err) {
       toast.error(describeError(err));
     }
@@ -223,29 +220,27 @@ function PowerTab({ o }: { o: FactoryOverview }) {
   return (
     <div className="space-y-4">
       <Segmented
-        label="Vue de l’énergie"
+        label={tx('Power view')}
         value={powerTab}
         onChange={setPowerTab}
         options={[
-          { value: 'circuits', label: `Réseaux (${circuits.length})` },
-          { value: 'generators', label: `Générateurs (${gens.length})` },
-          { value: 'switches', label: 'Interrupteurs' },
+          { value: 'circuits', label: tx('Grids ({0})', circuits.length) },
+          { value: 'generators', label: tx('Generators ({0})', gens.length) },
+          { value: 'switches', label: tx('Switches') },
         ]}
       />
       {powerTab === 'circuits' && (
-      <Card title="Réseaux électriques">
-        {circuits.length === 0 && <EmptyState>Aucun réseau relevé.</EmptyState>}
+      <Card title={tx('Power grids')}>
+        {circuits.length === 0 && <EmptyState>{tx('No grid recorded.')}</EmptyState>}
         <ul className="divide-y divide-zinc-800">
           {circuits.map((c: CircuitView) => (
             <li key={c.groupId} className="space-y-2 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">
-                  Réseau {c.groupId}
-                  {c.fuseTriggered && <span className="ml-2 rounded bg-red-500/20 px-1.5 py-0.5 text-xs text-red-300">fusible grillé</span>}
-                  {!c.fuseTriggered && c.maxConsumed > c.capacity && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-xs text-amber-300">demande &gt; capacité</span>}
+                <span className="font-medium">{tx('Grid {0}', c.groupId)}{c.fuseTriggered && <span className="ml-2 rounded bg-red-500/20 px-1.5 py-0.5 text-xs text-red-300">{tx('fuse blown')}</span>}
+                  {!c.fuseTriggered && c.maxConsumed > c.capacity && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-xs text-amber-300">{tx('demand > capacity')}</span>}
                 </span>
                 <span className="text-sm tabular-nums text-zinc-300">
-                  {mw(c.consumed)} / {mw(c.capacity)} <span className="text-zinc-500">(pic {mw(c.maxConsumed)})</span>
+                  {mw(c.consumed)} / {mw(c.capacity)} <span className="text-zinc-500">{tx('(peak {0})', mw(c.maxConsumed))}</span>
                 </span>
               </div>
               <Gauge value={c.consumed} max={c.capacity} danger={c.fuseTriggered} />
@@ -257,8 +252,8 @@ function PowerTab({ o }: { o: FactoryOverview }) {
 
       )}
       {powerTab === 'generators' && (
-      <Card title={<span className="inline-flex items-center gap-2"><Flame className="size-4" /> Générateurs</span>}>
-        {gens.length === 0 && <EmptyState>Aucun générateur relevé.</EmptyState>}
+      <Card title={<span className="inline-flex items-center gap-2"><Flame className="size-4" />{' '}{tx('Generators')}</span>}>
+        {gens.length === 0 && <EmptyState>{tx('No generator recorded.')}</EmptyState>}
         <div className="space-y-4">
           {byType.map(([type, list]) => {
             const empty = list.filter((g) => g.fuelAmount <= 0 && type !== 'geothermal').length;
@@ -266,7 +261,7 @@ function PowerTab({ o }: { o: FactoryOverview }) {
               <div key={type}>
                 <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold">
                   {GEN_LABEL[type]} <span className="font-normal text-zinc-500">× {list.length}</span>
-                  {empty > 0 && <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-normal text-amber-300">{empty} sans carburant</span>}
+                  {empty > 0 && <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-xs font-normal text-amber-300">{tx('{0} out of fuel', empty)}</span>}
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((g) => (
@@ -275,12 +270,7 @@ function PowerTab({ o }: { o: FactoryOverview }) {
                         <span className="min-w-0 truncate font-medium text-zinc-200">{g.name}</span>
                         <span className="shrink-0 tabular-nums text-zinc-400">{mw(g.producing)} / {mw(g.capacity)}</span>
                       </div>
-                      <div className="mt-1 text-zinc-500">
-                        réseau {g.circuitId}
-                        {type !== 'geothermal' && ` · carburant : ${g.fuelAmount}${g.fuelName ? ` ${g.fuelName}` : ''}`}
-                        {g.supplementPercent !== null && ` · eau ${Math.round(g.supplementPercent)} %`}
-                        {g.isPaused && ' · en pause'}
-                        {g.nuclearWarning && g.nuclearWarning !== 'None' && <span className="text-red-300"> · {g.nuclearWarning}</span>}
+                      <div className="mt-1 text-zinc-500">{tx('grid {0}{1}{2}{3}', g.circuitId, type !== 'geothermal' && tx(' · fuel: {0}{1}', g.fuelAmount, g.fuelName ? ` ${g.fuelName}` : ''), g.supplementPercent !== null && tx(' · water {0} %', Math.round(g.supplementPercent)), g.isPaused && tx(' · paused'))}{g.nuclearWarning && g.nuclearWarning !== 'None' && <span className="text-red-300"> · {g.nuclearWarning}</span>}
                       </div>
                     </div>
                   ))}
@@ -293,22 +283,22 @@ function PowerTab({ o }: { o: FactoryOverview }) {
 
       )}
       {powerTab === 'switches' && (
-      <Card title="Interrupteurs">
+      <Card title={tx('Switches')}>
         {switches.isLoading && <Spinner />}
-        {switches.data && switches.data.switches.length === 0 && <EmptyState>Aucun interrupteur dans l'usine.</EmptyState>}
+        {switches.data && switches.data.switches.length === 0 && <EmptyState>{tx('No switch in the factory.')}</EmptyState>}
         <ul className="divide-y divide-zinc-800">
           {switches.data?.switches.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
               <span className="min-w-0 break-words">
                 {s.name}
-                {s.isPrioritySwitch && <span className="ml-2 rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-400">priorité {s.priority ?? '—'}</span>}
+                {s.isPrioritySwitch && <span className="ml-2 rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-400">{tx('priority {0}', s.priority ?? '—')}</span>}
               </span>
               {isAdmin ? (
                 <Button variant={s.isOn ? 'secondary' : 'primary'} className="min-h-9 shrink-0 px-2 py-1 text-xs" onClick={() => void toggle(s.id, s.name, !s.isOn)} loading={setSwitch.isPending && setSwitch.variables?.id === s.id}>
-                  {s.isOn ? 'Alimenté · couper' : 'Coupé · alimenter'}
+                  {s.isOn ? tx('On · turn off') : tx('Off · turn on')}
                 </Button>
               ) : (
-                <span className={`text-xs ${s.isOn ? 'text-emerald-300' : 'text-zinc-500'}`}>{s.isOn ? 'Alimenté' : 'Coupé'}</span>
+                <span className={`text-xs ${s.isOn ? 'text-emerald-300' : 'text-zinc-500'}`}>{s.isOn ? tx('On') : tx('Off')}</span>
               )}
             </li>
           ))}
@@ -371,7 +361,7 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
   const groups = useMemo(() => {
     const map = new Map<string, MachineView[]>();
     for (const m of filtered) {
-      const key = m.recipe || m.product || 'Sans recette';
+      const key = m.recipe || m.product || tx('No recipe');
       map.set(key, [...(map.get(key) ?? []), m]);
     }
     return [...map.entries()].sort((a, b) => {
@@ -390,23 +380,23 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
   async function toggle(m: MachineView) {
     const resume = m.isPaused;
     const ok = await confirm({
-      title: resume ? 'Relancer la machine ?' : 'Mettre la machine en pause ?',
-      message: `${m.name} — ${m.recipe || m.product}${resume ? ' reprendra la production.' : ' sera mis en veille (standby) jusqu’à ce que vous la relanciez.'}`,
-      confirmLabel: resume ? 'Relancer' : 'Mettre en pause',
+      title: resume ? tx('Resume the machine?') : tx('Pause the machine?'),
+      message: `${m.name} — ${m.recipe || m.product}${resume ? tx(' will resume production.') : tx(' will be put on standby until you resume it.')}`,
+      confirmLabel: resume ? tx('Resume#2') : tx('Pause'),
       danger: !resume,
     });
     if (!ok) return;
     try {
       await setEnabled.mutateAsync({ id: m.id, enabled: resume });
-      toast.success(resume ? 'Machine relancée' : 'Machine mise en pause');
+      toast.success(resume ? tx('Machine resumed') : tx('Machine paused'));
     } catch (err) {
       toast.error(describeError(err));
     }
   }
 
   const chips: { key: Filter; label: string }[] = [
-    { key: 'all', label: 'Toutes' },
-    { key: 'stopped', label: 'À l’arrêt' },
+    { key: 'all', label: tx('All#2') },
+    { key: 'stopped', label: tx('Stopped') },
     { key: 'no_input', label: PROBLEM_LABEL.no_input },
     { key: 'output_full', label: PROBLEM_LABEL.output_full },
     { key: 'no_power', label: PROBLEM_LABEL.no_power },
@@ -418,17 +408,17 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
   return (
     <div className="space-y-4">
       <Segmented
-        label="Vue de la production"
+        label={tx('Production view')}
         value={prodTab}
         onChange={setProdTab}
         options={[
           { value: 'machines', label: `Machines (${list.length})` },
-          { value: 'bilan', label: 'Bilan par article' },
+          { value: 'bilan', label: tx('Balance by item') },
         ]}
       />
       {prodTab === 'bilan' && (
-      <Card title="Bilan par article" actions={<span className="text-xs text-zinc-500">{o.production ? formatDate(o.production.at) : ''}</span>}>
-        {(!o.production || o.production.data.length === 0) && <EmptyState>Pas encore de statistiques de production.</EmptyState>}
+      <Card title={tx('Balance by item')} actions={<span className="text-xs text-zinc-500">{o.production ? formatDate(o.production.at) : ''}</span>}>
+        {(!o.production || o.production.data.length === 0) && <EmptyState>{tx('No production statistics yet.')}</EmptyState>}
         {o.production && o.production.data.length > 0 && (
           <>
             {/* Téléphone : une carte par article */}
@@ -442,8 +432,8 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
                     </span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap gap-x-4 text-xs tabular-nums text-zinc-400">
-                    <span>Produit {p.currentProd.toFixed(1)} <span className="text-zinc-600">/ {p.maxProd.toFixed(0)}</span></span>
-                    <span>Consommé {p.currentConsumed.toFixed(1)} <span className="text-zinc-600">/ {p.maxConsumed.toFixed(0)}</span></span>
+                    <span>{tx('Produced {0}', p.currentProd.toFixed(1))}{' '}<span className="text-zinc-600">/ {p.maxProd.toFixed(0)}</span></span>
+                    <span>{tx('Consumed {0}', p.currentConsumed.toFixed(1))}{' '}<span className="text-zinc-600">/ {p.maxConsumed.toFixed(0)}</span></span>
                   </div>
                 </li>
               ))}
@@ -452,9 +442,9 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase text-zinc-500">
                   <tr>
-                    <th className="py-1 pr-3">Article</th>
+                    <th className="py-1 pr-3">{tx('Item')}</th>
                     <th className="py-1 pr-3 text-right">Production /min</th>
-                    <th className="py-1 pr-3 text-right">Consommation /min</th>
+                    <th className="py-1 pr-3 text-right">{tx('Consumption /min')}</th>
                     <th className="py-1 text-right">Net</th>
                   </tr>
                 </thead>
@@ -484,7 +474,7 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
       {prodTab === 'machines' && (
       <Card
         title={`Machines (${filtered.length}${filtered.length !== list.length ? ` / ${list.length}` : ''})`}
-        actions={<input type="search" className={`${inputClass} w-full py-1 text-sm sm:w-48 sm:text-xs`} placeholder="Rechercher une machine, une recette…" value={search} onChange={(e) => setSearch(e.target.value)} />}
+        actions={<input type="search" className={`${inputClass} w-full py-1 text-sm sm:w-48 sm:text-xs`} placeholder={tx('Search for a machine, a recipe…')} value={search} onChange={(e) => setSearch(e.target.value)} />}
       >
         {/* Filtres : une ligne qui défile sur téléphone, plusieurs lignes au-delà */}
         <div className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
@@ -500,7 +490,7 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
         </div>
         {machines.isLoading && <Spinner />}
         {machines.error && <ErrorBanner error={machines.error} />}
-        {machines.data && list.length === 0 && <EmptyState>Pas encore de relevé des machines (jusqu'à 1 min après le démarrage).</EmptyState>}
+        {machines.data && list.length === 0 && <EmptyState>{tx('No machine data yet (up to 1 min after startup).#2')}</EmptyState>}
         <div className="space-y-2">
           {groups.map(([recipe, ms]) => {
             const producing = ms.filter((m) => m.isProducing).length;
@@ -523,7 +513,7 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
                 >
                   <ChevronDown className={`size-4 shrink-0 text-zinc-500 transition ${open ? 'rotate-180' : ''}`} aria-hidden />
                   <span className="min-w-0 flex-1 truncate font-semibold">{recipe}</span>
-                  {issues > 0 && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">{issues} à voir</span>}
+                  {issues > 0 && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">{tx('{0} to check', issues)}</span>}
                   <span className={`shrink-0 text-sm tabular-nums ${producing === ms.length ? 'text-emerald-300' : 'text-zinc-300'}`}>
                     {producing}/{ms.length}
                   </span>
@@ -555,10 +545,10 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
                       </div>
                       {m.location && (
                         <Link
-                          to={mapLink({ location: m.location, title: `${m.name} — ${m.recipe || m.product || 'sans recette'}`, spots: [] })!}
+                          to={mapLink({ location: m.location, title: `${m.name} — ${m.recipe || m.product || tx('no recipe')}`, spots: [] })!}
                           className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center self-start rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-accent sm:self-center"
-                          aria-label={`Voir ${m.name} sur la carte`}
-                          title="Voir sur la carte"
+                          aria-label={tx('Show {0} on the map', m.name)}
+                          title={tx('Show on map')}
                         >
                           <MapPin className="size-4" />
                         </Link>
@@ -569,10 +559,10 @@ function ProductionTab({ o }: { o: FactoryOverview }) {
                           className="min-h-10 min-w-10 shrink-0 self-start px-2 py-1 text-xs sm:self-center"
                           onClick={() => void toggle(m)}
                           loading={setEnabled.isPending && setEnabled.variables?.id === m.id}
-                          aria-label={m.isPaused ? `Relancer ${m.name}` : `Mettre en pause ${m.name}`}
-                          title={m.isPaused ? 'Relancer' : 'Mettre en pause'}
+                          aria-label={m.isPaused ? tx('Resume {0}', m.name) : tx('Pause {0}', m.name)}
+                          title={m.isPaused ? tx('Resume#2') : tx('Pause')}
                         >
-                          {m.isPaused ? <><Play className="size-4" /> <span className="hidden sm:inline">Relancer</span></> : <><Pause className="size-4" /> <span className="hidden sm:inline">Pause</span></>}
+                          {m.isPaused ? <><Play className="size-4" /> <span className="hidden sm:inline">{tx('Resume#2')}</span></> : <><Pause className="size-4" /> <span className="hidden sm:inline">Pause</span></>}
                         </Button>
                       )}
                     </li>

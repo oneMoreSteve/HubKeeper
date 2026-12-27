@@ -5,13 +5,13 @@ async function main() {
   const config = loadConfig();
   const app = await buildApp(config);
   if (!config.SESSION_SECRET) {
-    app.log.warn('SESSION_SECRET absent : les sessions seront invalidées à chaque redémarrage');
+    app.log.warn('SESSION_SECRET missing: sessions will be invalidated at every restart');
   }
   await app.listen({ port: config.PORT, host: config.HOST });
-  app.log.info(`HubKeeper → serveur de jeu https://${config.SF_HOST}:${config.SF_PORT}`);
+  app.log.info(`HubKeeper → game server https://${config.SF_HOST}:${config.SF_PORT}`);
 
   const shutdown = async (signal: string) => {
-    app.log.info({ signal }, 'Arrêt');
+    app.log.info({ signal }, 'Shutdown');
     await app.close();
     process.exit(0);
   };

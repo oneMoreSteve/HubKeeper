@@ -1,11 +1,11 @@
-# Stack Unraid SÉPARÉE : interface d'administration + garde Docker en liste blanche.
-# Ne contient PAS le serveur de jeu : le déployer ou le mettre à jour ne touche jamais au conteneur
-# satisfactory-server (qui reste dans sa propre stack).
+# SEPARATE Unraid stack: HubKeeper + Docker allow-list guard.
+# Does NOT contain the game server: deploying or updating it never touches the container
+# satisfactory-server (which stays in its own stack).
 #
-# Sur le NAS :  /mnt/user/appdata/hubkeeper/app   ← code (ce dépôt)
+# On the NAS:  /mnt/user/appdata/hubkeeper/app   ← code (this repository)
 #               /mnt/user/appdata/hubkeeper/app/.env
-#               /mnt/user/appdata/hubkeeper/data  ← comptes, état (persistant)
-# Lancement :   cd /mnt/user/appdata/hubkeeper/app && docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
+#               /mnt/user/appdata/hubkeeper/data  ← accounts, state (persistent)
+# Start:       cd /mnt/user/appdata/hubkeeper/app && docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
 name: hubkeeper
 
 services:
@@ -22,8 +22,8 @@ services:
     environment:
       DOCKER_PROXY_URL: http://docker-proxy:2375
       DOCKER_CONTAINER_NAME: satisfactory-server
-      # Dossier parent monté en lecture seule : aucun dossier n'est créé dans les fichiers du jeu,
-      # même si Mods n'existe pas encore.
+      # Parent folder mounted read-only: no folder is created in the game files,
+      # even if Mods does not exist yet.
       MODS_DIR: /data/factorygame/Mods
       BACKUPS_DIR: /data/backups
       STATE_DIR: /data/state
@@ -34,11 +34,11 @@ services:
       - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
       - /mnt/user/appdata/hubkeeper/data:/data/state
     networks:
-      - sfadmin
-      # Réseau de la stack du jeu : permet de joindre le serveur web interne du mod FRM
-      # (http://satisfactory-server:8080) sans publier ce port sur le réseau local.
+      - hubkeeper-internal
+      # The game stack's network: gives access to the FRM mod's own web server
+      # (http://satisfactory-server:8080) without publishing that port on the LAN.
       - game
-    # Durcissement : système de fichiers en lecture seule (état dans /data/state), aucune capacité Linux.
+    # Hardening: read-only file system (state in /data/state), no Linux capabilities.
     read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
@@ -50,9 +50,9 @@ services:
     depends_on:
       - docker-proxy
 
-  # Garde du socket Docker en LISTE BLANCHE (docker-guard/guard.mjs) : seul conteneur à voir le socket.
-  # N'autorise que GET …/{nom}/json, GET …/{nom}/logs et POST …/{nom}/restart?t≤120 pour le conteneur
-  # GUARD_CONTAINER ; tout le reste (create, exec, autres conteneurs, images, volumes…) → 403.
+  # Docker socket guard with an ALLOW LIST (docker-guard/guard.mjs): the only container that sees the socket.
+  # Allows only GET …/{name}/json, GET …/{name}/logs and POST …/{name}/restart?t≤120 for the container
+  # GUARD_CONTAINER; everything else (create, exec, other containers, images, volumes…) → 403.
   docker-proxy:
     build:
       context: ../../docker-guard
@@ -62,8 +62,8 @@ services:
     environment:
       GUARD_CONTAINER: satisfactory-server
       GUARD_MAX_RESTART_T: 120
-    # Utilisateur non root ; accès au socket par le groupe docker de l'hôte (281 sur Unraid,
-    # à adapter avec DOCKER_GID : stat -c %g /var/run/docker.sock).
+    # Non-root user; access to the socket through the host's docker group (281 on Unraid,
+    # change it with DOCKER_GID: stat -c %g /var/run/docker.sock).
     user: '65534:65534'
     group_add:
       - '${DOCKER_GID:-281}'
@@ -77,12 +77,13 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
-      - sfadmin
-    # Aucun port publié : joignable uniquement depuis le réseau interne sfadmin.
+      - hubkeeper-internal
+    # No published port: reachable only from the internal network.
 
 networks:
-  sfadmin:
+  hubkeeper-internal:
     driver: bridge
   game:
     external: true
-    name: satisfactory_server_default
+    # Find it with: docker inspect satisfactory-server -f '{{json .NetworkSettings.Networks}}'
+    name: ${GAME_NETWORK:-satisfactory_server_default}

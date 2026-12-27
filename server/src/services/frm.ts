@@ -27,7 +27,6 @@ import { ActivityTracker, classifyMachine } from '../frm/faults.js';
 import { SatisfactoryApiError, SatisfactoryUnreachableError } from '../sfapi/errors.js';
 import { AlertEngine, type Alert, type AlertEvent } from './factoryAlerts.js';
 import type { Notifier } from './notifier.js';
-import { translateFrm, UNTRANSLATED_ENDPOINTS } from '../i18n/fr.js';
 
 export interface FrmClient {
   frm(endpoint: string, data?: Record<string, unknown>, token?: string): Promise<unknown>;
@@ -177,7 +176,7 @@ export class FrmService {
   private setLive(live: boolean): void {
     if (live === this.live) return;
     this.live = live;
-    this.log.info({ live }, live ? 'Joueur en ligne : relevés en direct' : 'Aucun joueur : relevés espacés');
+    this.log.info({ live }, live ? 'Player online: live updates' : 'No players: slower updates');
     // En passant en direct, on relève tout de suite ; en repassant au rythme lent, on replanifie.
     if (this.running) for (const topic of ['power', 'factory'] as const) {
       if (live) void this.run(topic);
@@ -201,8 +200,6 @@ export class FrmService {
 
   private async read<T>(endpoint: string, schema: z.ZodType<T, unknown>): Promise<T[]> {
     const raw = await this.opts.client.frm(endpoint);
-    // Noms du jeu en français (le serveur dédié ne connaît que l'anglais).
-    if (!UNTRANSLATED_ENDPOINTS.has(endpoint)) translateFrm(raw);
     const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' && 'data' in (raw as object) ? (raw as { data: unknown }).data : raw;
     const list = Array.isArray(arr) ? arr : arr === undefined || arr === null ? [] : [arr];
     const out: T[] = [];
@@ -225,7 +222,7 @@ export class FrmService {
     this.lastCheckAt = new Date(this.now()).toISOString();
     if (err instanceof SatisfactoryUnreachableError) {
       // Serveur hors ligne / en chargement : on garde les derniers instantanés, pas de verdict sur le mod.
-      this.reason = 'Serveur de jeu injoignable';
+      this.reason = 'Game server unreachable';
       return;
     }
     this.consecutiveFailures++;
@@ -233,10 +230,10 @@ export class FrmService {
       this.availability = 'unavailable';
       this.reason =
         err.httpStatus === 404 || /unknown|not found|introuvable/i.test(err.message)
-          ? 'Le mod Ficsit Remote Monitoring ne répond pas sur le port API : il n’est probablement pas installé sur le serveur.'
-          : `Réponse du serveur : ${err.errorCode} ${err.message}`;
+          ? 'The Ficsit Remote Monitoring mod is not answering on the API port: it is probably not installed on the server.'
+          : `Server response: ${err.errorCode} ${err.message}`;
     } else {
-      this.reason = `${what} : ${err instanceof Error ? err.message : String(err)}`;
+      this.reason = `${what}: ${err instanceof Error ? err.message : String(err)}`;
       if (this.consecutiveFailures >= 3) this.availability = 'unavailable';
     }
   }
@@ -326,7 +323,7 @@ export class FrmService {
       if (t.kind === 'raised') {
         void this.opts.notifier.send({ title: t.alert.title, message: t.alert.message, level: t.alert.level, at: t.at, key: t.alert.key });
       } else if (t.alert.level === 'critical') {
-        void this.opts.notifier.send({ title: `Rétabli : ${t.alert.title}`, message: 'Le problème n’est plus détecté.', level: 'info', at: t.at, key: t.alert.key });
+        void this.opts.notifier.send({ title: `Resolved: ${t.alert.title}`, message: 'The problem is no longer detected.', level: 'info', at: t.at, key: t.alert.key });
       }
     }
   }
@@ -337,7 +334,7 @@ export class FrmService {
    * et plusieurs visiteurs simultanés partagent la même requête.
    */
   async fetchCached<T>(endpoint: string, schema: z.ZodType<T, unknown>, ttlMs: number): Promise<Stamped<T[]>> {
-    if (!this.opts.enabled) throw new Error('Intégration Ficsit Remote Monitoring désactivée');
+    if (!this.opts.enabled) throw new Error('Ficsit Remote Monitoring integration disabled');
     const now = this.now();
     const hit = this.cache.get(endpoint);
     if (hit && now - hit.at < ttlMs && !hit.pending) return { data: hit.data as T[], at: new Date(hit.at).toISOString() };

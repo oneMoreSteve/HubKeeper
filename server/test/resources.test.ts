@@ -12,14 +12,14 @@ describe('buildResources', () => {
       { ID: 'n1', Name: 'Fer', Purity: 'Pure', Exploited: true, features: { geometry: { coordinates: { x: 1100, y: 950 } } } },
       { ID: 'n2', Name: 'Fer', Purity: 'Impure', Exploited: true, features: { geometry: { coordinates: { x: 90500, y: 0 } } } },
       { ID: 'n3', Name: 'Fer', Purity: 'Normal', Exploited: false, features: { geometry: { coordinates: { x: 5000, y: 5000 } } } },
-      { ID: 'n4', Name: 'Charbon', Purity: 'Pure', Exploited: false, features: { geometry: { coordinates: { x: 1050, y: 1000 } } } },
+      { ID: 'n4', Name: 'Coal', Purity: 'Pure', Exploited: false, features: { geometry: { coordinates: { x: 1050, y: 1000 } } } },
     ].map((n) => resourceNodeSchema.parse(n));
     const v = buildResources(ex, nodes);
     expect(v.extractors.find((e) => e.id === 'm1')!.purity).toBe('Pure'); // le charbon plus proche est ignoré
     expect(v.extractors.find((e) => e.id === 'm2')!.purity).toBe('Impure');
     const fer = v.byResource.find((r) => r.name === 'Fer')!;
     expect(fer).toMatchObject({ extractors: 2, producing: 1, current: 60, max: 90, nodes: { total: 3, exploited: 2, free: { Impure: 0, Normal: 1, Pure: 0 } } });
-    expect(v.byResource.find((r) => r.name === 'Charbon')!.nodes.free.Pure).toBe(1);
+    expect(v.byResource.find((r) => r.name === 'Coal')!.nodes.free.Pure).toBe(1);
   });
   it('lit les puretés FRM', () => {
     expect(purityOf('RP_Inpure')).toBe('Impure');

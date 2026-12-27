@@ -9,6 +9,7 @@ import { Button, Card, EmptyState, Field, Spinner, inputClass } from '../compone
 import { useConfirm } from '../hooks/useConfirm';
 import { useIsAdmin } from '../hooks/useMe';
 import { formatBytes, formatDate, formatDuration, parseSaveDateTime, suggestSaveName } from '../lib/format';
+import { pl, tx } from '../i18n';
 
 export function SavesPage() {
   const sessions = useSessions();
@@ -28,7 +29,7 @@ export function SavesPage() {
     const name = saveName.trim() || suggestSaveName(activeSession);
     try {
       await saveGame.mutateAsync(name);
-      toast.success(`Sauvegarde « ${name} » créée`);
+      toast.success(tx('Save “{0}” created', name));
       setSaveName('');
     } catch (err) {
       toast.error(describeError(err));
@@ -37,23 +38,20 @@ export function SavesPage() {
 
   async function onLoad(save: SaveHeader) {
     const ok = await confirm({
-      title: 'Charger cette sauvegarde ?',
+      title: tx('Load this save?'),
       message: (
-        <>
-          Le serveur va charger <strong>{save.saveName}</strong> (session « {save.sessionName} »). La partie en cours est interrompue,
-          les joueurs connectés sont déconnectés et l'API sera indisponible le temps du chargement.
-          {activeSession && activeSession !== save.sessionName && (
-            <p className="mt-2 text-amber-300">Attention : la session active est « {activeSession} », vous changez de session.</p>
+        <>{tx('The server will load')}{' '}<strong>{save.saveName}</strong>{' '}{tx('(session “{0}”). The current game is interrupted, connected players are disconnected and the API will be unavailable while loading.', save.sessionName)}{activeSession && activeSession !== save.sessionName && (
+            <p className="mt-2 text-amber-300">{tx('Warning: the active session is “{0}”, you are switching sessions.', activeSession)}</p>
           )}
         </>
       ),
-      confirmLabel: 'Charger',
+      confirmLabel: tx('Load'),
       danger: true,
     });
     if (!ok) return;
     try {
       await loadGame.mutateAsync({ saveName: save.saveName, enableAdvancedGameSettings: save.isCreativeModeEnabled });
-      toast.info(`Chargement de « ${save.saveName} » demandé`);
+      toast.info(tx('Loading of “{0}” requested', save.saveName));
     } catch (err) {
       toast.error(describeError(err));
     }
@@ -61,14 +59,14 @@ export function SavesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Sauvegardes</h1>
+      <h1 className="text-2xl font-bold">{tx('Saves')}</h1>
 
       {isAdmin && (
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Sauvegarder maintenant">
+        <Card title={tx('Save now')}>
           <form onSubmit={onSaveNow} className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
-              <Field label="Nom de la sauvegarde" hint="Laissez vide pour un nom horodaté. Le serveur peut ajuster le nom.">
+              <Field label={tx('Save name')} hint={tx('Leave empty for a timestamped name. The server may adjust the name.')}>
                 <input
                   className={inputClass}
                   value={saveName}
@@ -80,8 +78,7 @@ export function SavesPage() {
               </Field>
             </div>
             <Button type="submit" variant="primary" loading={saveGame.isPending} disabled={loading || !status.data?.state?.isGameRunning}>
-              <Save className="size-4" /> Sauvegarder
-            </Button>
+              <Save className="size-4" />{' '}{tx('Save#2')}</Button>
           </form>
         </Card>
 
@@ -92,12 +89,12 @@ export function SavesPage() {
       {isAdmin && <CalculatorCard latest={latestSave(sessions.data?.sessions ?? [], activeSession)} />}
 
       <Card
-        title="Sessions et sauvegardes"
-        actions={<span className="text-xs text-zinc-500">{sessions.data ? `${sessions.data.sessions.reduce((n, s) => n + s.saveHeaders.length, 0)} fichiers` : ''}</span>}
+        title={tx('Sessions and saves')}
+        actions={<span className="text-xs text-zinc-500">{sessions.data ? tx('{0} file(s)', sessions.data.sessions.reduce((n, s) => n + s.saveHeaders.length, 0)) : ''}</span>}
       >
         {sessions.isLoading && <Spinner />}
         {sessions.error && <ErrorBanner error={sessions.error} />}
-        {sessions.data && sessions.data.sessions.length === 0 && <EmptyState>Aucune sauvegarde sur le serveur.</EmptyState>}
+        {sessions.data && sessions.data.sessions.length === 0 && <EmptyState>{tx('No saves on the server.')}</EmptyState>}
         <div className="space-y-5">
           {sessions.data?.sessions
             .slice()
@@ -105,20 +102,18 @@ export function SavesPage() {
             .map((session) => (
               <div key={session.sessionName}>
                 <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
-                  {session.sessionName === activeSession && <Star className="size-4 fill-accent text-accent" aria-label="Session active" />}
+                  {session.sessionName === activeSession && <Star className="size-4 fill-accent text-accent" aria-label={tx('Active session')} />}
                   {session.sessionName}
-                  <span className="text-xs font-normal text-zinc-500">{session.saveHeaders.length} save{session.saveHeaders.length > 1 ? 's' : ''}</span>
+                  <span className="text-xs font-normal text-zinc-500">{tx('{0} save{1}', session.saveHeaders.length, pl(session.saveHeaders.length))}</span>
                 </h3>
                 <ul className="divide-y divide-zinc-800 overflow-hidden rounded-lg border border-zinc-800">
                   {session.saveHeaders.map((save) => (
                     <li key={save.saveName} className="flex flex-col gap-2 bg-zinc-950/40 p-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <div className="truncate font-medium">{save.saveName}</div>
-                        <div className="text-xs text-zinc-500">
-                          {formatDate(parseSaveDateTime(save.saveDateTime))} · {formatDuration(save.playDurationSeconds)} de jeu
-                          {save.isModdedSave && <span className="ml-2 rounded bg-violet-500/20 px-1.5 py-0.5 text-violet-300">moddée</span>}
-                          {save.isCreativeModeEnabled && <span className="ml-2 rounded bg-sky-500/20 px-1.5 py-0.5 text-sky-300">options avancées</span>}
-                          {save.isEditedSave && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-amber-300">éditée</span>}
+                        <div className="text-xs text-zinc-500">{tx('{0} · {1} played', formatDate(parseSaveDateTime(save.saveDateTime)), formatDuration(save.playDurationSeconds))}{save.isModdedSave && <span className="ml-2 rounded bg-violet-500/20 px-1.5 py-0.5 text-violet-300">{tx('modded')}</span>}
+                          {save.isCreativeModeEnabled && <span className="ml-2 rounded bg-sky-500/20 px-1.5 py-0.5 text-sky-300">{tx('advanced options')}</span>}
+                          {save.isEditedSave && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-amber-300">{tx('edited')}</span>}
                         </div>
                       </div>
                       {isAdmin && (
@@ -128,11 +123,10 @@ export function SavesPage() {
                           download={`${save.saveName}.sav`}
                           className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-zinc-800 px-3 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-700"
                         >
-                          <Download className="size-4" /> <span className="sm:hidden lg:inline">Télécharger</span>
+                          <Download className="size-4" /> <span className="sm:hidden lg:inline">{tx('Download')}</span>
                         </a>
                         <Button onClick={() => void onLoad(save)} disabled={loading} loading={loadGame.isPending && loadGame.variables?.saveName === save.saveName}>
-                          <PlayCircle className="size-4" /> Charger
-                        </Button>
+                          <PlayCircle className="size-4" />{' '}{tx('Load')}</Button>
                       </div>
                       )}
                     </li>
@@ -163,21 +157,18 @@ function UploadCard({ disabled }: { disabled: boolean }) {
     const saveName = (name.trim() || file.name.replace(/\.sav$/i, '')).trim();
     if (load) {
       const ok = await confirm({
-        title: 'Importer et charger ?',
+        title: tx('Import and load?'),
         message: (
-          <>
-            La sauvegarde <strong>{saveName}</strong> sera importée puis chargée immédiatement : la partie en cours est interrompue et les
-            joueurs déconnectés.
-          </>
+          <>{tx('The save')}{' '}<strong>{saveName}</strong>{' '}{tx('will be imported then loaded immediately: the current game is interrupted and players are disconnected.')}</>
         ),
-        confirmLabel: 'Importer et charger',
+        confirmLabel: tx('Import and load'),
         danger: true,
       });
       if (!ok) return;
     }
     try {
       await upload.mutateAsync({ file, saveName, load, advanced });
-      toast.success(load ? `« ${saveName} » importée, chargement en cours` : `« ${saveName} » importée`);
+      toast.success(load ? tx('“{0}” imported, loading', saveName) : tx('“{0}” imported', saveName));
       setFile(null);
       setName('');
       if (fileRef.current) fileRef.current.value = '';
@@ -187,9 +178,9 @@ function UploadCard({ disabled }: { disabled: boolean }) {
   }
 
   return (
-    <Card title="Importer une sauvegarde">
+    <Card title={tx('Import a save')}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Fichier .sav">
+        <Field label={tx('.sav file')}>
           <input
             ref={fileRef}
             type="file"
@@ -204,20 +195,17 @@ function UploadCard({ disabled }: { disabled: boolean }) {
           />
         </Field>
         {file && <p className="text-xs text-zinc-500">{file.name} · {formatBytes(file.size)}</p>}
-        <Field label="Nom sur le serveur">
+        <Field label={tx('Name on the server')}>
           <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} disabled={disabled} />
         </Field>
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="inline-flex items-center gap-2">
-            <input type="checkbox" checked={load} onChange={(e) => setLoad(e.target.checked)} className="size-4 accent-accent" /> Charger après l'import
-          </label>
+            <input type="checkbox" checked={load} onChange={(e) => setLoad(e.target.checked)} className="size-4 accent-accent" />{' '}{tx('Load after import')}</label>
           <label className="inline-flex items-center gap-2">
-            <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} className="size-4 accent-accent" disabled={!load} /> Options de jeu avancées
-          </label>
+            <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} className="size-4 accent-accent" disabled={!load} />{' '}{tx('Advanced game options')}</label>
         </div>
         <Button type="submit" variant="primary" disabled={!file || disabled} loading={upload.isPending}>
-          <FolderUp className="size-4" /> Importer
-        </Button>
+          <FolderUp className="size-4" />{' '}{tx('Import')}</Button>
       </form>
       {dialog}
     </Card>
@@ -238,15 +226,12 @@ function latestSave(sessions: { sessionName: string; saveHeaders: SaveHeader[] }
 /** Voir la partie en détail dans Satisfactory Calculator (outil communautaire), à partir de la dernière sauvegarde. Lecture seule. */
 function CalculatorCard({ latest }: { latest: SaveHeader | null }) {
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><MapIcon className="size-4" /> Voir l’usine en détail</span>}>
+    <Card title={<span className="inline-flex items-center gap-2"><MapIcon className="size-4" />{' '}{tx('See the factory in detail')}</span>}>
       <div className="space-y-3 text-sm text-zinc-300">
-        <p>
-          Satisfactory Calculator (outil de la communauté) affiche le plan complet de la partie à partir d’une sauvegarde : chaque bâtiment, tapis et
-          gisement. Le portail ne modifie jamais la sauvegarde.
-        </p>
+        <p>{tx('Satisfactory Calculator (a community tool) shows the full layout of the game from a save: every building, belt and resource node. The portal never modifies the save.')}</p>
         <ol className="list-decimal space-y-1 pl-5 text-zinc-400">
-          <li>Téléchargez la dernière sauvegarde ci-dessous.</li>
-          <li>Ouvrez la carte interactive de Satisfactory Calculator, puis choisissez le fichier téléchargé.</li>
+          <li>{tx('Download the latest save below.')}</li>
+          <li>{tx('Open the Satisfactory Calculator interactive map, then choose the downloaded file.')}</li>
         </ol>
         <div className="flex flex-wrap gap-2">
           {latest ? (
@@ -255,10 +240,9 @@ function CalculatorCard({ latest }: { latest: SaveHeader | null }) {
               download={`${latest.saveName}.sav`}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 font-semibold text-zinc-950 hover:bg-accent-strong"
             >
-              <Download className="size-4" /> Télécharger « {latest.saveName} »
-            </a>
+              <Download className="size-4" />{' '}{tx('Download “{0}”', latest.saveName)}</a>
           ) : (
-            <span className="text-zinc-500">Aucune sauvegarde sur le serveur pour l’instant.</span>
+            <span className="text-zinc-500">{tx('No save on the server yet.')}</span>
           )}
           <a
             href="https://satisfactory-calculator.com/fr/interactive-map"
@@ -266,8 +250,7 @@ function CalculatorCard({ latest }: { latest: SaveHeader | null }) {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-700 px-4 font-semibold hover:bg-zinc-800"
           >
-            <ExternalLink className="size-4" /> Ouvrir Satisfactory Calculator
-          </a>
+            <ExternalLink className="size-4" />{' '}{tx('Open Satisfactory Calculator')}</a>
         </div>
       </div>
     </Card>

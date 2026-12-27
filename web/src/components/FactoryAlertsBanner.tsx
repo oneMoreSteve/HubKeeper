@@ -1,6 +1,7 @@
 import { AlertOctagon, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router';
 import type { FactoryAlert } from '../api/types';
+import { tx } from '../i18n';
 
 /** Bandeau global (toutes pages) des alertes usine critiques ou importantes. */
 export function FactoryAlertsBanner({ alerts }: { alerts: FactoryAlert[] | undefined }) {
@@ -18,7 +19,7 @@ export function FactoryAlertsBanner({ alerts }: { alerts: FactoryAlert[] | undef
       <Icon className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0">
         <div className="font-semibold">
-          {shown.length === 1 ? shown[0]!.title : `${shown.length} alertes usine`}
+          {shown.length === 1 ? shown[0]!.title : tx('{0} factory alerts', shown.length)}
         </div>
         <div className="truncate opacity-80">{shown.length === 1 ? shown[0]!.message : shown.map((a) => a.title).join(' · ')}</div>
       </div>

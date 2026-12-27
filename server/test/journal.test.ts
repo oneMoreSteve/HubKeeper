@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { JournalService } from '../src/services/journal.js';
 import type { ServerGameState } from '../src/sfapi/types.js';
 
-const base: ServerGameState = { activeSessionName: 'Usine', numConnectedPlayers: 0, playerLimit: 4, techTier: 2, activeSchematic: "/x/Schematic_2-3.Schematic_2-3_C'", gamePhase: "/x/GP_Project_Assembly_Phase_1.GP_Project_Assembly_Phase_1'", isGameRunning: true, totalGameDuration: 0, isGamePaused: false, averageTickRate: 30, autoLoadSessionName: '' };
+const base: ServerGameState = { activeSessionName: 'Factory', numConnectedPlayers: 0, playerLimit: 4, techTier: 2, activeSchematic: "/x/Schematic_2-3.Schematic_2-3_C'", gamePhase: "/x/GP_Project_Assembly_Phase_1.GP_Project_Assembly_Phase_1'", isGameRunning: true, totalGameDuration: 0, isGamePaused: false, averageTickRate: 30, autoLoadSessionName: '' };
 
 async function make() {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'sf-journal-'));
@@ -27,13 +27,13 @@ describe('JournalService', () => {
     j.observeGameState({ ...base, numConnectedPlayers: 2, techTier: 3, activeSchematic: "/x/Schematic_3-1.Schematic_3-1_C'", gamePhase: "/x/GP_Project_Assembly_Phase_2.GP_Project_Assembly_Phase_2'", isGamePaused: true });
     const titles = j.list().map((e) => e.title).reverse();
     expect(titles).toEqual([
-      '2 joueurs connectés',
-      'Serveur injoignable',
-      'Serveur de nouveau en ligne',
-      'Tier technologique 3 atteint',
-      'Nouveau palier sélectionné au HUB (3-1)',
-      'Ascenseur spatial : phase 2',
-      'Partie en pause',
+      '2 players connected',
+      'Server unreachable',
+      'Server back online',
+      'Tech tier 3 reached',
+      'New milestone selected at the HUB (3-1)',
+      'Space Elevator: phase 2',
+      'Game paused',
     ]);
   });
 
@@ -50,15 +50,15 @@ describe('JournalService', () => {
     j.observeSchematics([{ ID: 'a', Name: 'A', ClassName: 'a', TechTier: 1, Type: 'Milestone', Locked: false, Purchased: true, DepLocked: false, Cost: [] }]);
     j.observeSchematics([
       { ID: 'a', Name: 'A', ClassName: 'a', TechTier: 1, Type: 'Milestone', Locked: false, Purchased: true, DepLocked: false, Cost: [] },
-      { ID: 'b', Name: 'Logistique', ClassName: 'b', TechTier: 3, Type: 'Milestone', Locked: false, Purchased: true, DepLocked: false, Cost: [] },
+      { ID: 'b', Name: 'Logistics', ClassName: 'b', TechTier: 3, Type: 'Milestone', Locked: false, Purchased: true, DepLocked: false, Cost: [] },
     ]);
     const msg = { TimeStamp: 1700000000, ServerTimeStamp: 0, Sender: 'Léa', Type: 'Player', Message: 'Salut' };
     j.observeChat([msg]);
     j.observeChat([msg]);
     const titles = j.list().map((e) => e.title);
-    expect(titles).toContain('Léa s’est connecté·e');
-    expect(titles).toContain('Alex s’est déconnecté·e');
-    expect(titles).toContain('Palier 3 débloqué : Logistique');
+    expect(titles).toContain('Léa joined');
+    expect(titles).toContain('Alex left');
+    expect(titles).toContain('Milestone 3 unlocked: Logistics');
     expect(titles.filter((t) => t === 'Salut')).toHaveLength(1);
     expect(titles.some((t) => t.includes('Un joueur'))).toBe(false);
     await j.flush();
@@ -66,7 +66,7 @@ describe('JournalService', () => {
     await again.load();
     again.observeChat([msg]);
     expect(again.list({ kinds: ['chat'] })).toHaveLength(1);
-    expect(again.list({ kinds: ['progress'] })[0]!.title).toBe('Palier 3 débloqué : Logistique');
+    expect(again.list({ kinds: ['progress'] })[0]!.title).toBe('Milestone 3 unlocked: Logistics');
   });
 
   it('garde au plus max événements et filtre par type', async () => {
@@ -90,21 +90,21 @@ describe('JournalService', () => {
     after.reconcileAlerts([alert('fuse:1')]);
     const titles = after.list({ kinds: ['alert'] }).map((e) => e.title);
     expect(titles.filter((t) => t === 'Alerte fuse:1')).toHaveLength(1);
-    expect(titles).toContain('Rétabli : Alerte fuse:2');
+    expect(titles).toContain('Resolved: Alerte fuse:2');
     await after.flush();
   });
 
   it('au démarrage, ouvre la session des joueurs déjà en jeu et clôt celles des joueurs partis entre-temps ; note les morts', async () => {
     const { j, tick } = await make();
-    j.add({ kind: 'player', level: 'info', title: 'Max s’est connecté·e', actor: 'Max' });
+    j.add({ kind: 'player', level: 'info', title: 'Max joined', actor: 'Max' });
     const pl = (name: string, online: boolean, dead = false) => ({ id: name, name, online, hp: 100, location: null, ...(dead ? { dead } : {}) });
     tick();
     j.observePlayers([pl('Léa', true), pl('Max', false)]);
-    expect(j.list().map((e) => e.title)).toEqual(expect.arrayContaining(['Léa s’est connecté·e', 'Max s’est déconnecté·e']));
+    expect(j.list().map((e) => e.title)).toEqual(expect.arrayContaining(['Léa joined', 'Max left']));
     const n = j.list().length;
     tick();
     j.observePlayers([pl('Léa', true, true), pl('Max', false)]);
     expect(j.list().length).toBe(n + 1);
-    expect(j.list().map((e) => e.title)).toContain('Léa est mort·e');
+    expect(j.list().map((e) => e.title)).toContain('Léa died');
   });
 });

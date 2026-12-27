@@ -66,12 +66,12 @@ export function kindOf(className: string, name = ''): CollectibleKind | null {
 }
 
 export const KIND_LABEL: Record<CollectibleKind, string> = {
-  slug1: 'Limace bleue',
-  slug2: 'Limace jaune',
-  slug3: 'Limace violette',
+  slug1: 'Blue power slug',
+  slug2: 'Yellow power slug',
+  slug3: 'Purple power slug',
   somersloop: 'Somersloop',
-  mercer: 'Sphère de Mercer',
-  pod: 'Module de largage',
+  mercer: 'Mercer Sphere',
+  pod: 'Drop pod',
 };
 /** Icône FRM de chaque type (www/map/classnamed, ou normal/markers pour le module de largage). */
 export const KIND_ICON: Partial<Record<CollectibleKind, string>> = {

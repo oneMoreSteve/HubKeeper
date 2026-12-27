@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { type FaultGroup, faultOfKey } from './faults';
 import { addNotif, dismiss, syncFaults, type NewNotif, type Notif } from './notifModel';
+import { tx } from '../i18n';
 
 export type { Notif } from './notifModel';
 
@@ -8,7 +9,7 @@ const KEY = 'sfadmin.notifs';
 let list: Notif[] = (() => {
   try {
     const v: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(v) ? (v as Notif[]).filter((n) => n.key || (!n.spots && !n.title.startsWith('Rétabli : '))) : [];
+    return Array.isArray(v) ? (v as Notif[]).filter((n) => n.key || (!n.spots && !n.title.startsWith(tx('Resolved: ')))) : [];
   } catch {
     return [];
   }

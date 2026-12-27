@@ -1,11 +1,12 @@
 import { X } from 'lucide-react';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import type { PlanBelt, PlanCable, PlanJoint, PlanLine, PlanResponse } from '../../api/types';
+import { tx } from '../../i18n';
 
 /** Couleur d'un convoyeur selon son niveau (Mk.1 à Mk.6), distincte des couleurs d'état. */
 export const BELT_COLOR = ['#d4d4d8', '#38bdf8', '#a78bfa', '#fde047', '#f472b6', '#fb923c'];
 export const beltColor = (mk: number) => BELT_COLOR[Math.min(BELT_COLOR.length, Math.max(1, mk)) - 1]!;
-const JOINT: Record<PlanJoint['k'], string> = { splitter: 'Sé', merger: 'Gr', lift: '↕' };
+const JOINT: Record<PlanJoint['k'], string> = { splitter: tx('Sp'), merger: tx('Me'), lift: '↕' };
 /** Largeur d'un convoyeur au sol et écart entre deux flèches de sens (cm). */
 const BELT_W = 130;
 const ARROW_GAP = 500;
@@ -198,7 +199,7 @@ export function BeltSheet({ belt, onClose }: { belt: PlanBelt | null; onClose: (
     return () => window.removeEventListener('keydown', onKey);
   }, [belt, onClose]);
   if (!belt) return null;
-  const none = 'non relié';
+  const none = tx('not connected');
   return (
     <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/50 md:items-end md:justify-start md:bg-transparent md:p-6 md:pt-24" onClick={onClose}>
       <div
@@ -211,20 +212,20 @@ export function BeltSheet({ belt, onClose }: { belt: PlanBelt | null; onClose: (
         <div className="flex items-start gap-3">
           <span className="mt-1 h-3 w-10 shrink-0 rounded-full" style={{ background: beltColor(belt.mk) }} aria-hidden />
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Convoyeur</div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{tx('Conveyor')}</div>
             <h2 className="text-lg font-bold leading-snug">{belt.n}</h2>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer" className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={tx('Close')} className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-800">
             <X className="size-5" />
           </button>
         </div>
         <div className="divide-y divide-zinc-800">
-          <Row label="Débit maximal" value={`${belt.rate} objets/min`} />
-          <Row label="Vient de" value={belt.from ?? none} tone={belt.from ? '' : 'text-red-300'} />
-          <Row label="Va vers" value={belt.to ?? none} tone={belt.to ? '' : 'text-red-300'} />
+          <Row label={tx('Maximum rate')} value={`${belt.rate} objets/min`} />
+          <Row label={tx('Comes from')} value={belt.from ?? none} tone={belt.from ? '' : 'text-red-300'} />
+          <Row label={tx('Goes to')} value={belt.to ?? none} tone={belt.to ? '' : 'text-red-300'} />
         </div>
-        {(belt.open0 || belt.open1) && <p className="rounded-xl border border-red-500/50 bg-red-500/10 p-3 text-sm text-red-200">{belt.open0 && belt.open1 ? 'Aucun des deux bouts n’est relié.' : belt.open0 ? 'L’entrée de ce convoyeur n’est pas reliée.' : 'La sortie de ce convoyeur n’est pas reliée.'}</p>}
-        <p className="text-xs text-zinc-500">Le jeu fournit la capacité du convoyeur, pas ce qui y circule en ce moment.</p>
+        {(belt.open0 || belt.open1) && <p className="rounded-xl border border-red-500/50 bg-red-500/10 p-3 text-sm text-red-200">{belt.open0 && belt.open1 ? tx('Neither end is connected.') : belt.open0 ? tx('The input of this conveyor is not connected.') : tx('The output of this conveyor is not connected.')}</p>}
+        <p className="text-xs text-zinc-500">{tx('The game provides the conveyor’s capacity, not what is currently moving on it.')}</p>
       </div>
     </div>
   );

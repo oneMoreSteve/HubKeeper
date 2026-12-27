@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { tx } from '../i18n';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
@@ -66,7 +67,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export const inputClass =
   'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-60';
 
-export function Spinner({ label = 'Chargement…' }: { label?: string }) {
+export function Spinner({ label = tx('Loading…') }: { label?: string }) {
   return (
     <div className="flex items-center gap-2 text-sm text-zinc-400">
       <Loader2 className="size-4 animate-spin" /> {label}

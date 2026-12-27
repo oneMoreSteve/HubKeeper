@@ -1,3 +1,4 @@
+import { toFrench } from '../i18n/translate.js';
 import { fetch as undiciFetch } from 'undici';
 
 export type NotifyLevel = 'info' | 'warning' | 'critical';
@@ -12,6 +13,7 @@ export interface Notification {
 export type NotifyFormat = 'auto' | 'discord' | 'ntfy' | 'json';
 
 export interface NotifierOptions {
+  lang?: 'en' | 'fr';
   webhookUrl?: string;
   format?: NotifyFormat;
   fetchImpl?: typeof undiciFetch;
@@ -27,10 +29,14 @@ export function detectFormat(url: string, format: NotifyFormat = 'auto'): Exclud
   return 'json';
 }
 
+/** Un en-tête HTTP n'accepte que l'ASCII : les autres titres sont encodés (RFC 2047, compris par ntfy). */
+const headerText = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s, 'utf8').toString('base64')}?=`);
+
 /** Envoie une notification vers un webhook (Discord, ntfy, ou JSON générique). */
 export class Notifier {
   readonly enabled: boolean;
   private readonly url: string;
+  private readonly lang: 'en' | 'fr';
   private readonly format: Exclude<NotifyFormat, 'auto'>;
   private readonly fetchImpl: typeof undiciFetch;
   private readonly log: NonNullable<NotifierOptions['log']>;
@@ -38,12 +44,14 @@ export class Notifier {
   constructor(opts: NotifierOptions = {}) {
     this.url = opts.webhookUrl ?? '';
     this.enabled = this.url.length > 0;
+    this.lang = opts.lang ?? 'en';
     this.format = detectFormat(this.url, opts.format);
     this.fetchImpl = opts.fetchImpl ?? undiciFetch;
     this.log = opts.log ?? { warn: () => {} };
   }
 
-  buildRequest(n: Notification): { headers: Record<string, string>; body: string } {
+  buildRequest(raw: Notification): { headers: Record<string, string>; body: string } {
+    const n = this.lang === 'fr' ? { ...raw, title: toFrench(raw.title), message: toFrench(raw.message) } : raw;
     switch (this.format) {
       case 'discord':
         return {
@@ -54,7 +62,7 @@ export class Notifier {
         return {
           headers: {
             'Content-Type': 'text/plain; charset=utf-8',
-            Title: n.title,
+            Title: headerText(n.title),
             Priority: n.level === 'critical' ? '5' : n.level === 'warning' ? '4' : '3',
             Tags: n.level === 'critical' ? 'rotating_light' : n.level === 'warning' ? 'warning' : 'information_source',
           },
@@ -71,12 +79,12 @@ export class Notifier {
     try {
       const res = await this.fetchImpl(this.url, { method: 'POST', headers: req.headers, body: req.body, signal: AbortSignal.timeout(10_000) });
       if (res.status >= 400) {
-        this.log.warn({ status: res.status }, 'Webhook de notification refusé');
+        this.log.warn({ status: res.status }, 'Notification webhook refused');
         return false;
       }
       return true;
     } catch (err) {
-      this.log.warn({ err: err instanceof Error ? err.message : String(err) }, 'Webhook de notification injoignable');
+      this.log.warn({ err: err instanceof Error ? err.message : String(err) }, 'Notification webhook unreachable');
       return false;
     }
   }

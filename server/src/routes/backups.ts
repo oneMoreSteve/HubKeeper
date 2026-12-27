@@ -11,7 +11,7 @@ export default async function backupsRoutes(app: FastifyInstance, opts: { config
 
   app.get<{ Params: { name: string } }>('/:name/download', { preHandler: app.requireAdmin }, async (req, reply) => {
     const file = await openBackup(dir, req.params.name);
-    if (!file) return reply.code(404).send(errorBody('not_found', 'Backup introuvable', 404, 'backend'));
+    if (!file) return reply.code(404).send(errorBody('not_found', 'Backup not found', 404, 'backend'));
     reply.header('Content-Type', file.contentType);
     reply.header('Content-Disposition', `attachment; filename="${file.fileName.replace(/["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);
     if (file.size !== null) reply.header('Content-Length', String(file.size));

@@ -28,7 +28,7 @@ export default async function dockerRoutes(app: FastifyInstance, opts: { docker:
   app.get('/logs', { preHandler: app.requireAdmin }, async (req, reply) => {
     const q = logsQuery.safeParse(req.query);
     const tail = q.success ? q.data.tail : 200;
-    if (!docker.enabled) return reply.code(503).send(errorBody('docker_disabled', 'Accès Docker non configuré', 503, 'docker'));
+    if (!docker.enabled) return reply.code(503).send(errorBody('docker_disabled', 'Docker access not configured', 503, 'docker'));
 
     const abort = new AbortController();
     req.raw.on('close', () => abort.abort());
@@ -79,8 +79,8 @@ export default async function dockerRoutes(app: FastifyInstance, opts: { docker:
       throw err;
     }
     tracker.markLoading();
-    req.log.warn('Redémarrage du conteneur du serveur de jeu demandé');
-    app.journal.add({ kind: 'admin', level: 'warning', title: 'Redémarrage du conteneur du jeu', actor: req.user?.displayName });
+    req.log.warn('Game server container restart requested');
+    app.journal.add({ kind: 'admin', level: 'warning', title: 'Game container restarted', actor: req.user?.displayName });
     return { ok: true };
   });
 }

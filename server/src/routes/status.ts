@@ -30,8 +30,8 @@ function factoryAlerts(frm: FrmService | undefined, idle: IdlePauseService | und
       list.unshift({
         key: 'inactivity',
         level: 'warning',
-        title: 'L’usine est à l’arrêt',
-        message: `Moins de ${s.inactivity.thresholdPct} % des machines produisent depuis ${min} min${s.players ? ' — joueur en jeu, pas de pause' : ''}.`,
+        title: 'The factory has stopped',
+        message: `Fewer than ${s.inactivity.thresholdPct} % of machines have been producing for ${min} min${s.players ? ' — player in game, no pause' : ''}.`,
         since: s.inactiveSince,
         notify: false,
       });
@@ -98,7 +98,7 @@ export default async function statusRoutes(
 
   app.post('/shutdown', { preHandler: app.requireAdmin }, async (req) => {
     await opts.client.shutdown();
-    app.journal.add({ kind: 'admin', level: 'warning', title: 'Arrêt du serveur demandé depuis le portail', actor: req.user?.displayName });
+    app.journal.add({ kind: 'admin', level: 'warning', title: 'Server stop requested from the portal', actor: req.user?.displayName });
     opts.tracker.markLoading();
     return { ok: true };
   });

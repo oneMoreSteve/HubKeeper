@@ -21,20 +21,20 @@ export interface OptionMeta {
 export const KNOWN_OPTIONS: OptionMeta[] = [
   {
     key: 'FG.DSAutoPause',
-    label: 'Pause automatique',
-    description: 'Met la partie en pause quand aucun joueur n’est connecté.',
+    label: 'Auto pause',
+    description: 'Pauses the game when no player is connected.',
     type: 'boolean',
   },
   {
     key: 'FG.DSAutoSaveOnDisconnect',
-    label: 'Sauvegarde à la déconnexion',
-    description: 'Sauvegarde automatiquement quand un joueur se déconnecte.',
+    label: 'Save on disconnect',
+    description: 'Saves automatically when a player disconnects.',
     type: 'boolean',
   },
   {
     key: 'FG.AutosaveInterval',
-    label: 'Intervalle d’autosave',
-    description: 'Temps entre deux sauvegardes automatiques.',
+    label: 'Autosave interval',
+    description: 'Time between two automatic saves.',
     type: 'number',
     unit: 's',
     min: 60,
@@ -43,8 +43,8 @@ export const KNOWN_OPTIONS: OptionMeta[] = [
   },
   {
     key: 'FG.ServerRestartTimeSlot',
-    label: 'Redémarrage automatique',
-    description: 'Valeur en minutes telle que stockée par le serveur (1440 = 24 h, valeur par défaut). Le jeu l’affiche en heures.',
+    label: 'Automatic restart',
+    description: 'Value in minutes as stored by the server (1440 = 24 h, default). The game shows it in hours.',
     type: 'number',
     unit: 'min',
     min: 0,
@@ -53,39 +53,39 @@ export const KNOWN_OPTIONS: OptionMeta[] = [
   },
   {
     key: 'FG.SendGameplayData',
-    label: 'Envoi de données de jeu',
-    description: 'Envoie des statistiques de jeu anonymes à Coffee Stain Studios.',
+    label: 'Gameplay data',
+    description: 'Sends anonymous gameplay statistics to Coffee Stain Studios.',
     type: 'boolean',
   },
   {
     key: 'FG.NetworkQuality',
-    label: 'Qualité réseau',
-    description: 'Plus élevée = chargements client plus rapides, au prix de la charge serveur.',
+    label: 'Network quality',
+    description: 'Higher = faster client loading, at the cost of server load.',
     type: 'select',
     choices: [
-      { value: '0', label: 'Faible' },
-      { value: '1', label: 'Moyenne' },
-      { value: '2', label: 'Élevée' },
+      { value: '0', label: 'Low' },
+      { value: '1', label: 'Medium' },
+      { value: '2', label: 'High' },
       { value: '3', label: 'Ultra' },
     ],
     needsRestart: true,
   },
   {
     key: 'FG.EnableSeasonalEvents',
-    label: 'Événements saisonniers',
-    description: 'Active FICSMAS et les autres événements saisonniers.',
+    label: 'Seasonal events',
+    description: 'Enables FICSMAS and other seasonal events.',
     type: 'boolean',
   },
   {
     key: 'FG.AgreeToCrashUpload',
-    label: 'Envoi des rapports de plantage',
-    description: 'Transmet les rapports de plantage à Coffee Stain Studios.',
+    label: 'Crash reports',
+    description: 'Sends crash reports to Coffee Stain Studios.',
     type: 'boolean',
   },
   {
     key: 'FG.WeatherPreset',
-    label: 'Préréglage météo',
-    description: 'Identifiant numérique du préréglage météo (0 = par défaut). Valeurs documentées nulle part : à modifier avec prudence.',
+    label: 'Weather preset',
+    description: 'Numeric ID of the weather preset (0 = default). The values are not documented anywhere: change with care.',
     type: 'text',
   },
 ];
@@ -133,14 +133,14 @@ export function normalizeOptionValue(key: string, raw: string | number | boolean
     }
     case 'number': {
       const n = typeof raw === 'number' ? raw : Number(String(raw).replace(',', '.'));
-      if (!Number.isFinite(n)) throw new Error(`Valeur numérique invalide pour ${meta.label}`);
-      if (meta.min !== undefined && n < meta.min) throw new Error(`${meta.label} : minimum ${meta.min}`);
-      if (meta.max !== undefined && n > meta.max) throw new Error(`${meta.label} : maximum ${meta.max}`);
+      if (!Number.isFinite(n)) throw new Error(`Invalid numeric value for ${meta.label}`);
+      if (meta.min !== undefined && n < meta.min) throw new Error(`${meta.label}: minimum ${meta.min}`);
+      if (meta.max !== undefined && n > meta.max) throw new Error(`${meta.label}: maximum ${meta.max}`);
       return Number.isInteger(n) ? `${n}.0` : String(n);
     }
     case 'select': {
       const v = String(raw);
-      if (!meta.choices?.some((c) => c.value === v)) throw new Error(`Valeur inconnue pour ${meta.label}`);
+      if (!meta.choices?.some((c) => c.value === v)) throw new Error(`Unknown value for ${meta.label}`);
       return v;
     }
     default:

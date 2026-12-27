@@ -85,7 +85,7 @@ export function buildResources(extractors: FrmExtractor[], nodes: FrmResourceNod
     return g;
   };
   for (const e of ex) {
-    const g = get(e.resource || 'Inconnu');
+    const g = get(e.resource || 'Unknown');
     g.extractors++;
     if (e.isProducing) g.producing++;
     g.current = Math.round((g.current + e.current) * 10) / 10;

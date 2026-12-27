@@ -200,7 +200,7 @@ export function buildPlan(input: { buildings: PlanRaw[]; joints: PlanRaw[]; lift
       const id = dir ? cur.ConnectedTo1 : cur.ConnectedTo0;
       if (!linked(dir ? cur.Connected1 : cur.Connected0, id)) return null;
       const next = conveyors.get(id ?? '');
-      if (!next) return names.get(id ?? '') || 'autre bâtiment';
+      if (!next) return names.get(id ?? '') || 'other building';
       cur = next;
     }
     return null;

@@ -148,7 +148,7 @@ export function buildFactories(input: { machines: MachineView[]; extractors: Res
     // Nom d'après ce que l'usine fabrique (pas ce qu'elle extrait), de préférence ce qu'elle a en trop.
     const made = new Set((z as FactoryZone & { made?: string[] }).made ?? []);
     const main = z.exports.find((f) => made.has(f.key)) ?? [...z.items].filter((f) => made.has(f.key)).sort((a, b) => b.produced - a.produced)[0] ?? z.exports[0] ?? z.items[0];
-    z.name = main ? `Usine ${main.name.toLowerCase()}` : `Usine ${z.kinds[0]?.name.toLowerCase() ?? ''}`.trim();
+    z.name = main ? `${main.name} factory` : z.kinds[0] ? `${z.kinds[0].name} factory` : 'Factory';
   }
   for (const z of zones) delete (z as FactoryZone & { made?: string[] }).made;
   // Deux usines au même nom automatique : on les numérote.
