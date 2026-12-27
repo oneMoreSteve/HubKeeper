@@ -1,0 +1,88 @@
+# Stack Unraid SÉPARÉE : interface d'administration + garde Docker en liste blanche.
+# Ne contient PAS le serveur de jeu : le déployer ou le mettre à jour ne touche jamais au conteneur
+# satisfactory-server (qui reste dans sa propre stack).
+#
+# Sur le NAS :  /mnt/user/appdata/satisfactory-admin/app   ← code (ce dépôt)
+#               /mnt/user/appdata/satisfactory-admin/app/.env
+#               /mnt/user/appdata/satisfactory-admin/data  ← comptes, état (persistant)
+# Lancement :   cd /mnt/user/appdata/satisfactory-admin/app && docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
+name: satisfactory-admin
+
+services:
+  satisfactory-admin:
+    build:
+      context: ../..
+      args:
+        PUID: 99
+        PGID: 100
+    image: satisfactory-admin:local
+    container_name: satisfactory-admin
+    restart: unless-stopped
+    env_file: ../../.env
+    environment:
+      DOCKER_PROXY_URL: http://docker-proxy:2375
+      DOCKER_CONTAINER_NAME: satisfactory-server
+      # Dossier parent monté en lecture seule : aucun dossier n'est créé dans les fichiers du jeu,
+      # même si Mods n'existe pas encore.
+      MODS_DIR: /data/factorygame/Mods
+      BACKUPS_DIR: /data/backups
+      STATE_DIR: /data/state
+    ports:
+      - '3080:3080'
+    volumes:
+      - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame:/data/factorygame:ro
+      - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
+      - /mnt/user/appdata/satisfactory-admin/data:/data/state
+    networks:
+      - sfadmin
+      # Réseau de la stack du jeu : permet de joindre le serveur web interne du mod FRM
+      # (http://satisfactory-server:8080) sans publier ce port sur le réseau local.
+      - game
+    # Durcissement : système de fichiers en lecture seule (état dans /data/state), aucune capacité Linux.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 512
+    depends_on:
+      - docker-proxy
+
+  # Garde du socket Docker en LISTE BLANCHE (docker-guard/guard.mjs) : seul conteneur à voir le socket.
+  # N'autorise que GET …/{nom}/json, GET …/{nom}/logs et POST …/{nom}/restart?t≤120 pour le conteneur
+  # GUARD_CONTAINER ; tout le reste (create, exec, autres conteneurs, images, volumes…) → 403.
+  docker-proxy:
+    build:
+      context: ../../docker-guard
+    image: satisfactory-admin-docker-guard:local
+    container_name: satisfactory-admin-docker-proxy
+    restart: unless-stopped
+    environment:
+      GUARD_CONTAINER: satisfactory-server
+      GUARD_MAX_RESTART_T: 120
+    # Utilisateur non root ; accès au socket par le groupe docker de l'hôte (281 sur Unraid,
+    # à adapter avec DOCKER_GID : stat -c %g /var/run/docker.sock).
+    user: '65534:65534'
+    group_add:
+      - '${DOCKER_GID:-281}'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 64m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - sfadmin
+    # Aucun port publié : joignable uniquement depuis le réseau interne sfadmin.
+
+networks:
+  sfadmin:
+    driver: bridge
+  game:
+    external: true
+    name: satisfactory_server_default

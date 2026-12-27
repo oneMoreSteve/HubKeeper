@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-accent: #fa9549;
+  --color-accent-strong: #e8762a;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+
+/* Zone sûre iPhone (encoche / barre d'accueil) */
+.safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+
+/* Carte : machine arrêtée faute de ressources — halo qui s'étend et repère qui clignote. */
+.map-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-halo 1.6s ease-out infinite;
+}
+.map-blink {
+  animation: map-blink 1.2s ease-in-out infinite;
+}
+@keyframes map-halo {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes map-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-halo { animation: none; opacity: 0.45; }
+  .map-blink { animation: none; }
+}
+
+/* Carte : un glisser ou un appui long ne sélectionne rien et n'ouvre pas le menu de l'appareil. */
+.map-surface,
+.map-surface * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

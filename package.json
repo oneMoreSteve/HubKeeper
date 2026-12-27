@@ -1,0 +1,36 @@
+{
+  "name": "satisfactory-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interface web d'administration pour un serveur d\u00e9di\u00e9 Satisfactory (API HTTPS officielle).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "token": "node server/dist/cli/token.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p server && tsc --noEmit -p web",
+    "test": "vitest run --root server && vitest run --root web",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "mock": "npm run mock -w server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0",
+    "vitest": "^3.0.0"
+  }
+}

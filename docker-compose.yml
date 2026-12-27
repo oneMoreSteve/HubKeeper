@@ -1,0 +1,76 @@
+# Exemple pour Unraid (Docker Compose Manager) : interface d'admin + garde Docker en liste blanche.
+# Le serveur de jeu lui-même (robtme/satisfactory-server) reste dans sa propre stack.
+name: satisfactory-admin
+
+services:
+  satisfactory-admin:
+    build: .
+    # image: ghcr.io/VOTRE_COMPTE/satisfactory-admin:latest   # si vous publiez l'image
+    container_name: satisfactory-admin
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DOCKER_PROXY_URL: http://docker-proxy:2375
+      DOCKER_CONTAINER_NAME: satisfactory-server
+      MODS_DIR: /data/factorygame/Mods
+    ports:
+      - '3080:3080'
+    volumes:
+      # Lecture seule : mods et backups de l'image du serveur de jeu (V2)
+      # Parent monté en lecture seule (n'invente pas de dossier Mods dans les fichiers du jeu)
+      - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame:/data/factorygame:ro
+      - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
+      # État persistant du backend (pause automatique différée)
+      - /mnt/user/appdata/satisfactory-admin/data:/data/state
+    networks:
+      - sfadmin
+    # Durcissement : système de fichiers en lecture seule (état dans /data/state), aucune capacité Linux.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 512
+    depends_on:
+      - docker-proxy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3080/api/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Garde du socket Docker en LISTE BLANCHE (docker-guard/guard.mjs) : seul conteneur à voir le socket.
+  # N'autorise que GET …/{nom}/json, GET …/{nom}/logs et POST …/{nom}/restart?t≤120 pour le conteneur
+  # GUARD_CONTAINER ; tout le reste (create, exec, autres conteneurs, images, volumes…) → 403.
+  docker-proxy:
+    build:
+      context: ./docker-guard
+    image: satisfactory-admin-docker-guard:local
+    container_name: satisfactory-admin-docker-proxy
+    restart: unless-stopped
+    environment:
+      GUARD_CONTAINER: satisfactory-server
+      GUARD_MAX_RESTART_T: 120
+    # Utilisateur non root ; accès au socket par le groupe docker de l'hôte (281 sur Unraid,
+    # à adapter avec DOCKER_GID : stat -c %g /var/run/docker.sock).
+    user: '65534:65534'
+    group_add:
+      - '${DOCKER_GID:-281}'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 64m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - sfadmin
+    # Aucun port publié : joignable uniquement depuis le réseau interne sfadmin.
+
+networks:
+  sfadmin:
+    driver: bridge

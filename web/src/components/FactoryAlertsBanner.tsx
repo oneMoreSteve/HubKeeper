@@ -1,0 +1,27 @@
+import { AlertOctagon, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router';
+import type { FactoryAlert } from '../api/types';
+
+/** Bandeau global (toutes pages) des alertes usine critiques ou importantes. */
+export function FactoryAlertsBanner({ alerts }: { alerts: FactoryAlert[] | undefined }) {
+  const shown = (alerts ?? []).filter((a) => a.level !== 'info');
+  if (shown.length === 0) return null;
+  const critical = shown.some((a) => a.level === 'critical');
+  const Icon = critical ? AlertOctagon : AlertTriangle;
+  return (
+    <Link
+      to="/factory"
+      className={`mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
+        critical ? 'border-red-500/50 bg-red-950/50 text-red-100' : 'border-amber-500/50 bg-amber-950/40 text-amber-100'
+      }`}
+    >
+      <Icon className="mt-0.5 size-5 shrink-0" />
+      <div className="min-w-0">
+        <div className="font-semibold">
+          {shown.length === 1 ? shown[0]!.title : `${shown.length} alertes usine`}
+        </div>
+        <div className="truncate opacity-80">{shown.length === 1 ? shown[0]!.message : shown.map((a) => a.title).join(' · ')}</div>
+      </div>
+    </Link>
+  );
+}

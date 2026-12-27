@@ -1,0 +1,98 @@
+# Stack Unraid complète : serveur de jeu (inchangé) + Satisfactory Admin + garde Docker en liste blanche.
+# À coller dans Docker → Compose → votre stack « satisfactory », avec le fichier .env à côté
+# (voir deploy/unraid/.env.example). Le code de l'interface doit être présent dans
+# /mnt/user/appdata/satisfactory-admin (voir README, section « Tester sur Unraid »).
+
+services:
+  # ------------------------------------------------------------------ serveur de jeu (votre service, tel quel)
+  satisfactory-server:
+    container_name: satisfactory-server
+    hostname: satisfactory-server
+    image: robtme/satisfactory-server:latest
+    ports:
+      - '7777:7777/tcp'
+      - '7777:7777/udp'
+      - '8888:8888/tcp'
+    volumes:
+      - /mnt/user/appdata/satisfactory:/config
+    environment:
+      - MAXPLAYERS=3
+      - PUID=99
+      - PGID=100
+      - STEAMBETA=false
+      - SKIPUPDATE=false
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+
+  # ------------------------------------------------------------------ interface d'administration
+  satisfactory-admin:
+    container_name: satisfactory-admin
+    build:
+      context: /mnt/user/appdata/satisfactory-admin
+      args:
+        PUID: 99
+        PGID: 100
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Même réseau Compose que le jeu : on le joint par son nom de service, sans passer par l'IP du NAS.
+      SF_HOST: satisfactory-server
+      SF_PORT: 7777
+      DOCKER_PROXY_URL: http://docker-proxy:2375
+      DOCKER_CONTAINER_NAME: satisfactory-server
+      MODS_DIR: /data/mods
+      BACKUPS_DIR: /data/backups
+      STATE_DIR: /data/state
+    ports:
+      - '3080:3080'
+    volumes:
+      - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame/Mods:/data/mods:ro
+      - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
+      # État persistant du backend (pause automatique différée)
+      - /mnt/user/appdata/satisfactory-admin/data:/data/state
+    networks:
+      - default
+      - sfadmin-internal
+    depends_on:
+      - docker-proxy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3080/api/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ------------------------------------------------------------------ garde Docker en liste blanche
+  # Seul conteneur à voir le socket ; n'autorise que l'état, les journaux et le redémarrage de
+  # satisfactory-server (docker-guard/guard.mjs). Tout le reste → 403.
+  docker-proxy:
+    container_name: satisfactory-admin-docker-proxy
+    build:
+      context: /mnt/user/appdata/satisfactory-admin/app/docker-guard
+    image: satisfactory-admin-docker-guard:local
+    restart: unless-stopped
+    environment:
+      GUARD_CONTAINER: satisfactory-server
+      GUARD_MAX_RESTART_T: 120
+    user: '65534:65534'
+    group_add:
+      - '${DOCKER_GID:-281}'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 64m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - sfadmin-internal
+    # Aucun port publié, joignable uniquement par satisfactory-admin.
+
+networks:
+  sfadmin-internal:
+    driver: bridge
+    internal: true
