@@ -1,24 +1,125 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="120" alt="HubKeeper logo">
+
 # HubKeeper
 
-A self-hosted companion and admin portal for a **Satisfactory 1.x dedicated server**: live map, factory
-health, goals, saves and server settings, from a phone or a second screen.
+**Keep an eye on your Satisfactory factory, even when you are not in the game.**
 
-*[Version française](README.fr.md)*
+A live map, clear alerts and your server's controls,<br>on your phone or on the screen next to the one you play on.
 
-> HubKeeper is an unofficial, community-made tool. It is not affiliated with or endorsed by Coffee Stain
-> Studios. Satisfactory is a trademark of its owner. HubKeeper ships no game assets.
+[Install it](#install-it) · [What you need](#what-you-need) · [Documentation](#documentation) · [Français](README.fr.md)
 
-- **Know when to come back.** A blown fuse, a dry power plant or a starving line shows up at once, with the
-  reason and the place on the map.
-- **See your factory.** Real-size machines, conveyors and power grids on a live map that follows the players.
-- **Know what to build next.** Current milestone, what is delivered, what is left, what is in storage.
-- **Run the server without the game client.** Saves, options, logs, restart, and a pause when nobody plays.
-- **Share it safely.** Administrator and viewer accounts. The game token never reaches the browser.
-- **English and French**, chosen per person.
+<img src="docs/images/map.en.webp" alt="Live map: machines, conveyors, storage and players" width="100%">
 
-HubKeeper never edits your save files. It is designed for a home network and a few players.
+</div>
 
-## How it works
+## Your factory, seen from above
+
+Every machine at its real size, every conveyor with its direction, every power grid in its own colour. The map
+follows you while you play, shows where your friends are, and a machine changes colour the moment something is wrong.
+
+## Know what is wrong, and where
+
+You come back to the game and something is off. HubKeeper already knows: the generator with no coal, the smelters
+waiting for ore, the full container. Each problem gives its reason, its distance and a link to the spot on the map.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/todo.en.webp" alt="To-do list, most urgent first"></td>
+<td width="50%"><img src="docs/images/dashboard.en.webp" alt="Dashboard"></td>
+</tr>
+</table>
+
+## See what slows you down
+
+What each line really makes, what is missing, and what is left to deliver for the next milestone.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/production.en.webp" alt="Production balance"></td>
+<td width="50%"><img src="docs/images/goals.en.webp" alt="Goals"></td>
+</tr>
+</table>
+
+## Always at hand
+
+<div align="center">
+<img src="docs/images/phone-dashboard.en.webp" width="31%" alt="Dashboard on a phone">
+<img src="docs/images/phone-map.en.webp" width="31%" alt="Map on a phone">
+<img src="docs/images/phone-todo.en.webp" width="31%" alt="To-do list on a phone">
+</div>
+
+## Your server, without starting the game
+
+Save, load, download or import a game. Change the options, read the logs, restart. And let the factory pause by
+itself when nobody has played for a while.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/saves.en.webp" alt="Saves"></td>
+<td width="50%"><img src="docs/images/settings.en.webp" alt="Server settings"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/docker.en.webp" alt="Live logs and restart"></td>
+<td width="50%"><img src="docs/images/console.en.webp" alt="Server console"></td>
+</tr>
+</table>
+
+## Invite your friends with a QR code
+
+Type a first name, show the code: they scan it, choose their password, and they are in. They see everything and
+can break nothing.
+
+<div align="center"><img src="docs/images/invite.en.webp" width="70%" alt="Invitation with a QR code"></div>
+
+## Install it
+
+On the machine that will host HubKeeper, with Docker:
+
+```bash
+git clone https://github.com/oneMoreSteve/HubKeeper.git hubkeeper
+cd hubkeeper
+./install.sh
+```
+
+The script looks for your game server, asks for what it cannot guess, then gives you a link. Open it, create your
+account, and a short guide does the rest. **It never changes or restarts the game server.**
+
+## What you need
+
+| | HubKeeper alone | With the free mod [Ficsit Remote Monitoring](https://ficsit.app/mod/FicsitRemoteMonitoring) |
+|---|:---:|:---:|
+| Server state, saves, settings, console | ✓ | ✓ |
+| Accounts, invitations, history | ✓ | ✓ |
+| Live map, machines, power, production | | ✓ |
+| Alerts, to-do list, goals, players' names | | ✓ |
+
+The mod goes **on the server only**: players have nothing to install. You also need a Satisfactory 1.x dedicated
+server and a machine with Docker. HubKeeper was built with the `robtme/satisfactory-server` image on Unraid;
+other setups should work but have not been tested.
+
+## Good to know
+
+- **Your save files are never edited.** HubKeeper reads the game and uses its official commands.
+- **It stays at home.** No account to create elsewhere, no tracking. The game's access token never reaches the browser.
+- **English and French**, chosen by each person.
+- **Free and open source**, under the [AGPL-3.0](LICENSE) license.
+
+<sub>HubKeeper is an unofficial, community-made tool. It is not affiliated with or endorsed by Coffee Stain Studios.
+Satisfactory is a trademark of its owner. HubKeeper ships no game assets: the map background
+comes from the mod installed on your server. The screenshots show an invented factory; the map they show belongs to
+Coffee Stain Studios.</sub>
+
+---
+
+## Documentation
+
+<details>
+<summary><b>How it works</b></summary>
 
 The backend talks to the server's **official HTTPS API** (`POST https://<ip>:7777/api/v1`) and keeps the
 admin token to itself; the browser only talks to the backend, behind a password. Everything about the
@@ -29,18 +130,17 @@ only**. Without the mod you still get the dashboard, saves, settings, history an
 It was built for the Docker image [`robtme/satisfactory-server`](https://github.com/robtme/satisfactory-server)
 on Unraid. Other setups should work by adapting the paths in the compose file, but have not been tested.
 
-## Installation
+</details>
 
-### Requirements
+<details>
+<summary><b>Installation in detail</b></summary>
 
 - A running, **claimed** game server with an administrator password.
 - The API port (the game port, `7777/tcp` by default) reachable from the HubKeeper container.
 - Docker with Docker Compose v2.
 
-### Quick install
-
 ```bash
-git clone <this repository's URL> hubkeeper
+git clone https://github.com/oneMoreSteve/HubKeeper.git hubkeeper
 cd hubkeeper
 ./install.sh
 ```
@@ -71,7 +171,10 @@ takes one to three minutes.
 for 7 days, can be cancelled, and only creates a viewer account. The guest chooses their own password. They must be
 able to reach HubKeeper: same home network, or VPN.
 
-### By hand
+</details>
+
+<details>
+<summary><b>Install by hand</b></summary>
 
 `cp .env.example .env`, set `SF_HOST`, `SF_API_TOKEN` and `SESSION_SECRET` (`openssl rand -hex 32`), then
 `docker compose up -d --build`. The installation code is in `docker compose logs hubkeeper`. All variables are
@@ -83,7 +186,10 @@ described in [.env.example](.env.example).
 | [docker-compose.game-network.yml](docker-compose.game-network.yml) | added to it when the game runs in Docker on the same machine |
 | [deploy/unraid/](deploy/unraid) | variants with fixed Unraid paths, including one with the game server |
 
-### Install Ficsit Remote Monitoring (recommended)
+</details>
+
+<details>
+<summary><b>Install Ficsit Remote Monitoring</b></summary>
 
 1. With the [Satisfactory Mod Manager](https://ficsit.app/) or `ficsit-cli`, add a **dedicated server**
    installation pointing to the game files, then add *Ficsit Remote Monitoring*. Its loader (SML) comes with it.
@@ -102,7 +208,10 @@ described in [.env.example](.env.example).
   `FRM_URL=http://satisfactory-server:8080`. HubKeeper must be on the game's Docker network, which `install.sh`
   takes care of when it finds the game in Docker. No port needs publishing.
 
-### Updating
+</details>
+
+<details>
+<summary><b>Update</b></summary>
 
 ```bash
 ./install.sh update
@@ -111,7 +220,10 @@ described in [.env.example](.env.example).
 Your settings, accounts and sessions are kept. With the Unraid variant, from a development machine,
 `deploy/unraid/deploy.sh root@NAS_IP` copies the code, builds, and restarts HubKeeper only.
 
-## What is inside
+</details>
+
+<details>
+<summary><b>Pages and options</b></summary>
 
 | Page | Content |
 |---|---|
@@ -142,7 +254,10 @@ a new `ADMIN_PASSWORD`, restart, sign in, then set it back to `false`.
 **Load on the server.** Through the API port, FRM reads run on the game thread. Raise `FRM_POLL_FACTORY_S` and
 `FRM_LIVE_FACTORY_S` if you notice stutters.
 
-## Security
+</details>
+
+<details>
+<summary><b>Security</b></summary>
 
 - `SF_API_TOKEN` is read by the backend only, never sent to the browser, and masked in the logs.
 - The game server's self-signed certificate is accepted for `SF_HOST` only. `SF_CERT_FINGERPRINT_SHA256` pins it.
@@ -153,7 +268,10 @@ a new `ADMIN_PASSWORD`, restart, sign in, then set it back to `false`.
 - HubKeeper is meant for a LAN. Do not expose it to the Internet without an HTTPS reverse proxy
   (then set `COOKIE_SECURE=true`).
 
-## Troubleshooting
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
 
 | Symptom | Where to look |
 |---|---|
@@ -167,7 +285,10 @@ a new `ADMIN_PASSWORD`, restart, sign in, then set it back to `false`.
 
 Backend logs: `docker logs -f hubkeeper` (`LOG_LEVEL=debug` for details).
 
-## Development
+</details>
+
+<details>
+<summary><b>Development</b></summary>
 
 ```bash
 npm ci
@@ -183,10 +304,11 @@ The frontend is at `http://localhost:5173`. `npm run check` runs lint, types and
   `server/src/i18n/frTexts.ts` (server); game names come from the official wiki through `scripts/build-fr-names.mjs`.
 - Many code comments are still in French. Translating them is a welcome contribution.
 
-## License
+The README screenshots are made by `node scripts/screenshots.mjs`, on an invented factory (`MOCK_DEMO=1 npm run mock`).
 
-[AGPL-3.0](LICENSE): use it, change it, share it. If you offer a modified version to others, even as a hosted
-service, you must publish its source code.
+</details>
 
-Thanks to the authors of [Ficsit Remote Monitoring](https://docs.ficsit.app/ficsitremotemonitoring/latest/),
+## Thanks
+
+To the authors of [Ficsit Remote Monitoring](https://docs.ficsit.app/ficsitremotemonitoring/latest/),
 the [Satisfactory wiki](https://satisfactory.wiki.gg) and `robtme/satisfactory-server`.
