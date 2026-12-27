@@ -6,6 +6,7 @@ import { errorBody } from '../errors.js';
 import { SessionStore } from './session.js';
 import { PortalSettingsStore } from './portalSettings.js';
 import path from 'node:path';
+import { keptSecret } from './secret.js';
 import type { PublicUser, UserStore } from './users.js';
 
 export const SESSION_COOKIE = 'sfadmin_session';
@@ -32,7 +33,7 @@ declare module 'fastify' {
 
 export default fp(async function authPlugin(app: FastifyInstance, opts: { config: Config; users: UserStore }) {
   const { config, users } = opts;
-  await app.register(fastifyCookie, { secret: config.sessionSecret, hook: 'onRequest' });
+  await app.register(fastifyCookie, { secret: config.SESSION_SECRET ?? (await keptSecret(config.stateDir)), hook: 'onRequest' });
 
   const sessions = new SessionStore({ ttlMs: config.SESSION_TTL_HOURS * 3_600_000, file: path.join(config.stateDir, 'sessions.json') });
   await sessions.load();

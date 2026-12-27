@@ -342,7 +342,6 @@ export const FR_TEXTS: Record<string, string> = {
   "Unknown route": "Route inconnue",
   "Asset not found (outdated version? reload the page)": "Asset introuvable (version obsolète ? rechargez la page)",
   "Frontend not built: only /api routes are served": "Frontend non compilé : seules les routes /api sont servies",
-  "SESSION_SECRET missing: sessions will be invalidated at every restart": "SESSION_SECRET absent : les sessions seront invalidées à chaque redémarrage",
   "HubKeeper → game server https://{0}:{1}": "HubKeeper → serveur de jeu https://{0}:{1}",
   "Shutdown": "Arrêt",
   "Satisfactory server IP address: ": "Adresse IP du serveur Satisfactory : ",

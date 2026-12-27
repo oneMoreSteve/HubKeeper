@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -67,7 +66,7 @@ const schema = z.object({
   DOCKER_CONTAINER_NAME: z.string().default('satisfactory-server'),
 });
 
-export type Config = z.infer<typeof schema> & { sessionSecret: string; webDist: string; stateDir: string };
+export type Config = z.infer<typeof schema> & { webDist: string; stateDir: string };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = schema.safeParse(env);
@@ -80,7 +79,6 @@ ${issues}`);
   const here = path.dirname(fileURLToPath(import.meta.url));
   return {
     ...cfg,
-    sessionSecret: cfg.SESSION_SECRET ?? randomBytes(32).toString('hex'),
     webDist: cfg.WEB_DIST ?? path.resolve(here, '../../web/dist'),
     stateDir: cfg.STATE_DIR ?? path.resolve(here, '../../data'),
   };
