@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>HubKeeper</Name>
+  <Repository>ghcr.io/onemoresteve/hubkeeper:latest</Repository>
+  <Registry>https://github.com/oneMoreSteve/HubKeeper/pkgs/container/hubkeeper</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/oneMoreSteve/HubKeeper/issues</Support>
+  <Project>https://github.com/oneMoreSteve/HubKeeper</Project>
+  <Overview>HubKeeper is a companion for your Satisfactory dedicated server, on your phone or on a second screen.
+
+Save, load, download and import games, change the server's options, use its console, and invite your friends with a QR code. With the free mod Ficsit Remote Monitoring on the server, you also get a live map of your factory, alerts that say what is wrong and where, production balances and goals. Players have nothing to install.
+
+First start: open the web page and type the installation code. It is in the container's log, and in setup-code.txt in the data folder.
+
+HubKeeper never edits save files. It is meant for your home network or a VPN. English and French.
+
+Unofficial community tool, not affiliated with or endorsed by Coffee Stain Studios.</Overview>
+  <Category>GameServers: Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:3080]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/oneMoreSteve/HubKeeper/main/docs/images/icon.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/oneMoreSteve/HubKeeper/main/docs/images/map.en.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/oneMoreSteve/HubKeeper/main/docs/images/todo.en.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/oneMoreSteve/HubKeeper/main/docs/images/dashboard.en.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/oneMoreSteve/HubKeeper/main/docs/images/production.en.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/oneMoreSteve/HubKeeper/main/docs/images/phone-map.en.webp</Screenshot>
+  <ExtraSearchTerms>satisfactory ficsit factory dedicated server map companion dashboard</ExtraSearchTerms>
+  <License>AGPL-3.0-only</License>
+  <Requires>A Satisfactory 1.x dedicated server, already claimed. The live map also needs the free mod Ficsit Remote Monitoring on that server.</Requires>
+  <ExtraParams>--read-only --tmpfs /tmp:size=64m,mode=1777 --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=512</ExtraParams>
+  <Config Name="Web page port" Target="3080" Default="3080" Mode="tcp" Description="Port HubKeeper is opened on." Type="Port" Display="always" Required="true" Mask="false">3080</Config>
+  <Config Name="Game server address" Target="SF_HOST" Default="" Mode="" Description="LAN IP of the Satisfactory server, for example 192.168.1.10. If the game runs on this Unraid server, its IP address." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Game server port" Target="SF_PORT" Default="7777" Mode="" Description="Port of the game (TCP and UDP must both be open: the server's API uses TCP)." Type="Variable" Display="always" Required="true" Mask="false">7777</Config>
+  <Config Name="Access token" Target="SF_API_TOKEN" Default="" Mode="" Description="In the game: Server Manager, your server, Console tab, then the command server.GenerateAPIToken. It stays in HubKeeper and never reaches the browser." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Data" Target="/data/state" Default="/mnt/user/appdata/hubkeeper" Mode="rw" Description="Accounts, history and notes." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/hubkeeper</Config>
+  <Config Name="Factory data (Ficsit Remote Monitoring)" Target="FRM_ENABLED" Default="false|true" Mode="" Description="Set it to true once the free mod Ficsit Remote Monitoring is installed on the game server: live map, machines, power, alerts." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Game files" Target="/data/factorygame" Default="" Mode="ro" Description="Optional, read-only: the FactoryGame folder of the server, for the list of mods and the map background. With robtme/satisfactory-server: /mnt/user/appdata/satisfactory/gamefiles/FactoryGame" Type="Path" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Game backups" Target="/data/backups" Default="" Mode="ro" Description="Optional, read-only: the server's backups folder, to download them. With robtme/satisfactory-server: /mnt/user/appdata/satisfactory/backups" Type="Path" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Mod token" Target="FRM_TOKEN" Default="" Mode="" Description="Only to pause machines and flip switches from HubKeeper: the AuthenticationToken of Ficsit Remote Monitoring, in GameUserSettings.ini." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Mod web server" Target="FRM_URL" Default="" Mode="" Description="Only if the map stays empty (seen with version 1.5.6 of the mod on Linux): address of the mod's own web server, for example http://192.168.1.10:8080" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Notifications" Target="NOTIFY_WEBHOOK_URL" Default="" Mode="" Description="Optional: a Discord webhook, an ntfy topic or any address that takes JSON." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Language of notifications" Target="NOTIFY_LANG" Default="en|fr" Mode="" Description="The interface itself follows each person's choice." Type="Variable" Display="advanced" Required="false" Mask="false">en</Config>
+  <Config Name="Public address" Target="PUBLIC_URL" Default="" Mode="" Description="Address put in invitations when HubKeeper is behind a reverse proxy, for example https://hubkeeper.example.org" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="HTTPS only" Target="COOKIE_SECURE" Default="false|true" Mode="" Description="true only when HubKeeper is always opened through HTTPS. Otherwise nobody can sign in." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Mods folder" Target="MODS_DIR" Default="/data/factorygame/Mods" Mode="" Description="Inside the container. Do not change." Type="Variable" Display="advanced-hide" Required="false" Mask="false">/data/factorygame/Mods</Config>
+</Container>

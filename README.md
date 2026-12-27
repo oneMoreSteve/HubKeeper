@@ -176,7 +176,7 @@ able to reach HubKeeper: same home network, or VPN.
 <details>
 <summary><b>Install by hand</b></summary>
 
-`cp .env.example .env`, set `SF_HOST`, `SF_API_TOKEN` and `SESSION_SECRET` (`openssl rand -hex 32`), then
+`cp .env.example .env`, set `SF_HOST` and `SF_API_TOKEN`, then
 `docker compose up -d --build`. The installation code is in `docker compose logs hubkeeper`. All variables are
 described in [.env.example](.env.example).
 
@@ -184,6 +184,7 @@ described in [.env.example](.env.example).
 |---|---|
 | [docker-compose.yml](docker-compose.yml) | HubKeeper alone, set up by `.env` (used by `install.sh`) |
 | [docker-compose.game-network.yml](docker-compose.game-network.yml) | added to it when the game runs in Docker on the same machine |
+| [templates/hubkeeper.xml](templates/hubkeeper.xml) | template for Unraid's Docker page; without the Docker page of HubKeeper (logs, restart), which needs the compose files |
 | [deploy/unraid/](deploy/unraid) | variants with fixed Unraid paths, including one with the game server |
 
 </details>
@@ -280,7 +281,7 @@ a new `ADMIN_PASSWORD`, restart, sign in, then set it back to `false`.
 | **Offline** while the game is running | wrong `SF_HOST`/`SF_PORT`, or 7777/tcp not published by the game container |
 | API token refused | `SF_API_TOKEN` badly copied or revoked: generate a new one |
 | **Loading…** for a long time | normal for 30 to 90 s after loading a save; beyond 3 min, check the game container's logs |
-| Signed out after each restart | set `SESSION_SECRET` |
+| Signed out after each restart | the data folder is not kept, or not writable by the container's user |
 | Mods or Backups folder not found | check the volumes in the compose file and read access for UID 99 |
 | Docker page: refused by the guard | `GUARD_CONTAINER` and `DOCKER_CONTAINER_NAME` must name the same container |
 | Guard: permission denied on the socket | set `DOCKER_GID` to the result of `stat -c %g /var/run/docker.sock` |

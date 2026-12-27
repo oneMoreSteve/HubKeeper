@@ -171,7 +171,7 @@ Il doit pouvoir joindre HubKeeper : même réseau à la maison, ou VPN.
 <details>
 <summary><b>Installer à la main</b></summary>
 
-`cp .env.example .env`, renseignez `SF_HOST`, `SF_API_TOKEN` et `SESSION_SECRET` (`openssl rand -hex 32`), puis
+`cp .env.example .env`, renseignez `SF_HOST` et `SF_API_TOKEN`, puis
 `docker compose up -d --build`. Le code d'installation est dans `docker compose logs hubkeeper`. Toutes les
 variables sont décrites dans [.env.example](.env.example).
 
@@ -179,6 +179,7 @@ variables sont décrites dans [.env.example](.env.example).
 |---|---|
 | [docker-compose.yml](docker-compose.yml) | HubKeeper seul, réglé par `.env` (utilisé par `install.sh`) |
 | [docker-compose.game-network.yml](docker-compose.game-network.yml) | ajouté quand le jeu tourne dans Docker sur la même machine |
+| [templates/hubkeeper.xml](templates/hubkeeper.xml) | fiche pour la page Docker d'Unraid ; sans la page Docker de HubKeeper (journaux, redémarrage), qui demande les fichiers compose |
 | [deploy/unraid/](deploy/unraid) | variantes aux chemins Unraid fixes, dont une avec le serveur de jeu |
 
 La garde Docker (`docker-guard/guard.mjs`) est le seul conteneur qui voit le socket : elle n'autorise que l'état, les
@@ -375,7 +376,7 @@ Par le port API, les relevés FRM s'exécutent sur le thread de jeu. Les interva
 | Erreur « Token API refusé » | `SF_API_TOKEN` mal copié ou révoqué par `server.InvalidateAPITokens`. Régénérez-le. |
 | Erreur « droits insuffisants » | Le token n'est pas un token applicatif. Utilisez `server.GenerateAPIToken`, pas un token de session. |
 | **Chargement…** qui dure | Normal pendant 30 à 90 s après un chargement de save. Au-delà de `LOADING_GRACE_MS` (3 min), l'état repasse à Hors ligne : regardez les logs du conteneur du jeu. |
-| Déconnecté après redémarrage du conteneur | Définissez `SESSION_SECRET`. |
+| Déconnecté après redémarrage du conteneur | Le dossier de données n'est pas conservé, ou l'utilisateur du conteneur ne peut pas y écrire. |
 | Import de save refusé (`unsupported_save_game`) | Save plus récente ou plus ancienne que la version du serveur. |
 | Page Mods ou Backups « dossier introuvable » | Vérifiez les volumes `/data/mods` et `/data/backups` dans le fichier compose et les droits de lecture pour l'UID 99. |
 | Page Docker « opération refusée par la garde Docker » | `GUARD_CONTAINER` (garde) et `DOCKER_CONTAINER_NAME` (admin) doivent désigner le même conteneur ; seuls état, journaux et redémarrage sont permis. |
