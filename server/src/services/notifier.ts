@@ -35,6 +35,8 @@ const headerText = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${B
 /** Envoie une notification vers un webhook (Discord, ntfy, ou JSON générique). */
 export class Notifier {
   readonly enabled: boolean;
+  /** Vrai : rien n'est envoyé (premier démarrage, compte administrateur pas encore créé). */
+  muted: () => boolean = () => false;
   private readonly url: string;
   private readonly lang: 'en' | 'fr';
   private readonly format: Exclude<NotifyFormat, 'auto'>;
@@ -74,7 +76,7 @@ export class Notifier {
   }
 
   async send(n: Notification): Promise<boolean> {
-    if (!this.enabled) return false;
+    if (!this.enabled || this.muted()) return false;
     const req = this.buildRequest(n);
     try {
       const res = await this.fetchImpl(this.url, { method: 'POST', headers: req.headers, body: req.body, signal: AbortSignal.timeout(10_000) });

@@ -280,9 +280,18 @@ export interface User {
   /** Préférences d'affichage du compte connecté (absentes pour les autres comptes). */
   prefs?: Record<string, unknown>;
 }
+export interface Invite {
+  id: string;
+  name: string;
+  playerName: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
 export interface MeResponse {
   authenticated: boolean;
   user: User | null;
+  /** Aucun compte : l'administrateur reste à créer. */
+  setup?: boolean;
 }
 
 // ---- Historique

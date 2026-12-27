@@ -66,6 +66,7 @@ const GAME_ERROR_LABELS: Record<string, string> = {
   bad_game_response: tx('Unexpected response from the Satisfactory server'),
   file_too_large: tx('File too large'),
   too_many_requests: tx('Too many attempts, wait a minute'),
+  wrong_setup_code: tx('This is not the right code'),
   invalid_password: tx('Incorrect password'),
   invalid_credentials: tx('Incorrect username or password'),
   forbidden_role: tx('Administrators only'),

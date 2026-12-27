@@ -3,6 +3,8 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import authPlugin from './auth/plugin.js';
+import { InviteStore } from './auth/invites.js';
+import { SetupCode } from './auth/setup.js';
 import { UserStore } from './auth/users.js';
 import type { Config } from './config.js';
 import { errorBody, errorHandler } from './errors.js';
@@ -192,13 +194,22 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     password: config.ADMIN_PASSWORD,
     reset: config.ADMIN_RESET,
   });
+  const setup = new SetupCode(config.stateDir);
+  if (boot === 'setup') {
+    const code = await setup.open();
+    app.log.warn(`First start: open HubKeeper and create the administrator account with this code: ${code}`);
+  }
+  // Tant que personne n'est là pour les recevoir, aucune notification ne part vers Discord ou ntfy.
+  notifier.muted = () => setup.active;
+  const invites = new InviteStore(path.join(config.stateDir, 'invites.json'));
+  await invites.load();
   if (boot === 'created') app.log.info({ username: config.ADMIN_USERNAME }, 'Administrator account created');
   if (boot === 'reset') app.log.warn({ username: config.ADMIN_USERNAME }, 'Administrator password reset (ADMIN_RESET): set ADMIN_RESET=false again');
   await app.register(authPlugin, { config, users });
 
   app.get('/api/health', async () => ({ ok: true, name: 'hubkeeper', version: '0.1.0' }));
 
-  await app.register(authRoutes, { prefix: '/api/auth', config });
+  await app.register(authRoutes, { prefix: '/api/auth', config, setup, invites });
   await app.register(statusRoutes, { prefix: '/api/server', config, client, tracker, idlePause, frm });
   await app.register(savesRoutes, { prefix: '/api/saves', config, client, tracker });
   await app.register(consoleRoutes, { prefix: '/api/console', client, tracker });

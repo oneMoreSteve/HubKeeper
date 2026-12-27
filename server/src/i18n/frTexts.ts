@@ -369,4 +369,11 @@ export const FR_TEXTS: Record<string, string> = {
   "{0} uses more {1} than it produces ({2}/min at full speed) and {3} machines are stopped for lack of it. {4}": "{0} consomme plus de {1} qu’elle n’en produit ({2}/min à plein régime) et {3} machines sont à l’arrêt faute d’en recevoir. {4}",
   "{0}/{1} slots": "{0}/{1} emplacements",
   "Idle": "Inactive",
+  "This is not the right code": "Ce n’est pas le bon code",
+  "HubKeeper is already set up: sign in": "HubKeeper est déjà configuré : connectez-vous",
+  "This invitation is no longer valid. Ask for a new one.": "Cette invitation n’est plus valable. Demandez-en une nouvelle.",
+  "Too many pending invitations: cancel some first": "Trop d’invitations en attente : annulez-en d’abord",
+  "Give the name of the person to invite": "Indiquez le nom de la personne à inviter",
+  "Invitation not found": "Invitation introuvable",
+  "{0} accepted the invitation": "{0} a accepté l’invitation",
 };

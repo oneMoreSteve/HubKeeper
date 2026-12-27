@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { UNAUTHENTICATED_EVENT, postJson } from './api/client';
 import { useAuthStatus } from './api/queries';
 import type { MeResponse } from './api/types';
@@ -14,6 +14,8 @@ import { BackupsPage } from './pages/Backups';
 import { ConsolePage } from './pages/Console';
 import { DashboardPage } from './pages/Dashboard';
 import { DockerPage } from './pages/Docker';
+import { GuidePage } from './pages/Guide';
+import { InvitePage, SetupPage } from './pages/Welcome';
 import { FactoryPage } from './pages/Factory';
 import { LoginPage } from './pages/Login';
 import { ModsPage } from './pages/Mods';
@@ -26,6 +28,7 @@ export default function App() {
   const auth = useAuthStatus();
   const qc = useQueryClient();
   const role = auth.data?.user?.role;
+  const invited = useLocation().pathname === '/invite';
 
   useEffect(() => {
     const onUnauth = () => {
@@ -48,8 +51,11 @@ export default function App() {
     );
   }
 
+  const enter = (me: MeResponse) => qc.setQueryData(['auth'], me);
+  if (invited) return <InvitePage me={auth.data?.user ?? null} onDone={enter} />;
+  if (auth.data?.setup) return <SetupPage onDone={enter} />;
   if (!auth.data?.authenticated) {
-    return <LoginPage onLoggedIn={(me) => qc.setQueryData(['auth'], me)} />;
+    return <LoginPage onLoggedIn={enter} />;
   }
 
   const logout = async () => {
@@ -61,9 +67,11 @@ export default function App() {
     }
   };
 
+  // Pendant le guide, ni menu, ni bandeau, ni flux d'alertes : rien ne vient l'interrompre.
+  const guided = auth.data.user?.prefs?.welcome === true;
   return (
     <Routes>
-      <Route element={<PrefsProvider><Layout onLogout={() => void logout()} /></PrefsProvider>}>
+      <Route element={<PrefsProvider>{guided ? <GuidePage /> : <Layout onLogout={() => void logout()} />}</PrefsProvider>}>
         <Route index element={<DashboardPage />} />
         <Route path="factory/:view?" element={<FactoryPage />} />
         <Route path="saves" element={<SavesPage />} />

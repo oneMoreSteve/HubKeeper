@@ -19,15 +19,17 @@ const schema = z.object({
 
   // Interface web
   // Compte administrateur créé au premier démarrage (puis géré depuis l'interface)
-  ADMIN_PASSWORD: z.string().min(1).optional(),
+  ADMIN_PASSWORD: z.string().optional().transform((v) => v || undefined),
   ADMIN_USERNAME: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{1,31}$/, 'Invalid ADMIN_USERNAME').default('admin'),
   ADMIN_DISPLAY_NAME: z.string().trim().min(1).max(40).default('Administrator'),
   /** true : réinitialise le mot de passe du compte ADMIN_USERNAME avec ADMIN_PASSWORD au démarrage. */
   ADMIN_RESET: bool.default(false),
   /** Tentatives de connexion autorisées par minute et par adresse IP. */
   LOGIN_MAX_PER_MINUTE: z.coerce.number().int().min(1).default(5),
-  SESSION_SECRET: z.string().min(16).optional(),
+  SESSION_SECRET: z.string().min(16).optional().or(z.literal('').transform(() => undefined)),
   SESSION_TTL_HOURS: z.coerce.number().positive().default(168),
+  /** Address given in invitations and in the first-start link, when it differs from the one in the browser. */
+  PUBLIC_URL: z.string().url().transform((v) => v.replace(/\/+$/, '')).optional().or(z.literal('').transform(() => undefined)),
   COOKIE_SECURE: bool.default(false),
   PORT: z.coerce.number().int().positive().default(3080),
   HOST: z.string().default('0.0.0.0'),

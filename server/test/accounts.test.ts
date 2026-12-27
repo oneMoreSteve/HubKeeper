@@ -34,9 +34,10 @@ describe('UserStore', () => {
     expect(await s2.authenticate('ADMIN', 'p')).toMatchObject({ username: 'admin', role: 'admin' });
   });
 
-  it('refuse sans ADMIN_PASSWORD quand aucun compte n’existe', async () => {
+  it('sans ADMIN_PASSWORD, demande la création du compte à l’écran', async () => {
     const s = new UserStore(path.join(await tmp('sf-users-'), 'users.json'));
-    await expect(s.bootstrap({ username: 'admin', displayName: 'A' })).rejects.toThrow(/ADMIN_PASSWORD/);
+    expect(await s.bootstrap({ username: 'admin', displayName: 'A' })).toBe('setup');
+    expect(s.count()).toBe(0);
   });
 
   it('valide identifiant, mot de passe, unicité, et protège le dernier admin', async () => {
@@ -150,7 +151,7 @@ describe('API : rôles admin / lecteur', () => {
     // deux appareils qui enregistrent en même temps ne s'écrasent pas
     const both = await Promise.all([patch(lea.cookies, { mapScale: 1.35, blink: false }), patch(lea.cookies, { hideLayers: ['nodes'] })]);
     expect(both.map((r) => r.statusCode)).toEqual([200, 200]);
-    expect((await patch(lea.cookies, { blink: null })).json().prefs).toEqual({ mapScale: 1.35, hideLayers: ['nodes'] });
+    expect((await patch(lea.cookies, { blink: null, welcome: null })).json().prefs).toEqual({ mapScale: 1.35, hideLayers: ['nodes'] });
     for (const bad of [{ mapScale: { a: 1 } }, { 'a.b': 1 }, { player: 'x'.repeat(81) }, []]) expect((await patch(lea.cookies, bad)).statusCode).toBe(400);
     const me = async (cookies: Record<string, string>) => (await app.inject({ method: 'GET', url: '/api/auth/me', cookies })).json().user.prefs;
     expect(await me(lea.cookies)).toEqual({ mapScale: 1.35, hideLayers: ['nodes'] });

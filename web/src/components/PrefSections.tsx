@@ -121,6 +121,19 @@ export function PortalPrefs() {
   );
 }
 
+/** Les quelques réglages proposés par le guide de premier lancement. */
+export function GuidePrefs() {
+  const { prefs: p, set } = usePrefs();
+  return (
+    <div className={list}>
+      <One label={tx('Language')} value={p.lang} options={LANG_OPTS} onPick={(lang) => set({ lang })} />
+      <One label={tx('Text size')} value={p.textSize} options={TEXT_OPTS} onPick={(textSize) => set({ textSize })} />
+      <One label={tx('Home page')} value={p.home} options={HOME_OPTS} onPick={(home) => set({ home })} />
+      <Many label={tx('What the bell reports')} value={p.bellFaults} options={BELL_OPTS} onChange={(bellFaults) => set({ bellFaults })} />
+    </div>
+  );
+}
+
 /** Où s'enregistrent les changements : dans le compte, ou sur cet écran seulement. */
 export function ScopePref() {
   const { own, setOwn } = usePrefs();

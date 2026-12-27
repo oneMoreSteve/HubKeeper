@@ -5,6 +5,7 @@ import { useToast } from '../components/Toasts';
 import { notifs } from '../lib/notifications';
 import { usePrefs } from './usePrefs';
 import { MAP_FULL_URL, type Hello, hasDraft, noteHello } from '../lib/relaunch';
+import { isCalm } from '../lib/guide';
 import { localize, tx } from '../i18n';
 
 export type LiveConnection = 'connecting' | 'open' | 'closed';
@@ -71,7 +72,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         localize('', ev);
         const group = ev.kind === 'session' || ev.kind === 'pause' ? 'server' : ev.kind;
         if (!tracked && !['chat', 'admin', 'save'].includes(ev.kind) && !prefsRef.current.hideJournal.includes(group)) notifs.add({ at: ev.at, level: ev.level, title: ev.title, ...(ev.detail ? { detail: ev.detail } : {}) });
-        if (notifs.quiet) return; // carte affichée : rien par-dessus
+        // Carte affichée : rien par-dessus. Juste après le guide : seulement le critique.
+        if (notifs.quiet || (isCalm() && ev.level !== 'critical')) return;
         // Ailleurs, notification à l'écran pour les alertes de l'usine et les pauses automatiques.
         if ((ev.kind === 'alert' || ev.kind === 'pause') && (ev.level === 'critical' || ev.level === 'warning')) toast.error(ev.detail ? `${ev.title} — ${ev.detail}` : ev.title);
         else if (ev.kind === 'alert' && ev.level === 'success') toast.success(ev.title);

@@ -275,6 +275,26 @@ export function useDeleteUser() {
   });
 }
 
+export function useInvites() {
+  return useQuery({ queryKey: ['invites'], queryFn: () => api<{ invites: import('./types').Invite[] }>('/api/auth/invites') });
+}
+
+export function useCreateInvite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; playerName: string | null }) => postJson<{ invite: import('./types').Invite; token: string; baseUrl: string | null }>('/api/auth/invites', input),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['invites'] }),
+  });
+}
+
+export function useCancelInvite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<{ ok: boolean }>(`/api/auth/invites/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['invites'] }),
+  });
+}
+
 export function useUpdateMe() {
   const qc = useQueryClient();
   return useMutation({

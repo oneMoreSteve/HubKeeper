@@ -132,7 +132,7 @@ export class UserStore {
       const parsed = JSON.parse(raw) as { users?: StoredUser[] };
       this.users = Array.isArray(parsed.users) ? parsed.users : [];
     } catch {
-      throw new Error(`Unreadable accounts file: ${this.file}. Fix it or delete it (the admin account will be recreated from ADMIN_PASSWORD).`);
+      throw new Error(`Unreadable accounts file: ${this.file}. Fix it or delete it (you will then create a new administrator account).`);
     }
   }
 
@@ -272,12 +272,13 @@ export class UserStore {
   }
 
   /**
-   * Premier démarrage : crée le compte administrateur depuis ADMIN_USERNAME / ADMIN_PASSWORD.
+   * Premier démarrage : crée le compte administrateur depuis ADMIN_USERNAME / ADMIN_PASSWORD s'ils sont donnés ;
+   * sinon 'setup' : il se crée à l'écran, avec le code de premier démarrage.
    * Avec reset=true, réinitialise son mot de passe (récupération d'accès).
    */
-  async bootstrap(admin: { username: string; displayName: string; password?: string; reset?: boolean }): Promise<'created' | 'reset' | 'unchanged'> {
+  async bootstrap(admin: { username: string; displayName: string; password?: string; reset?: boolean }): Promise<'created' | 'reset' | 'unchanged' | 'setup'> {
     if (this.count() === 0) {
-      if (!admin.password) throw new Error('No account exists yet: set ADMIN_PASSWORD to create the administrator account.');
+      if (!admin.password) return 'setup';
       await this.create({ username: admin.username, displayName: admin.displayName, role: 'admin', password: admin.password }, { skipPasswordPolicy: true });
       return 'created';
     }

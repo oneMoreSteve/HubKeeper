@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useFactoryView } from '../../api/queries';
 import type { TodoItem, TodoResponse } from '../../api/types';
 import { ActionIcon, mapLink } from './actions';
+import { useHushed } from '../../lib/guide';
 import { tx } from '../../i18n';
 
 /** Ce qui exige d'agir tout de suite : fusible imminent ou grillé, train déraillé ou en collision imminente. */
@@ -18,7 +19,8 @@ export function isUrgent(it: TodoItem): boolean {
 export function UrgentBanner() {
   const todo = useFactoryView<TodoResponse>('todo', 15_000);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
-  const items = (todo.data?.items ?? []).filter((i) => isUrgent(i) && !hidden.has(i.id)).slice(0, 2);
+  const known = useHushed('todo', todo.data?.items?.map((i) => i.id));
+  const items = (todo.data?.items ?? []).filter((i) => isUrgent(i) && !hidden.has(i.id) && !known.has(i.id)).slice(0, 2);
   if (!items.length) return null;
   return (
     <div className="space-y-2" role="alert" aria-live="assertive">

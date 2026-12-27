@@ -1,9 +1,10 @@
-import { Gamepad2, KeyRound, Save, Shield, Trash2, UserPlus } from 'lucide-react';
+import { Gamepad2, KeyRound, Save, Shield, Send, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { describeError } from '../api/client';
 import { useChangePassword, useCreateUser, useDeleteUser, useFactoryOverview, useUpdateMe, useUpdateUser, useUsers } from '../api/queries';
 import type { Role, User } from '../api/types';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { InvitePanel } from '../components/InvitePanel';
 import { useToast } from '../components/Toasts';
 import { Button, Card, Field, Spinner, inputClass } from '../components/ui';
 import { useConfirm } from '../hooks/useConfirm';
@@ -20,6 +21,11 @@ export function AccountPage() {
         <ProfileCard />
         <PasswordCard />
       </div>
+      {isAdmin && (
+        <Card title={<span className="inline-flex items-center gap-2"><Send className="size-4" />{' '}{tx('Invite a player')}</span>}>
+          <InvitePanel />
+        </Card>
+      )}
       {isAdmin && <UsersCard />}
     </div>
   );
@@ -250,8 +256,9 @@ function UsersCard() {
         ))}
       </ul>
 
-      <form onSubmit={onCreate} className="mt-4 space-y-3 rounded-lg border border-zinc-800 p-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold"><UserPlus className="size-4" />{' '}{tx('New account')}</h3>
+      <details className="mt-4 rounded-lg border border-zinc-800 p-3">
+      <summary className="cursor-pointer text-sm font-semibold">{tx('Create an account yourself')}</summary>
+      <form onSubmit={onCreate} className="mt-3 space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={tx('Username')} hint={tx('Lowercase letters, digits, . _ -')}>
             <input className={inputClass} autoCapitalize="none" autoCorrect="off" spellCheck={false} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase() })} required maxLength={32} />
@@ -272,6 +279,7 @@ function UsersCard() {
         <Button type="submit" variant="primary" loading={create.isPending} disabled={!form.username || form.password.length < 8}>
           <UserPlus className="size-4" />{' '}{tx('Create')}</Button>
       </form>
+      </details>
       {dialog}
     </Card>
   );

@@ -1,11 +1,14 @@
 import { AlertOctagon, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router';
 import type { FactoryAlert } from '../api/types';
+import { isCalm, useHushed } from '../lib/guide';
 import { tx } from '../i18n';
 
 /** Bandeau global (toutes pages) des alertes usine critiques ou importantes. */
 export function FactoryAlertsBanner({ alerts }: { alerts: FactoryAlert[] | undefined }) {
-  const shown = (alerts ?? []).filter((a) => a.level !== 'info');
+  const known = useHushed('alerts', alerts?.map((a) => a.key));
+  const calm = isCalm();
+  const shown = (alerts ?? []).filter((a) => (calm ? a.level === 'critical' : a.level !== 'info') && !known.has(a.key));
   if (shown.length === 0) return null;
   const critical = shown.some((a) => a.level === 'critical');
   const Icon = critical ? AlertOctagon : AlertTriangle;
