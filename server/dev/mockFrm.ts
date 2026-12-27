@@ -1,4 +1,5 @@
 /** Faux Ficsit Remote Monitoring : une usine plausible dont l'état évolue dans le temps. */
+import { demoHandle } from './demoFactory.js';
 
 type Item = { Name: string; ClassName: string };
 const IRON_ORE: Item = { Name: 'Iron Ore', ClassName: 'Desc_OreIron_C' };
@@ -75,6 +76,8 @@ export function frmHandle(endpoint: string, data: Record<string, unknown> | unde
   // toutes les 4 minutes, le réseau 1 disjoncte pendant 60 s ; le charbon baisse puis se recharge
   const fuseTripped = Date.now() < fuseTrippedUntil || (t % 240 > 150 && t % 240 < 210);
   coalFuel = Math.max(0, 100 - ((t % 600) / 600) * 120);
+  const demo = process.env.MOCK_DEMO ? demoHandle(endpoint, t) : null;
+  if (demo) return { status: 200, body: demo };
 
   switch (endpoint) {
     case 'getSessionInfo':
