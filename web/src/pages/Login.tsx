@@ -39,6 +39,7 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: (me: MeResponse) => void
     <div className="flex min-h-full items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
         <div>
+          <img src="/favicon.svg" alt="" className="mb-4 size-14" />
           <h1 className="text-2xl font-bold tracking-tight">
             Hub<span className="text-accent">Keeper</span>
           </h1>

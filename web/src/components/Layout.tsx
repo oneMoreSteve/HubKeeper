@@ -63,9 +63,12 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
       <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 transition-[width] md:flex ${collapsed ? 'w-[4.5rem] p-2' : 'w-60 p-4'}`}>
         <div className={`mb-6 flex items-start gap-2 ${collapsed ? 'flex-col items-center' : 'justify-between px-2'}`}>
           {!collapsed && (
-            <div className="min-w-0">
-              <div className="text-lg font-bold tracking-tight">{brand}</div>
-              <div className="mt-1"><StatusBadge status={status.data?.status} /></div>
+            <div className="flex min-w-0 items-start gap-2">
+              <img src="/favicon.svg" alt="" className="mt-0.5 size-9 shrink-0" />
+              <div className="min-w-0">
+                <div className="font-bold leading-tight tracking-tight">{brand}</div>
+                <div className="mt-1"><StatusBadge status={status.data?.status} /></div>
+              </div>
             </div>
           )}
           <button
@@ -105,7 +108,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
       </aside>
 
       <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-3 safe-top md:hidden">
-        <div className="font-bold">{brand}</div>
+        <div className="flex items-center gap-2 font-bold"><img src="/favicon.svg" alt="" className="size-7" /><span>{brand}</span></div>
         <div className="flex items-center gap-2">
           <StatusBadge status={status.data?.status} />
           {me && (

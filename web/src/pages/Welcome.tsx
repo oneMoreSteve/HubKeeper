@@ -12,7 +12,7 @@ function Shell({ title, text, children }: { title: string; text?: ReactNode; chi
   return (
     <div className="flex min-h-full items-center justify-center p-4">
       <div className="w-full max-w-sm space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
-        <div className="text-sm font-bold tracking-tight">Hub<span className="text-accent">Keeper</span></div>
+        <div className="flex items-center gap-2 text-sm font-bold tracking-tight"><img src="/favicon.svg" alt="" className="size-8" /><span>Hub<span className="text-accent">Keeper</span></span></div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           {text && <p className="mt-1 text-sm text-zinc-400">{text}</p>}
