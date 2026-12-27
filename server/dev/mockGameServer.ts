@@ -13,6 +13,7 @@ import { frmHandle } from './mockFrm.js';
 
 const PORT = Number(process.env.MOCK_PORT ?? 17777);
 const TOKEN = process.env.MOCK_TOKEN ?? 'mock-token';
+const GENERATED = 'ewogICJwbCI6ICJBUElUb2tlbiIKfQ==.0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF';
 const ADMIN_PASSWORD = process.env.MOCK_ADMIN_PASSWORD ?? 'admin';
 
 function selfSignedCert(): { key: Buffer; cert: Buffer } {
@@ -123,7 +124,7 @@ https
         return json(res, 400, { errorCode: 'bad_request', errorMessage: 'JSON invalide' });
       }
       const auth = req.headers.authorization;
-      const authed = auth === `Bearer ${TOKEN}` || auth === 'Bearer admin-session-token';
+      const authed = [TOKEN, 'admin-session-token', GENERATED].some((x) => auth === `Bearer ${x}`);
       const needsAuth = !['HealthCheck', 'PasswordLogin', 'PasswordlessLogin', 'frm'].includes(fn);
       if (needsAuth && !auth) return err(res, 403, 'insufficient_scope', 'Authentication required');
       if (needsAuth && !authed) return json(res, 401, { errorCode: 'unauthorized', errorMessage: 'Token invalide' });
@@ -194,7 +195,7 @@ https
         case 'RunCommand': {
           const cmd = String(data.Command ?? '');
           if (/^help$/i.test(cmd)) return json(res, 200, { data: { commandResult: 'server.SaveGame\nserver.GenerateAPIToken\nserver.InvalidateAPITokens\nFG.AutosaveInterval\nquit', returnValue: true } });
-          if (/^server\.GenerateAPIToken$/i.test(cmd)) return json(res, 200, { data: { commandResult: 'Generated API Token: ewogICJwbCI6ICJBUElUb2tlbiIKfQ==.0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF', returnValue: true } });
+          if (/^server\.GenerateAPIToken$/i.test(cmd)) return json(res, 200, { data: { commandResult: `Generated API Token: ${GENERATED}`, returnValue: true } });
           if (/^FG\.\w+$/.test(cmd)) return json(res, 200, { data: { commandResult: `${cmd} = "${options[cmd] ?? '0'}"`, returnValue: true } });
           if (/^(quit|stop|exit)$/i.test(cmd)) { downUntil = Date.now() + 20_000; return json(res, 200, { data: { commandResult: '', returnValue: true } }); }
           return json(res, 200, { data: { commandResult: `Command not recognized: ${cmd}`, returnValue: false } });

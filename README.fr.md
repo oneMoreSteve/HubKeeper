@@ -25,168 +25,62 @@ admin reste côté backend ; le navigateur ne parle qu'au backend, protégé par
 - Le port de l'API (= port de jeu, `7777/tcp` par défaut) est joignable depuis le conteneur de l'interface.
 - Docker + Docker Compose sur Unraid (plugin *Docker Compose Manager*), ou Node 22 pour un lancement manuel.
 
-## 2. Générer le token admin (`SF_API_TOKEN`)
-
-Le token applicatif est généré par la commande console `server.GenerateAPIToken`. Il **n'expire pas**
-et peut être révoqué avec `server.InvalidateAPITokens`.
-
-### Méthode A — depuis le jeu (recommandée)
-
-1. Lancez Satisfactory → **Gestionnaire de serveur** → sélectionnez votre serveur et connectez-vous en administrateur.
-2. Onglet **Console** → tapez `server.GenerateAPIToken` → Entrée.
-3. Copiez la longue chaîne affichée (deux parties séparées par un point). C'est votre `SF_API_TOKEN`.
-
-### Méthode B — en ligne de commande, sans le jeu
-
-Le dépôt contient un petit utilitaire qui se connecte avec le mot de passe administrateur (saisi au
-clavier, jamais stocké) puis exécute la commande pour vous :
+## 2. Installation rapide
 
 ```bash
-npm ci && npm run build
-SF_HOST=192.168.1.10 npm run token
+git clone <adresse de ce dépôt> hubkeeper
+cd hubkeeper
+./install.sh
 ```
 
-> Le conteneur Docker du serveur de jeu n'a pas de console interactive : `docker attach` ne permet
-> pas de taper la commande, d'où ces deux méthodes.
+Le script trouve le serveur de jeu s'il tourne dans Docker sur la même machine (sinon il demande son adresse),
+demande le token d'accès, écrit `.env` (lisible par vous seul) et démarre HubKeeper. Il se termine par un lien qui
+ouvre la page de création de votre compte administrateur. **Il ne modifie ni ne redémarre jamais le serveur de jeu.**
 
-## 3. Installation sur Unraid
+Le token d'accès vient du jeu : **Gestionnaire de serveur** → votre serveur → connexion administrateur →
+**Console** → `server.GenerateAPIToken`. Laissez la question vide pour que le script le crée avec le mot de passe
+administrateur du serveur, qui n'est pas conservé. Le token n'expire pas et se révoque avec
+`server.InvalidateAPITokens`.
 
-### 3.1 Récupérer le projet
+Quand le dépôt publie des images prêtes, le script les télécharge ; sinon il les construit, en une à trois minutes.
 
-Dans un terminal Unraid (ou via SSH) :
+### Première visite
 
-```bash
-mkdir -p /mnt/user/appdata/hubkeeper
-cd /mnt/user/appdata/hubkeeper
-git clone <URL de ce dépôt> .
-cp .env.example .env
-```
+1. Ouvrez le lien donné par le script et choisissez votre nom et votre mot de passe. Sans le lien, HubKeeper
+   demande le code d'installation : seule la personne qui l'a installé peut prendre le compte administrateur.
+2. Un court guide facultatif vérifie la connexion au jeu, invite les joueurs et règle vos préférences. Aucune alerte
+   ne l'interrompt et, pendant les dix minutes qui suivent, seules les alertes critiques s'affichent ; le reste
+   attend dans la cloche de la carte. Le guide se rouvre depuis **Préférences**.
 
-### 3.2 Renseigner `.env`
+### Inviter des joueurs
 
-Ouvrez `.env` et complétez au minimum :
+**Compte → Inviter un joueur** : saisissez un prénom, puis faites scanner le QR code ou envoyez le lien. Il sert une
+seule fois, pendant 7 jours, peut être annulé, et ne crée qu'un compte lecteur. L'invité choisit son mot de passe.
+Il doit pouvoir joindre HubKeeper : même réseau à la maison, ou VPN.
 
-| Variable | Valeur |
+## 3. Installation à la main
+
+`cp .env.example .env`, renseignez `SF_HOST`, `SF_API_TOKEN` et `SESSION_SECRET` (`openssl rand -hex 32`), puis
+`docker compose up -d --build`. Le code d'installation est dans `docker compose logs hubkeeper`. Toutes les
+variables sont décrites dans [.env.example](.env.example).
+
+| Fichier compose | Usage |
 |---|---|
-| `SF_HOST` | IP LAN du NAS (ou du conteneur du serveur de jeu) |
-| `SF_PORT` | `7777` sauf si vous avez changé `SERVERGAMEPORT` |
-| `SF_API_TOKEN` | le token de l'étape 2 |
-| `ADMIN_PASSWORD` | mot de passe du compte administrateur créé au premier démarrage (identifiant `ADMIN_USERNAME`, `admin` par défaut) |
-| `SESSION_SECRET` | `openssl rand -hex 32` (sinon tout le monde est déconnecté à chaque redémarrage) |
-| `IDLE_PAUSE_DAYS` | jours sans joueur avant la pause automatique différée (0 = désactivé) |
+| [docker-compose.yml](docker-compose.yml) | HubKeeper seul, réglé par `.env` (utilisé par `install.sh`) |
+| [docker-compose.game-network.yml](docker-compose.game-network.yml) | ajouté quand le jeu tourne dans Docker sur la même machine |
+| [deploy/unraid/](deploy/unraid) | variantes aux chemins Unraid fixes, dont une avec le serveur de jeu |
 
-Les autres variables sont documentées dans [.env.example](.env.example).
-
-### 3.3 Démarrer avec Docker Compose
-
-Dans l'interface Unraid : **Docker → Compose → Add New Stack**, nom `hubkeeper`, puis collez
-le contenu de [docker-compose.yml](docker-compose.yml) (ou pointez la stack sur le dossier cloné) et
-cliquez **Compose Up**. En ligne de commande :
-
-```bash
-docker compose up -d --build
-```
-
-L'interface est alors disponible sur `http://<ip-du-nas>:3080`.
-
-La stack contient deux conteneurs :
-
-- `hubkeeper` : le backend Fastify qui sert aussi le frontend. Tourne en utilisateur
-  `99:100` (nobody:users), monte les mods et les backups **en lecture seule** (utile en V2).
-- `docker-proxy` : **garde Docker en liste blanche** (`docker-guard/guard.mjs`, aucune dépendance),
-  seul conteneur à monter `/var/run/docker.sock`. Elle n'autorise, pour le conteneur fixé par
-  `GUARD_CONTAINER`, que `GET …/json` (état), `GET …/logs` (journaux) et `POST …/restart?t≤120` ;
-  tout le reste (création de conteneur, exec, autres conteneurs, images, volumes, version…) reçoit
-  un 403 sans jamais atteindre le daemon. Utilisateur non root (groupe docker de l'hôte via
-  `DOCKER_GID`, 281 par défaut sur Unraid), système de fichiers en lecture seule, aucune capacité.
-  L'interface n'accède jamais directement au socket.
-- Les deux conteneurs tournent avec `no-new-privileges`, `cap_drop: ALL`, une limite de processus,
-  et `hubkeeper` a un système de fichiers en lecture seule (son état est dans `/data/state`).
-
-### 3.4 Vérifier
-
-- `http://<ip-du-nas>:3080/api/health` répond `{"ok":true}`.
-- Après connexion, le tableau de bord affiche **En ligne**. S'il affiche **Hors ligne**, voir le dépannage.
-
-## 3 bis. Déploiement recommandé : stack séparée (le jeu n'est jamais touché)
-
-[deploy/unraid/docker-compose.admin.yml](deploy/unraid/docker-compose.admin.yml) ne contient que
-l'interface et le proxy Docker. La déployer ou la mettre à jour ne recrée ni ne redémarre jamais le
-conteneur `satisfactory-server`, même avec une partie en cours.
-
-Disposition sur le NAS :
-
-```
-/mnt/user/appdata/hubkeeper/app       ← code (ce dépôt) + .env
-/mnt/user/appdata/hubkeeper/data      ← comptes et état, persistants
-```
-
-Première installation : copiez [deploy/unraid/.env.example](deploy/unraid/.env.example) en
-`app/.env` (avec `SF_HOST` = IP du NAS), puis :
-
-```bash
-cd /mnt/user/appdata/hubkeeper/app
-docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build
-```
-
-Mises à jour depuis votre Mac (copie du code, construction, redémarrage de l'interface seule ;
-`.env` et `data/` du NAS ne sont jamais écrasés) :
-
-```bash
-deploy/unraid/deploy.sh root@IP_DU_NAS
-```
-
-Les mods sont lus via le dossier `gamefiles/FactoryGame` monté **en lecture seule** : aucun dossier
-n'est créé dans les fichiers du jeu.
-
-## 3 ter. Variante : une seule stack avec le jeu
-
-Le dossier [deploy/unraid](deploy/unraid) contient une stack complète qui reprend votre service
-`satisfactory-server` **tel quel** et ajoute `hubkeeper` et `docker-proxy`. Comme les trois
-services partagent le réseau de la stack, l'interface joint le jeu par son nom (`SF_HOST=satisfactory-server`),
-sans passer par l'IP du NAS.
-
-1. **Copier le code sur le NAS** (depuis votre Mac, dans le dossier du projet) :
-   ```bash
-   deploy/unraid/sync-to-unraid.sh root@IP_DU_NAS
-   ```
-   ou copiez le dossier du projet (sans `node_modules` ni `dist`) dans
-   `/mnt/user/appdata/hubkeeper/app` via le partage SMB.
-2. **Dans Unraid → Docker → Compose**, ouvrez votre stack Satisfactory et remplacez son contenu par
-   [deploy/unraid/docker-compose.yml](deploy/unraid/docker-compose.yml). Dans l'onglet **Env**, collez
-   [deploy/unraid/.env.example](deploy/unraid/.env.example) complété (`SF_API_TOKEN`, `ADMIN_PASSWORD`,
-   `SESSION_SECRET`).
-3. **Compose Up**. La première construction prend quelques minutes (téléchargement des dépendances).
-   Le serveur de jeu n'est pas redémarré : sa définition n'a pas changé.
-4. Ouvrez `http://IP_DU_NAS:3080`.
-
-Si vous préférez ne pas toucher à la stack du jeu, créez une stack séparée avec
-[docker-compose.yml](docker-compose.yml) à la racine et mettez `SF_HOST=IP_DU_NAS` dans son `.env`.
-
-### Tester d'abord depuis votre Mac, sans rien déployer
-
-```bash
-npm ci && npm run build
-cp .env.example .env        # puis SF_HOST=IP_DU_NAS, SF_API_TOKEN=..., ADMIN_PASSWORD=...
-npm start                   # http://localhost:3080
-```
-
-Le backend tourne sur le Mac et parle à l'API du jeu sur le NAS. Les pages Mods, Backups et Docker
-afficheront « non configuré » ou « dossier introuvable », c'est attendu : elles dépendent des montages
-et du proxy Docker de la stack Unraid.
+La garde Docker (`docker-guard/guard.mjs`) est le seul conteneur qui voit le socket : elle n'autorise que l'état, les
+journaux et le redémarrage du conteneur de jeu ; tout le reste reçoit un 403.
 
 ## 4. Mise à jour
 
-Avec la stack séparée : `deploy/unraid/deploy.sh root@IP_DU_NAS` depuis le poste de développement.
-Sinon, sur le NAS :
-
 ```bash
-cd /mnt/user/appdata/hubkeeper/app
-git pull
-docker compose -f deploy/unraid/docker-compose.admin.yml up -d --build --no-deps hubkeeper
+./install.sh update
 ```
 
-Les sessions web sont conservées si `SESSION_SECRET` est défini. Le token API n'a pas à être régénéré.
+Vos réglages, comptes et sessions sont conservés. Avec la variante Unraid, `deploy/unraid/deploy.sh root@IP_DU_NAS`
+copie le code depuis votre poste et ne redémarre que HubKeeper.
 
 ## 5. Utilisation
 
@@ -292,7 +186,7 @@ Documentation du mod : https://docs.ficsit.app/ficsitremotemonitoring/latest/ (p
    - `FicsitRemoteMonitoring.Server.uWS.Autostart` à `True` (l'API officielle le permet :
      `ApplyServerOptions`), puis redémarrer le jeu ;
    - dans le `.env` de l'interface : `FRM_URL=http://satisfactory-server:8080` ;
-   - la stack `docker-compose.admin.yml` rejoint pour cela le réseau du jeu (`GAME_NETWORK`, `satisfactory_server_default` par défaut).
+   - HubKeeper doit pour cela être sur le réseau Docker du jeu (`install.sh` s'en charge quand il trouve le jeu dans Docker).
 
 
 ### Les douze vues de l'onglet Usine
@@ -342,9 +236,8 @@ Le portail a deux profils :
 | Pause d'une machine, interrupteurs | oui | non (état affiché) |
 | Gérer les comptes | oui | non |
 
-- Le **premier compte administrateur** est créé au premier démarrage depuis `ADMIN_USERNAME` /
-  `ADMIN_PASSWORD`. Ensuite tout se passe dans l'onglet **Compte** : créer un compte lecteur pour
-  votre partenaire de jeu, changer un rôle, réinitialiser un mot de passe, supprimer un compte.
+- Le **premier compte administrateur** se crée à l'écran au premier démarrage, avec le code
+  d'installation. Ensuite tout se passe dans l'onglet **Compte** : inviter un joueur (compte lecteur), changer un rôle, réinitialiser un mot de passe, supprimer un compte.
 - Chacun peut changer son **nom affiché** (salutation « Bonjour … » et en-tête) et son mot de passe.
 - Les droits sont vérifiés **côté serveur** : un lecteur reçoit une erreur 403 même s'il appelle l'API
   directement. Un changement de rôle s'applique immédiatement ; changer un mot de passe ferme les

@@ -1,29 +1,32 @@
-# HubKeeper + Docker allow-list guard (paths for Unraid; adapt them to your server).
-# The game server itself (robtme/satisfactory-server) stays in its own stack.
+# HubKeeper. Every setting comes from .env, written by ./install.sh (or by hand from .env.example).
+# The game server is not in this file: installing or updating HubKeeper never restarts it.
 name: hubkeeper
 
 services:
   hubkeeper:
+    # Ready-made image if HUBKEEPER_IMAGE names one, otherwise built from this folder.
+    image: ${HUBKEEPER_IMAGE:-hubkeeper:local}
     build: .
-    image: hubkeeper:local
     container_name: hubkeeper
     restart: unless-stopped
+    user: '${PUID:-1000}:${PGID:-1000}'
     env_file: .env
     environment:
-      DOCKER_PROXY_URL: http://docker-proxy:2375
-      DOCKER_CONTAINER_NAME: satisfactory-server
+      PORT: 3080
       MODS_DIR: /data/factorygame/Mods
+      BACKUPS_DIR: /data/backups
+      STATE_DIR: /data/state
     ports:
-      - '3080:3080'
+      - '${HUBKEEPER_PORT:-3080}:3080'
     volumes:
-      # Read-only: mods and backups of the game server image.
-      # The parent folder is mounted, so that no Mods folder is created in the game files.
-      - /mnt/user/appdata/satisfactory/gamefiles/FactoryGame:/data/factorygame:ro
-      - /mnt/user/appdata/satisfactory/backups:/data/backups:ro
-      # HubKeeper's own data (accounts, history, notes)
-      - /mnt/user/appdata/hubkeeper/data:/data/state
+      # Accounts, history, notes
+      - ${DATA_DIR:-./data}:/data/state
+      # Optional and read-only: game files (list of mods) and backups. The parent of Mods is mounted, so that
+      # no folder is ever created in the game files.
+      - ${GAME_FILES_DIR:-./data/none}:/data/factorygame:ro
+      - ${GAME_BACKUPS_DIR:-./data/none}:/data/backups:ro
     networks:
-      - hubkeeper-internal
+      - internal
     # Hardening: read-only file system (state in /data/state), no Linux capabilities.
     read_only: true
     tmpfs:
@@ -33,28 +36,20 @@ services:
     cap_drop:
       - ALL
     pids_limit: 512
-    depends_on:
-      - docker-proxy
-    healthcheck:
-      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3080/api/health']
-      interval: 30s
-      timeout: 5s
-      retries: 3
 
-  # Docker socket guard with an ALLOW LIST (docker-guard/guard.mjs): the only container that sees the socket.
-  # Allows only GET …/{name}/json, GET …/{name}/logs and POST …/{name}/restart?t≤120 for the container
-  # GUARD_CONTAINER; everything else (create, exec, other containers, images, volumes…) → 403.
+  # Optional (COMPOSE_PROFILES=docker): state, logs and restart of the game container.
+  # This is the only container that sees the Docker socket, behind an ALLOW LIST (docker-guard/guard.mjs):
+  # GET …/{name}/json, GET …/{name}/logs and POST …/{name}/restart?t≤120 for one container; anything else → 403.
   docker-proxy:
-    build:
-      context: ./docker-guard
-    image: hubkeeper-docker-guard:local
+    profiles: [docker]
+    image: ${GUARD_IMAGE:-hubkeeper-docker-guard:local}
+    build: ./docker-guard
     container_name: hubkeeper-docker-proxy
     restart: unless-stopped
     environment:
-      GUARD_CONTAINER: satisfactory-server
+      GUARD_CONTAINER: ${DOCKER_CONTAINER_NAME:-satisfactory-server}
       GUARD_MAX_RESTART_T: 120
-    # Non-root user; access to the socket through the host's docker group (281 on Unraid,
-    # change it with DOCKER_GID: stat -c %g /var/run/docker.sock).
+    # Non-root user; access to the socket through its group: stat -c %g /var/run/docker.sock
     user: '65534:65534'
     group_add:
       - '${DOCKER_GID:-281}'
@@ -68,9 +63,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
-      - hubkeeper-internal
+      - internal
     # No published port: reachable only from the internal network.
 
 networks:
-  hubkeeper-internal:
+  internal:
     driver: bridge

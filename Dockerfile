@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # ---------- Step 1: build (Vite frontend + TypeScript backend) ----------
-FROM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/
@@ -12,7 +12,8 @@ COPY web ./web
 RUN npm run build
 
 # ---------- Step 2: production dependencies of the backend only ----------
-FROM node:22-alpine AS deps
+# Pure JavaScript dependencies: installed once for every architecture.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/

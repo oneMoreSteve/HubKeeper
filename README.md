@@ -35,59 +35,55 @@ on Unraid. Other setups should work by adapting the paths in the compose file, b
 
 - A running, **claimed** game server with an administrator password.
 - The API port (the game port, `7777/tcp` by default) reachable from the HubKeeper container.
-- Docker with Docker Compose, or Node 22 to run it by hand.
+- Docker with Docker Compose v2.
 
-### 1. Create the API token
-
-In the game: **Server Manager** → your server → log in as administrator → **Console** →
-`server.GenerateAPIToken`. Copy the long string: it is your `SF_API_TOKEN`. It does not expire and can be
-revoked with `server.InvalidateAPITokens`.
-
-Without the game, this small tool asks for the administrator password (never stored) and does it for you:
+### Quick install
 
 ```bash
-npm ci && npm run build
-SF_HOST=192.168.1.10 npm run token
+git clone <this repository's URL> hubkeeper
+cd hubkeeper
+./install.sh
 ```
 
-### 2. Get the code and fill in `.env`
+The script finds the game server if it runs in Docker on the same machine (otherwise it asks for its address),
+asks for the access token, writes `.env` (readable by you only) and starts HubKeeper. It ends with a link that
+opens the page where you create your administrator account. **It never changes or restarts the game server.**
 
-```bash
-mkdir -p /mnt/user/appdata/hubkeeper/app
-cd /mnt/user/appdata/hubkeeper/app
-git clone <this repository's URL> .
-cp .env.example .env
-```
+The access token comes from the game: **Server Manager** → your server → log in as administrator →
+**Console** → `server.GenerateAPIToken`. Leave the question empty to let the script create it with the server's
+administrator password, which is not kept. The token does not expire and can be revoked with
+`server.InvalidateAPITokens`.
 
-| Variable | Value |
+When the repository publishes ready-made images, the script downloads them; otherwise it builds them, which
+takes one to three minutes.
+
+### First visit
+
+1. Open the link given by the script and choose your name and password. Without the link, HubKeeper asks for the
+   installation code: only the person who installed it can take the administrator account.
+2. A short optional guide checks the connection to the game, invites the players and sets your preferences.
+   No alert interrupts it, and for the ten minutes that follow only critical alerts show up; the rest waits in the
+   map's bell. The guide can be opened again from **Preferences**.
+
+### Inviting players
+
+**Account → Invite a player**: type a first name, then have the QR code scanned or send the link. It works once,
+for 7 days, can be cancelled, and only creates a viewer account. The guest chooses their own password. They must be
+able to reach HubKeeper: same home network, or VPN.
+
+### By hand
+
+`cp .env.example .env`, set `SF_HOST`, `SF_API_TOKEN` and `SESSION_SECRET` (`openssl rand -hex 32`), then
+`docker compose up -d --build`. The installation code is in `docker compose logs hubkeeper`. All variables are
+described in [.env.example](.env.example).
+
+| Compose file | Use |
 |---|---|
-| `SF_HOST` | LAN IP of the machine running the game server |
-| `SF_PORT` | `7777` unless you changed `SERVERGAMEPORT` |
-| `SF_API_TOKEN` | the token from step 1 |
-| `ADMIN_PASSWORD` | password of the administrator account created on first start (`ADMIN_USERNAME`, `admin` by default) |
-| `SESSION_SECRET` | `openssl rand -hex 32` (otherwise everyone is signed out at each restart) |
+| [docker-compose.yml](docker-compose.yml) | HubKeeper alone, set up by `.env` (used by `install.sh`) |
+| [docker-compose.game-network.yml](docker-compose.game-network.yml) | added to it when the game runs in Docker on the same machine |
+| [deploy/unraid/](deploy/unraid) | variants with fixed Unraid paths, including one with the game server |
 
-The other variables are described in [.env.example](.env.example).
-
-### 3. Start it
-
-```bash
-docker compose up -d --build
-```
-
-HubKeeper is then at `http://<ip>:3080`, and `http://<ip>:3080/api/health` answers `{"ok":true}`.
-
-Three compose files are provided:
-
-| File | Use |
-|---|---|
-| [docker-compose.yml](docker-compose.yml) | HubKeeper alone, in its own stack |
-| [deploy/unraid/docker-compose.admin.yml](deploy/unraid/docker-compose.admin.yml) | same, also joined to the game's Docker network (needed for FRM on Linux, see below); set `GAME_NETWORK` to that network's name |
-| [deploy/unraid/docker-compose.yml](deploy/unraid/docker-compose.yml) | game server and HubKeeper in a single stack |
-
-With the first two, installing or updating HubKeeper never recreates or restarts the game container.
-
-### 4. Install Ficsit Remote Monitoring (recommended)
+### Install Ficsit Remote Monitoring (recommended)
 
 1. With the [Satisfactory Mod Manager](https://ficsit.app/) or `ficsit-cli`, add a **dedicated server**
    installation pointing to the game files, then add *Ficsit Remote Monitoring*. Its loader (SML) comes with it.
@@ -102,18 +98,17 @@ With the first two, installing or updating HubKeeper never recreates or restarts
 - When installed by hand, the mod must go in `FactoryGame/Mods/GameFeatures/FicsitRemoteMonitoring/`
   (SML stays in `Mods/SML/`). Placed directly in `Mods/`, it loads but never starts.
 - The game's API port may answer "function 'frm' not found". Work around it with the mod's own web server:
-  set `FicsitRemoteMonitoring.Server.uWS.Autostart` to `True`, restart the game, use
-  `docker-compose.admin.yml` and set `FRM_URL=http://satisfactory-server:8080`. No port needs publishing.
+  set `FicsitRemoteMonitoring.Server.uWS.Autostart` to `True`, restart the game, and set
+  `FRM_URL=http://satisfactory-server:8080`. HubKeeper must be on the game's Docker network, which `install.sh`
+  takes care of when it finds the game in Docker. No port needs publishing.
 
 ### Updating
 
 ```bash
-cd /mnt/user/appdata/hubkeeper/app
-git pull
-docker compose up -d --build
+./install.sh update
 ```
 
-Add `-f deploy/unraid/docker-compose.admin.yml` if you started it with that file. From a development machine,
+Your settings, accounts and sessions are kept. With the Unraid variant, from a development machine,
 `deploy/unraid/deploy.sh root@NAS_IP` copies the code, builds, and restarts HubKeeper only.
 
 ## What is inside

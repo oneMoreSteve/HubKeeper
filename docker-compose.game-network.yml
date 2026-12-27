@@ -1,0 +1,11 @@
+# Added when the game runs in Docker on this machine: HubKeeper also joins the game's network and calls it by
+# its container name. Used through COMPOSE_FILE and GAME_NETWORK in .env.
+services:
+  hubkeeper:
+    networks:
+      - game
+
+networks:
+  game:
+    external: true
+    name: ${GAME_NETWORK:?set GAME_NETWORK in .env}

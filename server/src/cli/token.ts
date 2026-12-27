@@ -28,10 +28,18 @@ function ask(question: string, hidden = false): Promise<string> {
   });
 }
 
+/** `--stdin` : mot de passe lu sur l'entrée standard et seul le token est affiché (utilisé par install.sh). */
+const piped = process.argv.includes('--stdin');
+async function readStdin(): Promise<string> {
+  let s = '';
+  for await (const chunk of stdin) s += String(chunk);
+  return s.replace(/\r?\n$/, '');
+}
+
 async function main() {
   const host = process.env.SF_HOST ?? (await ask('Satisfactory server IP address: '));
   const port = Number(process.env.SF_PORT ?? 7777);
-  const password = await ask('Server administrator password: ', true);
+  const password = piped ? await readStdin() : await ask('Server administrator password: ', true);
 
   const client = new SatisfactoryClient({ host, port, dispatcher: createGameDispatcher() });
   const adminToken = await client.passwordLogin(password, 'Administrator');
@@ -42,6 +50,7 @@ async function main() {
     console.error('Unexpected output from server.GenerateAPIToken:\n' + result.commandResult);
     process.exit(2);
   }
+  if (piped) return void stdout.write(match[0]);
   console.log('\nApplication token (put it in SF_API_TOKEN, do not share it):\n');
   console.log(match[0]);
 }
