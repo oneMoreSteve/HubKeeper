@@ -21,6 +21,7 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: sh -n install.sh
+      - run: docker build -q . && docker build -q docker-guard
 
   image:
     needs: check

@@ -1,0 +1,26 @@
+name: Something does not work
+description: A bug, a wrong value, an installation that fails
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove tokens, passwords and public addresses from everything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      placeholder: "HubKeeper version, how the game server runs (Docker image, Windows, Linux...), Ficsit Remote Monitoring version if installed"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: docker logs --tail 50 hubkeeper
+      render: text
