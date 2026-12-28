@@ -211,7 +211,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   // A reset is how access is taken back: whoever was signed in to this account must sign in again.
   if (boot === 'reset') app.sessions.destroyUser(users.findByUsername(config.ADMIN_USERNAME)!.id);
 
-  app.get('/api/health', async () => ({ ok: true, name: 'hubkeeper', version: '0.1.0' }));
+  app.get('/api/health', async () => ({ ok: true, name: 'hubkeeper', version: '0.1.1' }));
 
   await app.register(authRoutes, { prefix: '/api/auth', config, setup, invites });
   await app.register(statusRoutes, { prefix: '/api/server', config, client, tracker, idlePause, frm });
