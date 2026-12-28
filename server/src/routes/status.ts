@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { isTokenRefused } from '../sfapi/errors.js';
 import type { Config } from '../config.js';
 import type { SatisfactoryClient } from '../sfapi/client.js';
 import type { HealthCheck, ServerGameState } from '../sfapi/types.js';
@@ -62,7 +63,7 @@ export async function computeStatus(client: SatisfactoryClient, tracker: StatusT
   try {
     state = await client.queryServerState(timeoutMs);
   } catch (err) {
-    error = { code: 'query_failed', message: err instanceof Error ? err.message : String(err) };
+    error = { code: isTokenRefused(err) ? 'game_token_refused' : 'query_failed', message: err instanceof Error ? err.message : String(err) };
   }
 
   if (tracker.isLoading()) {

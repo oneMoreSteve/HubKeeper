@@ -7,7 +7,7 @@ import { Button, Card, Stat } from '../components/ui';
 import { useConfirm } from '../hooks/useConfirm';
 import { useMe } from '../hooks/useMe';
 import { formatDuration, formatGamePhase, formatRelative, formatSchematic, formatTime } from '../lib/format';
-import { describeError } from '../api/client';
+import { describeError, describeStatusError } from '../api/client';
 import { TodoSummaryCard } from './factory/TodoView';
 import { tx } from '../i18n';
 
@@ -83,7 +83,7 @@ export function DashboardPage() {
         </div>
         {status.error && <div className="mt-3"><ErrorBanner error={status.error} /></div>}
         {data?.error && data.status !== 'loading' && (
-          <p className="mt-3 text-sm text-zinc-400">{data.error.message}</p>
+          <p className="mt-3 text-sm text-zinc-400">{describeStatusError(data.error)}</p>
         )}
       </Card>
 

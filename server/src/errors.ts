@@ -1,6 +1,6 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { UserError } from './auth/users.js';
-import { SatisfactoryApiError, SatisfactoryResponseError, SatisfactoryUnreachableError } from './sfapi/errors.js';
+import { isTokenRefused, SatisfactoryApiError, SatisfactoryResponseError, SatisfactoryUnreachableError } from './sfapi/errors.js';
 
 export interface ApiErrorBody {
   error: {
@@ -22,8 +22,9 @@ export function errorHandler(err: FastifyError | Error, req: FastifyRequest, rep
     return;
   }
   if (err instanceof SatisfactoryApiError) {
-    const status = err.httpStatus >= 400 ? err.httpStatus : 400;
-    void reply.code(status).send(errorBody(err.errorCode, err.message, status, 'game_api', err.errorData));
+    // Un 401 du jeu n'est pas une session HubKeeper expirée : l'interface renverrait à l'écran de connexion.
+    const status = err.httpStatus === 401 ? 502 : err.httpStatus >= 400 ? err.httpStatus : 400;
+    void reply.code(status).send(errorBody(isTokenRefused(err) ? 'game_token_refused' : err.errorCode, err.message, status, 'game_api', err.errorData));
     return;
   }
   if (err instanceof SatisfactoryUnreachableError) {

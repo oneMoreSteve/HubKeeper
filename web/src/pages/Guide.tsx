@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleDashed, RefreshCw, XCircle } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { api, describeError } from '../api/client';
+import { api, describeError, describeStatusError } from '../api/client';
 import { useDockerState, useFactoryOverview, useServerStatus, useUpdateMe, useUpdateUser } from '../api/queries';
 import type { StatusResponse, TodoResponse } from '../api/types';
 import { InvitePanel } from '../components/InvitePanel';
@@ -191,7 +191,7 @@ function GameStep() {
         </Line>
         {reachable && (
           <Line mark={s?.state ? 'ok' : 'bad'} title={tx('Access token')}>
-            {s?.state ? tx('Accepted. Current game: {0}', s.state.activeSessionName || '—') : tx('The game state cannot be read: {0}. If the token is refused, generate a new one and put it in SF_API_TOKEN, in the .env file.', s?.error?.message ?? '—')}
+            {s?.state ? tx('Accepted. Current game: {0}', s.state.activeSessionName || '—') : s?.error?.code === 'game_token_refused' ? describeStatusError(s.error) : tx('The game state cannot be read: {0}', s?.error?.message ?? '—')}
           </Line>
         )}
         <Line mark={frm === 'available' ? 'ok' : !overview.data || frm === 'unknown' ? 'wait' : 'off'} title={tx('Live map and factory (optional)')}>

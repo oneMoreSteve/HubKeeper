@@ -14,15 +14,15 @@ function makeClient(specs: Parameters<typeof mockFetch>[0], token: string | null
 
 describe('SatisfactoryClient — transport', () => {
   it('envoie un POST JSON sur /api/v1 avec le Bearer token', async () => {
-    const { client, calls } = makeClient([{ json: { data: { health: 'healthy', serverCustomData: '' } } }]);
-    await client.healthCheck();
+    const { client, calls } = makeClient([{ json: { data: { sessions: [], currentSessionIndex: -1 } } }]);
+    await client.enumerateSessions();
     expect(calls).toHaveLength(1);
     const call = calls[0]!;
     expect(call.url).toBe('https://192.168.1.50:7777/api/v1');
     expect(call.method).toBe('POST');
     expect(call.headers['authorization']).toBe(`Bearer ${TOKEN}`);
     expect(call.headers['content-type']).toMatch(/application\/json/);
-    expect(call.body).toEqual({ function: 'HealthCheck', data: { ClientCustomData: '' } });
+    expect(call.body).toEqual({ function: 'EnumerateSessions', data: {} });
   });
 
   it('entoure une IPv6 de crochets', () => {

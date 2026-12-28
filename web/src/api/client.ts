@@ -51,7 +51,7 @@ export function postJson<T>(path: string, body: unknown): Promise<T> {
 /** Libellés français des codes d'erreur de l'API du jeu. */
 const GAME_ERROR_LABELS: Record<string, string> = {
   server_unreachable: tx('The Satisfactory server is not responding'),
-  unauthorized: tx('API token refused by the server (SF_API_TOKEN invalid or revoked)'),
+  game_token_refused: tx('The game refuses the access token. In the game: Server Manager, Console tab, command server.GenerateAPIToken. Put the new token in SF_API_TOKEN, then restart HubKeeper.'),
   forbidden: tx('The API token does not have the required permissions'),
   insufficient_scope: tx('The API token does not have the required permissions'),
   save_game_failed: tx('Saving failed'),
@@ -75,6 +75,10 @@ const GAME_ERROR_LABELS: Record<string, string> = {
   cannot_delete_self: tx('You cannot delete your own account'),
   unauthenticated: tx('Session expired, please sign in again'),
 };
+
+/** Le statut du serveur porte son erreur dans la réponse, sans passer par ApiError. */
+export const describeStatusError = (error: { code: string; message: string }): string =>
+  error.code === 'game_token_refused' ? GAME_ERROR_LABELS.game_token_refused! : error.message;
 
 export function describeError(err: unknown): string {
   if (err instanceof ApiError) {

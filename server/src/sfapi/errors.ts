@@ -13,6 +13,11 @@ export class SatisfactoryApiError extends Error {
   }
 }
 
+/** Le jeu refuse SF_API_TOKEN : mal copié, expiré ou révoqué. */
+export function isTokenRefused(err: unknown): boolean {
+  return err instanceof SatisfactoryApiError && (err.errorCode === 'invalid_token' || err.errorCode === 'unauthorized');
+}
+
 /** Le serveur du jeu ne répond pas (hors ligne, en chargement, TLS refusé, timeout). */
 export class SatisfactoryUnreachableError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {

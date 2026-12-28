@@ -145,8 +145,9 @@ export class SatisfactoryClient {
 
   // ---------------------------------------------------------------- fonctions
 
+  /** Sans jeton : cette fonction n'en demande pas, et le jeu la refuse si on en joint un mauvais. */
   async healthCheck(timeoutMs?: number): Promise<HealthCheck> {
-    const r = await this.call('HealthCheck', { ClientCustomData: '' }, { schema: healthCheckSchema, timeoutMs });
+    const r = await this.call('HealthCheck', { ClientCustomData: '' }, { schema: healthCheckSchema, timeoutMs, token: null });
     if (!r) throw new SatisfactoryResponseError('HealthCheck without data');
     return r;
   }
