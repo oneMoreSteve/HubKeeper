@@ -1,5 +1,5 @@
 # Docker socket guard with an allow list: a single file, no dependency.
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /guard
 COPY guard.mjs ./guard.mjs
 # Non-root user; access to the socket goes through the host's docker group (group_add).
